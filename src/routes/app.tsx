@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconLock } from '@tabler/icons-react'
 import { AppMore } from '../components/app/AppMore'
+import { AppShot } from '../components/app/AppShot'
 import { Kito } from '../components/app/Kito'
 import { WaitlistForm } from '../components/app/WaitlistForm'
 import { Icon } from '../components/ui/Icon'
@@ -79,7 +80,7 @@ export default function AppPage() {
             <p className="app-tag">{item.tag}</p>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
-            <img src={item.src} width={720} height={1565} alt={item.alt} loading="lazy" decoding="async" />
+            <AppShot src={item.src} alt={item.alt} top={item.top} />
           </article>)}
         </div>
       </div>

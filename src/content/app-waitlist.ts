@@ -34,10 +34,10 @@ export const appFeatures = {
   title: 'Um pouco por dia, a dois.',
   text: 'Quatro casas, cada uma com um jeito de cuidar da relação.',
   items: [
-    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: media('screens/screen_home.webp'), alt: 'Tela Início com a pergunta do dia' },
-    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Ideias de encontro em etapas, com figurinha a cada um vivido.', src: media('screens/screen_journey.webp'), alt: 'Tela da jornada de encontros' },
-    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'O Kito ajuda a dizer o que você sente e a fazer pedidos claros.', src: media('screens/screen_talks.webp'), alt: 'Tela Conversas' },
-    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: media('screens/screen_moments.webp'), alt: 'Tela Nós com os momentos do casal' },
+    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: media('screens/screen_home.webp'), alt: 'Tela Início com a pergunta do dia', top: 835 },
+    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Ideias de encontro em etapas, com figurinha a cada um vivido.', src: media('screens/screen_journey.webp'), alt: 'Tela da jornada de encontros', top: 440 },
+    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'O Kito ajuda a dizer o que você sente e a fazer pedidos claros.', src: media('screens/screen_talks.webp'), alt: 'Tela Conversas', top: 385 },
+    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: media('screens/screen_moments.webp'), alt: 'Tela Nós com os momentos do casal', top: 280 },
   ],
 } as const
 
@@ -62,10 +62,10 @@ export const appMore = {
     { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar.', file: 'screen_wishlist', alt: 'Tela da lista de desejos do par' },
     { theme: 'par', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', alt: 'Tela de uma nota do casal com uma lista' },
     { theme: 'rotina', title: 'Check-in da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', alt: 'Tela do check-in da semana' },
-    { theme: 'rotina', title: 'Relatório do amor', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', alt: 'Tela do Relatório do amor, com o calendário do mês' },
-    { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', alt: 'Tela do álbum de conquistas' },
+    { theme: 'rotina', title: 'Relatório do amor', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', alt: 'Tela do Relatório do amor, com o calendário do mês', top: 250 },
+    { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', alt: 'Tela do álbum de conquistas', top: 340 },
     { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', alt: 'Tela de pontos e chaves' },
-  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; alt: string }[]).map(item => ({ ...item, src: media(`screens/${item.file}.webp`) })),
+  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; alt: string; top?: number }[]).map(item => ({ ...item, src: media(`screens/${item.file}.webp`) })),
 }
 
 // Cada figurinha num quadrado na cor pastel da categoria (--ktt-cat-*); o prefixo do arquivo diz a categoria. São

@@ -141,7 +141,12 @@
 .app-feature-encontros .app-tag { background: var(--ktt-peach-light); }
 .app-feature-conversas .app-tag { background: var(--ktt-lilac-light); color: var(--ktt-lilac); }
 .app-feature-nos .app-tag { background: var(--ktt-cat-affection); }
-.app-feature img { align-self: center; width: 88%; height: auto; margin-top: auto; padding-top: 12px; aspect-ratio: 720 / 1180; object-fit: cover; object-position: top; }
+.app-feature h3 + p { margin-bottom: 12px; }
+/* O recorte de cada print (AppShot): uma janela de --shot-h linhas do arquivo (720 de largura), a partir da linha
+   --shot-top. A caixa arredonda os cantos de cima (o print só tem os do topo da tela) e a borda do cartão corta embaixo. */
+.app-shot { --shot-h: 730; overflow: hidden; aspect-ratio: 720 / var(--shot-h); border-radius: 18px 18px 0 0; background: var(--ktt-white); }
+.app-shot img { display: block; width: 100%; height: auto; margin-top: calc(var(--shot-top, 0) * -100% / 720); }
+.app-feature .app-shot { align-self: center; width: min(100%, 340px); margin-top: auto; }
 
 /* E tem mais: 7 cartões em 3 temas, num trilho com scroll-snap. O trilho vai de uma borda à outra da tela, com o
    primeiro cartão alinhado ao conteúdo (--app-gutter é a margem do .content-width): quem corta um cartão é a borda da
@@ -182,8 +187,9 @@
 .app-page .app-more-rotina .app-more-tag { color: var(--ktt-dark-green); }
 .app-page .app-more-jogar .app-more-tag { color: var(--ktt-lilac); }
 .app-more-par .app-more-tag span { background: linear-gradient(transparent 58%, var(--ktt-peach) 58% 92%, transparent 92%); }
-/* O topo do print, cortado pela borda de baixo do cartão; os prints alinhados entre os cartões. */
-.app-more-card img { display: block; width: 100%; height: 344px; margin-top: auto; padding-top: 14px; box-sizing: border-box; object-fit: cover; object-position: top; }
+/* O print, cortado pela borda de baixo do cartão; os prints alinhados entre os cartões. */
+.app-more-card .app-shot { --shot-h: 1032; margin-top: auto; }
+.app-more-card p:last-of-type { margin-bottom: 14px; }
 
 /* Figurinhas: cada uma num quadrado na cor pastel da categoria. */
 .app-stickers-section { padding-top: 0; }
@@ -303,7 +309,6 @@
 
 @media (max-width: 560px) {
   .app-features { grid-template-columns: minmax(0, 1fr); }
-  .app-feature img { width: 80%; aspect-ratio: 720 / 900; }
   .app-sticker { width: 88px; height: 88px; border-radius: 18px; }
   .app-sticker img { width: 72px; height: 72px; }
   .app-poses { gap: 6px; }
@@ -313,5 +318,4 @@
   /* No celular, só arrastar: sem setas, com o próximo cartão aparecendo na borda. */
   .app-more-arrows { display: none; }
   .app-more-track { grid-auto-columns: 82%; }
-  .app-more-card img { height: 314px; }
 }

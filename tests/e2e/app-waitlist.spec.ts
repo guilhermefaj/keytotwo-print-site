@@ -56,6 +56,35 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
 })
 
+// Cada print mostra o trecho que o cartão descreve: a janela começa na linha escolhida do arquivo (720 × 1565) e o print
+// cobre a caixa inteira, sem faixa vazia embaixo. Em pixels de tela, a linha L do arquivo fica a L × largura / 720 do topo.
+for (const width of [360, 1440]) test(`os prints dos cartões mostram o trecho certo da tela em ${width} px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto('/app')
+  const windows = await page.locator('.app-shot').evaluateAll(boxes => boxes.map(box => {
+    const image = box.querySelector('img')!
+    const frame = box.getBoundingClientRect(), picture = image.getBoundingClientRect()
+    const scale = picture.width / 720
+    return { file: image.getAttribute('src')!.replace(/^.*screen_(.*)\.webp$/, '$1'), top: Math.round((frame.top - picture.top) / scale), covered: picture.bottom >= frame.bottom - 1 }
+  }))
+  expect(windows.map(shot => [shot.file, shot.top])).toEqual([
+    ['home', 835], ['journey', 440], ['talks', 385], ['moments', 280],
+    ['about', 0], ['wishlist', 0], ['note', 0], ['checkin', 0], ['report', 250], ['achievements', 340], ['points', 0],
+  ])
+  expect(windows.every(shot => shot.covered)).toBe(true)
+  if (capture) {
+    await page.evaluate(() => [...document.images].forEach(image => { image.loading = 'eager' }))
+    await page.waitForFunction(() => [...document.images].every(image => image.complete))
+    await page.evaluate(() => Promise.all([...document.images].map(image => image.decode().catch(() => undefined))))
+    await page.evaluate(() => document.querySelectorAll('.is-waiting').forEach(element => element.classList.remove('is-waiting')))
+    await page.waitForTimeout(800)
+    for (const [index, card] of (await page.locator('.app-feature, .app-more-card').all()).entries()) {
+      await card.scrollIntoViewIfNeeded()
+      await card.screenshot({ path: `${shots}/cartao-${width}-${index + 1}.png` })
+    }
+  }
+})
+
 // Rola a página toda, devagar, para cada Kito chegar perto da tela (a tira carrega) e entrar nela (a animação começa);
 // e espera as imagens que ainda estão para carregar.
 async function scrollThrough(page: Page) {

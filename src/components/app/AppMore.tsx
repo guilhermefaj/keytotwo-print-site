@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { Icon } from '../ui/Icon'
+import { AppShot } from './AppShot'
 import { appMore, appMoreThemes, type AppMoreTheme } from '../../content/app-waitlist'
 
 // "E tem mais" na página do app (keytotwo.com.br/app, 2026-11-30): 7 cartões em 3 temas, num trilho com scroll-snap,
@@ -88,7 +89,7 @@ export function AppMore() {
         <p className="app-more-tag"><span>{themeName(item.theme)}</span></p>
         <h3>{item.title}</h3>
         <p>{item.text}</p>
-        <img src={item.src} width={720} height={1565} alt={item.alt} loading="lazy" decoding="async" />
+        <AppShot src={item.src} alt={item.alt} top={item.top} />
       </li>)}
     </ul>
   </section>
