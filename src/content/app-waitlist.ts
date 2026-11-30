@@ -36,6 +36,33 @@ export const appFeatures = {
   ],
 } as const
 
+// E tem mais (README do kit, item 3, 2026-11-30): 7 cartões em 3 temas, num carrossel logo depois de "O que tem no
+// app". Os chips levam ao primeiro cartão do tema e acendem conforme a pessoa rola; as setas passam um cartão.
+export const appMoreThemes = [
+  { id: 'par', name: 'Conhecer o par' },
+  { id: 'rotina', name: 'A rotina de vocês' },
+  { id: 'jogar', name: 'Jogar junto' },
+] as const
+export type AppMoreTheme = typeof appMoreThemes[number]['id']
+
+export const appMore = {
+  eyebrow: 'E tem mais',
+  title: 'O que ajuda no dia a dia.',
+  themesLabel: 'Temas',
+  trackLabel: 'O que ajuda no dia a dia: use as setas do teclado para passar os cartões',
+  previous: 'Cartão anterior',
+  next: 'Próximo cartão',
+  items: ([
+    { theme: 'par', title: 'Sobre o seu par', text: 'Medidas, gostos, o que não curte e alergias. Acerte no presente e na cozinha.', file: 'screen_about', alt: 'Tela Sobre o seu par, com medidas e gostos' },
+    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar.', file: 'screen_wishlist', alt: 'Tela da lista de desejos do par' },
+    { theme: 'par', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', alt: 'Tela de uma nota do casal com uma lista' },
+    { theme: 'rotina', title: 'Check-in da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', alt: 'Tela do check-in da semana' },
+    { theme: 'rotina', title: 'Relatório do amor', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', alt: 'Tela do Relatório do amor, com o calendário do mês' },
+    { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', alt: 'Tela do álbum de conquistas' },
+    { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', alt: 'Tela de pontos e chaves' },
+  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; alt: string }[]).map(item => ({ ...item, src: media(`screens/${item.file}.webp`) })),
+}
+
 // Cada figurinha num quadrado na cor pastel da categoria (--ktt-cat-*); o prefixo do arquivo diz a categoria. São
 // enfeite (alt vazio, como na prévia do kit): o título da seção já diz o que elas são.
 export const appStickers = {

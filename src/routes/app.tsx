@@ -1,3 +1,4 @@
+import { AppMore } from '../components/app/AppMore'
 import { WaitlistForm } from '../components/app/WaitlistForm'
 import { appFaq, appFeatures, appHero, appKito, appKitoBand, appStickers, appWaitlist } from '../content/app-waitlist'
 
@@ -51,6 +52,8 @@ export default function AppPage() {
         </div>
       </div>
     </section>
+
+    <AppMore />
 
     <section className="page-section app-section app-stickers-section" aria-labelledby="app-figurinhas">
       <div className="content-width">

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures/test'
 
@@ -28,7 +29,7 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/media\/app\/og_image\.png$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O app que cuida da relação, um dia de cada vez.')
   await expect(page.locator('h1 mark')).toHaveText('um dia de cada vez.')
-  for (const name of ['Um pouco por dia, a dois.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Seja dos primeiros a usar.']) {
+  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Seja dos primeiros a usar.']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
   for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Quando chega?', 'Como funciona a dois?', 'Quanto custa?']) {
@@ -38,6 +39,13 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   for (const name of ['Entrar na lista de espera', 'Grupo no WhatsApp']) await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', '#lista')
   expect(await page.content()).not.toContain('chat.whatsapp.com')
   await expect(page.locator('.app-stickers li')).toHaveCount(8)
+  // E tem mais: logo depois de "O que tem no app", 7 cartões com os prints carregados sob demanda
+  expect(await page.locator('main > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby')))).toEqual(['app-titulo', 'app-casas', 'app-mais', 'app-figurinhas', 'app-kito', 'app-lista', 'app-perguntas'])
+  const cards = page.locator('#mais-cartoes > li')
+  await expect(cards.locator('h3')).toHaveText(['Sobre o seu par', 'Lista de desejos', 'Notas', 'Check-in da semana', 'Relatório do amor', 'Conquistas', 'Pontos e chaves'])
+  await expect(cards.locator('.app-more-tag')).toHaveText(['Conhecer o par', 'Conhecer o par', 'Conhecer o par', 'A rotina de vocês', 'A rotina de vocês', 'Jogar junto', 'Jogar junto'])
+  expect(await cards.locator('img').evaluateAll(images => images.map(image => [image.getAttribute('src'), image.getAttribute('loading')]))).toEqual(
+    ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => [`/media/app/screens/screen_${name}.webp`, 'lazy']))
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
 })
 
@@ -81,6 +89,119 @@ test('360 px e desktop sem rolagem lateral, e o campo isca fora da tela', async 
       await page.screenshot({ path: `${shots}/app-${width}.png`, fullPage: true })
     }
   }
+})
+
+// "E tem mais": com "reduzir movimento" a rolagem é instantânea, então dá para conferir cada posição na hora.
+const chip = (page: Page, name: string) => page.locator('#mais').getByRole('group', { name: 'Temas' }).getByRole('button', { name })
+const track = (page: Page) => page.locator('#mais-cartoes')
+const scrollLeft = (page: Page) => track(page).evaluate(element => element.scrollLeft)
+const step = (page: Page) => page.locator('#mais-cartoes > li').evaluateAll(cards => (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft)
+
+async function current(page: Page, name: string) {
+  for (const other of ['Conhecer o par', 'A rotina de vocês', 'Jogar junto']) {
+    if (other === name) await expect(chip(page, other)).toHaveAttribute('aria-current', 'true')
+    else await expect(chip(page, other)).not.toHaveAttribute('aria-current')
+  }
+}
+
+async function captureMore(page: Page, name: string) {
+  if (!capture) return
+  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('#mais img').forEach(image => { image.loading = 'eager' }))
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('#mais img')].every(image => image.complete))
+  await page.evaluate(() => Promise.all([...document.querySelectorAll<HTMLImageElement>('#mais img')].map(image => image.decode().catch(() => undefined))))
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.locator('#mais').screenshot({ path: `${shots}/${name}.png` })
+}
+
+test('E tem mais no desktop: chips e setas pelo teclado, o chip acende conforme a rolagem', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/app')
+  const previous = page.getByRole('button', { name: 'Cartão anterior' })
+  const next = page.getByRole('button', { name: 'Próximo cartão' })
+  await current(page, 'Conhecer o par')
+  await expect(previous).toHaveAttribute('aria-disabled', 'true')
+
+  // ordem do Tab: as duas setas, os três chips e o trilho
+  await previous.focus()
+  for (const name of ['Próximo cartão', 'Conhecer o par', 'A rotina de vocês', 'Jogar junto']) {
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#mais').getByRole('button', { name })).toBeFocused()
+  }
+  await page.keyboard.press('Tab')
+  await expect(track(page)).toBeFocused()
+
+  // o primeiro cartão começa alinhado ao título; o trilho vai de uma borda à outra da tela
+  const start = await page.locator('#app-mais').evaluate(title => title.getBoundingClientRect().left)
+  const startOf = (title: string) => page.locator('#mais-cartoes > li').filter({ hasText: title }).evaluate(card => card.getBoundingClientRect().left)
+  expect(Math.abs(await startOf('Sobre o seu par') - start)).toBeLessThanOrEqual(1)
+  expect(await track(page).evaluate(element => [element.getBoundingClientRect().left, element.getBoundingClientRect().right])).toEqual([0, 1440])
+
+  // o chip leva ao primeiro cartão do tema (Enter pelo teclado)
+  await chip(page, 'A rotina de vocês').focus()
+  await page.keyboard.press('Enter')
+  await current(page, 'A rotina de vocês')
+  await expect.poll(async () => Math.abs(await startOf('Check-in da semana') - start)).toBeLessThanOrEqual(1)
+  await expect(previous).toHaveAttribute('aria-disabled', 'false')
+
+  // o último tema: o primeiro cartão dele não chega ao início, o trilho para no fim e o chip acende
+  await chip(page, 'Jogar junto').click()
+  await current(page, 'Jogar junto')
+  await expect(page.locator('#mais-cartoes > li').filter({ hasText: 'Pontos e chaves' })).toBeInViewport({ ratio: 1 })
+  await expect(next).toHaveAttribute('aria-disabled', 'true')
+  await captureMore(page, 'mais-1440-jogar')
+
+  // as setas passam um cartão por vez: três cartões depois do início, acende o segundo tema
+  await chip(page, 'Conhecer o par').click()
+  await expect.poll(() => scrollLeft(page)).toBe(0)
+  await current(page, 'Conhecer o par')
+  const distance = await step(page)
+  for (const [clicks, theme] of [[1, 'Conhecer o par'], [2, 'Conhecer o par'], [3, 'A rotina de vocês']] as const) {
+    await next.click()
+    await expect.poll(() => scrollLeft(page)).toBe(distance * clicks)
+    await current(page, theme)
+  }
+  await previous.click()
+  await expect.poll(() => scrollLeft(page)).toBe(distance * 2)
+  await current(page, 'Conhecer o par')
+
+  // no trilho focado, as setas do teclado também passam os cartões
+  await track(page).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(() => scrollLeft(page)).toBe(distance * 3)
+  await page.keyboard.press('Home')
+  await expect.poll(() => scrollLeft(page)).toBe(0)
+  await noHorizontalScroll(page)
+  await captureMore(page, 'mais-1440')
+})
+
+test('E tem mais no celular: só arrastar, sem setas, com o próximo cartão aparecendo na borda', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 360, height: 760 })
+  await page.goto('/app')
+  await expect(page.getByRole('button', { name: 'Próximo cartão' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Cartão anterior' })).toBeHidden()
+  const [first, second] = await page.locator('#mais-cartoes > li').evaluateAll(cards => cards.slice(0, 2).map(card => card.getBoundingClientRect()).map(box => ({ left: box.left, right: box.right })))
+  expect(first.left).toBe(20)
+  expect(second.left).toBeLessThan(360 - 40)
+  expect(second.right).toBeGreaterThan(360)
+  // arrastar até o 4º cartão acende "A rotina de vocês"; até o fim, "Jogar junto"
+  await track(page).evaluate((element, left) => element.scrollTo({ left }), await step(page) * 3)
+  await current(page, 'A rotina de vocês')
+  await track(page).evaluate(element => element.scrollTo({ left: element.scrollWidth }))
+  await current(page, 'Jogar junto')
+  await chip(page, 'Conhecer o par').click()
+  await expect.poll(() => scrollLeft(page)).toBe(0)
+  await current(page, 'Conhecer o par')
+  await noHorizontalScroll(page)
+  await captureMore(page, 'mais-360')
+})
+
+for (const width of [360, 1440]) test(`a página passa no axe (WCAG 2.2 AA) em ${width} px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto('/app')
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(result.violations.map(v => ({ id: v.id, impact: v.impact, targets: v.nodes.map(n => n.target) }))).toEqual([])
 })
 
 test('o formulário confere os campos antes de enviar, com as mensagens do kit', async ({ page }) => {
