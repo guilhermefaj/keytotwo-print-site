@@ -9,8 +9,8 @@ export function countCall(area: UsageArea): void {
   runDetached('uso', () => rpc('record_api_usage', { p_area: area }))
 }
 
-// Rotas da api sem sessão: a loja de quem ainda não entrou, o blog, os links dos e-mails e o CSP.
-const PUBLIC = /^\/(catalog|cart\/quote|free-games|blog\/.*|referral\/visit|csp-report|email\/unsubscribe|d\/.*)$/
+// Rotas da api sem sessão: a loja de quem ainda não entrou, o blog, os links dos e-mails, o CSP e a lista de espera do app.
+const PUBLIC = /^\/(catalog|cart\/quote|free-games|blog\/.*|referral\/visit|app-waitlist|csp-report|email\/unsubscribe|d\/.*)$/
 
 // O tipo de uma rota da api, pelo caminho (o que não existe conta como público: é quem bate à porta sem sessão).
 export function apiArea(path: string): UsageArea {

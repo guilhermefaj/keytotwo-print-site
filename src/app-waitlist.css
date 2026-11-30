@@ -1,0 +1,180 @@
+/* Página do app KeyToTwo e lista de espera (keytotwo.com.br/app, 2026-11-30). Os tokens são os do kit
+   site/waitlist/tokens.css do repositório keytotwo-app, valendo só nesta página. As fontes são as do site (Bricolage
+   Grotesque e DM Sans, já carregadas); a Pixelify do kit fica de fora (mais uma fonte a baixar, para um rótulo só).
+   Regras da marca: o Kito sempre sobre branco, sem forma colorida atrás; cortado só pela borda de um cartão; sempre
+   nítido (.ktt-pixel). Clicável é tátil (.ktt-button, borda de 2 px e sombra dura); informação é plana. */
+.app-page {
+  --ktt-ink: #102c35;
+  --ktt-ink-shadow: #06161b;
+  --ktt-secondary-text: #5a6870;
+  --ktt-white: #ffffff;
+  --ktt-surface: #f5f6f7;
+  --ktt-border: #e6e8ea;
+  --ktt-turquoise: #9bdada;
+  --ktt-turquoise-border: #6fb8b8;
+  --ktt-light-green: #e8f6f6;
+  --ktt-dark-green: #0f5f61;
+  --ktt-peach: #ffb866;
+  --ktt-peach-border: #d98e3c;
+  --ktt-peach-light: #ffebd2;
+  --ktt-lilac: #5e52a0;
+  --ktt-lilac-light: #f1eefc;
+  --ktt-gold: #f4c542;
+  --ktt-cat-adventure: #a9debe;
+  --ktt-cat-food: #f8b9a0;
+  --ktt-cat-travel: #a9d2f0;
+  --ktt-cat-everyday: #cfe2a4;
+  --ktt-cat-creativity: #c6c1f2;
+  --ktt-cat-celebrations: #f6dc8c;
+  --ktt-cat-culture: #ffcb98;
+  --ktt-cat-affection: #f5b3c4;
+  --ktt-cat-leisure: #9bdada;
+  --ktt-cat-games: #ddbeef;
+  --ktt-cat-talks: #bdd8f4;
+  --ktt-font-title: var(--font-display);
+  --ktt-font-body: var(--font-sans);
+  --ktt-radius-sm: 10px;
+  --ktt-radius-md: 16px;
+  --ktt-radius-lg: 24px;
+  color: var(--ktt-ink);
+  background: var(--ktt-white);
+  overflow-x: clip;
+}
+.app-page h1, .app-page h2, .app-page h3 { color: var(--ktt-ink); font-family: var(--ktt-font-title); }
+.app-page .section-heading > p, .app-page .section-heading > p:last-child { color: var(--ktt-secondary-text); }
+.app-section { padding-block: clamp(40px, 6vw, 72px); }
+.app-centered { margin-inline: auto; text-align: center; }
+.app-centered h2 { margin-inline: auto; }
+.app-eyebrow { margin: 0 0 12px; font-size: var(--text-label); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ktt-dark-green); }
+
+/* Kito em pixel art: nunca suavizar ao ampliar ou reduzir. */
+.ktt-pixel { image-rendering: pixelated; }
+
+/* Botão tátil do kit: afunda ao apertar. */
+.app-page .ktt-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px;
+  border: 2px solid var(--ktt-ink-shadow); border-radius: var(--ktt-radius-md); background: var(--ktt-ink); color: var(--ktt-white);
+  font: 600 1.0625rem/1.2 var(--ktt-font-body); text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: 0 4px 0 var(--ktt-ink-shadow); transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.app-page .ktt-button:hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--ktt-ink-shadow); }
+.app-page .ktt-button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ktt-ink-shadow); }
+.app-page .ktt-button--light { background: var(--ktt-white); color: var(--ktt-ink); border-color: var(--ktt-border); box-shadow: 0 4px 0 var(--ktt-border); }
+.app-page .ktt-button--light:hover { box-shadow: 0 3px 0 var(--ktt-border); }
+.app-page .ktt-button--light:active { box-shadow: 0 0 0 var(--ktt-border); }
+.app-page .ktt-button:disabled { cursor: progress; transform: none; opacity: .75; }
+
+/* Topo */
+.app-hero { padding-block: clamp(32px, 6vw, 72px) clamp(16px, 3vw, 40px); }
+.app-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center; }
+.app-badge { display: inline-flex; margin: 0 0 20px; padding: 8px 14px; border-radius: 999px; background: var(--ktt-peach-light); color: var(--ktt-ink); font-weight: 600; font-size: var(--text-small); line-height: 1.3; }
+.app-hero h1 { max-width: 15ch; font-size: clamp(2.5rem, 1.5rem + 3.8vw, 4.25rem); line-height: 1.02; }
+.app-lead { max-width: 32ch; margin: 20px 0 0; font-size: 1.25rem; line-height: 1.45; color: var(--ktt-secondary-text); }
+.app-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.app-note { margin: 14px 0 0; font-size: var(--text-small); color: var(--ktt-secondary-text); }
+/* O print com o Kito na frente. Nada sai da caixa: nenhum corte por linha solta. */
+.app-hero-art { position: relative; justify-self: center; width: 480px; height: 664px; }
+.app-phone { position: absolute; top: 0; right: 0; width: 300px; height: auto; border: 2px solid var(--ktt-border); border-radius: 34px; }
+.app-star { position: absolute; top: 200px; left: 72px; width: 48px; height: 48px; }
+.app-hero-kito { position: absolute; bottom: 0; left: 0; width: 256px; height: 256px; }
+
+/* O que tem no app: cartões de informação, planos. O print é cortado pela borda de baixo do cartão. */
+.app-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.app-feature { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 20px 20px 0; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); }
+.app-feature h3 { font-size: var(--text-title-sm); }
+.app-feature p { margin: 0; font-size: var(--text-small); line-height: 1.5; color: var(--ktt-secondary-text); }
+.app-feature .app-tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: var(--text-label); font-weight: 600; color: var(--ktt-ink); }
+.app-feature-inicio .app-tag { background: var(--ktt-light-green); color: var(--ktt-dark-green); }
+.app-feature-encontros .app-tag { background: var(--ktt-peach-light); }
+.app-feature-conversas .app-tag { background: var(--ktt-lilac-light); color: var(--ktt-lilac); }
+.app-feature-nos .app-tag { background: var(--ktt-cat-affection); }
+.app-feature img { align-self: center; width: 88%; height: auto; margin-top: auto; padding-top: 12px; aspect-ratio: 720 / 1180; object-fit: cover; object-position: top; }
+
+/* Figurinhas: cada uma num quadrado na cor pastel da categoria. */
+.app-stickers-section { padding-top: 0; }
+.app-stickers { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.app-sticker { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 22px; }
+.app-sticker img { width: 84px; height: 84px; }
+.app-cat-adventure { background: var(--ktt-cat-adventure); }
+.app-cat-food { background: var(--ktt-cat-food); }
+.app-cat-culture { background: var(--ktt-cat-culture); }
+.app-cat-games { background: var(--ktt-cat-games); }
+.app-cat-celebrations { background: var(--ktt-cat-celebrations); }
+.app-cat-creativity { background: var(--ktt-cat-creativity); }
+.app-cat-talks { background: var(--ktt-cat-talks); }
+.app-cat-leisure { background: var(--ktt-cat-leisure); }
+
+/* Kito: grande, sobre branco, com as poses pequenas ao lado. */
+.app-kito-band { display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 48px; align-items: center; }
+.app-kito-big { display: block; width: 256px; height: 256px; }
+.app-kito-text { max-width: 46ch; margin: 0; color: var(--ktt-secondary-text); font-size: var(--text-lead); line-height: 1.55; }
+.app-poses { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.app-poses img { width: 96px; height: 96px; }
+
+/* Lista de espera: cartão grande com o Kito do megafone cortado pelas bordas do cartão. */
+.app-cta { position: relative; overflow: hidden; min-height: 420px; padding: 56px 56px 56px 368px; border: 2px solid var(--ktt-border); border-radius: 32px; background: var(--ktt-white); scroll-margin-top: 96px; }
+.app-cta-kito { position: absolute; left: -40px; bottom: -72px; width: 384px; height: 384px; }
+.app-cta-body { position: relative; max-width: 520px; }
+.app-cta-text { margin: 0; color: var(--ktt-secondary-text); font-size: var(--text-lead); }
+.app-waitlist-form { display: grid; gap: 18px; margin-top: 24px; }
+.app-field { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.app-field > label, .app-field legend { font-weight: 600; font-size: var(--text-small); }
+.app-field legend { margin-bottom: 6px; padding: 0; }
+.app-optional { font-weight: 400; color: var(--ktt-secondary-text); }
+.app-field input:not([type="radio"], [type="checkbox"]), .app-field select {
+  width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; border: 2px solid var(--ktt-border); border-radius: var(--ktt-radius-md);
+  background: var(--ktt-white); color: var(--ktt-ink); font: 400 1rem/1.3 var(--ktt-font-body);
+}
+.app-field input::placeholder { color: var(--ktt-secondary-text); }
+.app-field input:focus, .app-field select:focus { border-color: var(--ktt-ink); }
+.app-field [aria-invalid="true"]:not(fieldset) { border-color: var(--color-error); }
+.app-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px; border: 2px solid var(--ktt-border); border-radius: var(--ktt-radius-md); background: var(--ktt-white); box-shadow: 0 4px 0 var(--ktt-border); font-weight: 600; cursor: pointer; }
+.app-chip:has(input:checked) { border-color: var(--ktt-turquoise-border); background: var(--ktt-light-green); box-shadow: 0 4px 0 var(--ktt-turquoise-border); }
+.app-chip input, .app-consent input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--ktt-dark-green); }
+.app-field[aria-invalid="true"] .app-chip { border-color: var(--color-error); }
+.app-consent { display: flex; align-items: flex-start; gap: 10px; font-size: var(--text-small); font-weight: 400; line-height: 1.5; color: var(--ktt-secondary-text); cursor: pointer; }
+.app-consent input { margin-top: 3px; }
+.app-page .app-waitlist-error { margin: 0; font-size: var(--text-small); }
+.app-waitlist-form .ktt-button { width: 100%; }
+.app-waitlist-note { margin: 0; font-size: var(--text-caption); color: var(--ktt-secondary-text); }
+.app-waitlist-note a { color: var(--ktt-dark-green); font-weight: 600; }
+.app-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.app-waitlist-done { margin-top: 24px; }
+.app-waitlist-done h3 { margin: 0 0 6px; font-size: 1.625rem; }
+.app-waitlist-done p { margin: 0 0 16px; color: var(--ktt-secondary-text); }
+
+/* Perguntas: três respostas curtas, abertas. */
+.app-faq-section { padding-top: 0; }
+.app-faq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.app-faq > div { padding-top: 16px; border-top: 2px solid var(--ktt-border); }
+.app-faq h3 { margin-bottom: 8px; }
+.app-faq p { margin: 0; font-size: var(--text-small); color: var(--ktt-secondary-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page .ktt-button { transition: none; }
+}
+
+@media (max-width: 900px) {
+  .app-hero-grid, .app-kito-band { grid-template-columns: minmax(0, 1fr); }
+  .app-hero-art { width: min(100%, 400px); height: 478px; }
+  .app-phone { width: 220px; border-radius: 26px; }
+  .app-star { display: none; }
+  .app-hero-kito { width: 192px; height: 192px; }
+  .app-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-kito-band { gap: 16px; }
+  .app-kito-big { width: 192px; height: 192px; }
+  .app-faq { grid-template-columns: minmax(0, 1fr); }
+  .app-cta { min-height: 0; padding: 32px 24px 216px; }
+  .app-cta-kito { left: -24px; bottom: -64px; width: 256px; height: 256px; }
+}
+
+@media (max-width: 560px) {
+  .app-features { grid-template-columns: minmax(0, 1fr); }
+  .app-feature img { width: 80%; aspect-ratio: 720 / 900; }
+  .app-sticker { width: 88px; height: 88px; border-radius: 18px; }
+  .app-sticker img { width: 72px; height: 72px; }
+  .app-poses { gap: 6px; }
+  .app-poses img { width: calc((100% - 24px) / 5); height: auto; }
+  .app-cta { padding: 28px 20px 216px; border-radius: 24px; }
+}

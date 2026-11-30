@@ -13,6 +13,8 @@ const routes = [
   // Páginas de conta do app (2026-11-18), sem nada no fragmento.
   '/auth/callback', '/auth/recover',
   '/ajuda',
+  // O app KeyToTwo e a lista de espera (2026-11-30).
+  '/app',
   '/termos',
   '/reembolsos',
   '/privacidade',

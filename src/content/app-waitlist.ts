@@ -1,0 +1,109 @@
+// Página do app KeyToTwo e lista de espera (keytotwo.com.br/app, responsável, 2026-11-30). Textos e arquivos do kit
+// site/waitlist/ do repositório keytotwo-app (README e preview.html), com os mesmos nomes em /media/app. Textos curtos,
+// uma ideia por linha. Em janeiro de 2027 a mesma página vira a de download do app.
+const media = (path: string) => `/media/app/${path}`
+
+// O Kito animado e a pose parada que entra no lugar com "reduzir movimento". O kit não tem pose parada do brilho
+// (kito_sparkle): no lugar dele entra a de comemorar, que é o que o texto da seção diz.
+export const appKito = {
+  wave: { motion: media('kito/motion/kito_wave.webp'), still: media('kito/kito_waving.webp') },
+  sparkle: { motion: media('kito/motion/kito_sparkle.webp'), still: media('kito/kito_celebrating.webp') },
+  megaphone: { motion: media('kito/motion/kito_megaphone_talk.webp'), still: media('kito/kito_megaphone.webp') },
+} as const
+
+export const appHero = {
+  badge: 'Chega em janeiro de 2027',
+  title: 'O app que cuida da relação,',
+  highlight: 'um dia de cada vez.',
+  lead: 'Perguntas, encontros e conversas para vocês dois, com o Kito ajudando no caminho.',
+  primary: 'Entrar na lista de espera',
+  // O grupo só vem depois do cadastro (README do kit): este botão também leva ao formulário.
+  group: 'Grupo no WhatsApp',
+  note: 'Avisamos por e-mail quando o app sair.',
+  screen: { src: media('screens/screen_home.webp'), alt: 'Tela Início do app KeyToTwo, com a pergunta do dia' },
+  star: media('kito/peach_star.png'),
+}
+
+export const appFeatures = {
+  eyebrow: 'O que tem no app',
+  title: 'Um pouco por dia, a dois.',
+  text: 'Quatro casas, cada uma com um jeito de cuidar da relação.',
+  items: [
+    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: media('screens/screen_home.webp'), alt: 'Tela Início com a pergunta do dia' },
+    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Ideias de encontro em etapas, com figurinha a cada um vivido.', src: media('screens/screen_journey.webp'), alt: 'Tela da jornada de encontros' },
+    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'O Kito ajuda a dizer o que você sente e a fazer pedidos claros.', src: media('screens/screen_talks.webp'), alt: 'Tela Conversas' },
+    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: media('screens/screen_moments.webp'), alt: 'Tela Nós com os momentos do casal' },
+  ],
+} as const
+
+// Cada figurinha num quadrado na cor pastel da categoria (--ktt-cat-*); o prefixo do arquivo diz a categoria. São
+// enfeite (alt vazio, como na prévia do kit): o título da seção já diz o que elas são.
+export const appStickers = {
+  title: 'Cada encontro vira uma figurinha.',
+  text: 'Aventura, comida, cultura, jogos: tem ideia para todo tipo de casal.',
+  items: [
+    { file: 'aventura_cachoeira', category: 'adventure' },
+    { file: 'gastronomia_prato_infancia', category: 'food' },
+    { file: 'cultura_passeio_virtual', category: 'culture' },
+    { file: 'jogos_caca_tesouro', category: 'games' },
+    { file: 'comemoracoes_festa_duas_pessoas', category: 'celebrations' },
+    { file: 'criatividade_danca_tutorial', category: 'creativity' },
+    { file: 'conversas_historias_risada', category: 'talks' },
+    { file: 'lazer_passeio_sem_destino', category: 'leisure' },
+  ].map(item => ({ ...item, src: media(`stickers/${item.file}.webp`) })),
+}
+
+export const appKitoBand = {
+  eyebrow: 'Quem acompanha vocês',
+  title: 'Esse é o Kito.',
+  text: 'Ele sorteia encontros, lembra das datas e ajuda nas conversas difíceis. E comemora cada passo de vocês.',
+  alt: 'O Kito, pinguim do KeyToTwo',
+  poses: ['kito_idea', 'kito_camera', 'kito_thinking', 'kito_trophy', 'kito_key'].map(name => media(`kito/${name}.webp`)),
+}
+
+export const appWaitlist = {
+  title: 'Seja dos primeiros a usar.',
+  text: 'Entre na lista e receba o aviso do lançamento.',
+  name: { label: 'Seu nome', placeholder: 'Ex.: Ana' },
+  email: { label: 'Seu e-mail', placeholder: 'voce@email.com' },
+  platform: { legend: 'Seu celular', options: [{ value: 'android', label: 'Android' }, { value: 'ios', label: 'iPhone' }] },
+  together: {
+    label: 'Há quanto tempo vocês estão juntos?',
+    optional: '(opcional)',
+    placeholder: 'Escolha',
+    options: [
+      { value: 'lt1', label: 'Menos de 1 ano' },
+      { value: '1to3', label: '1 a 3 anos' },
+      { value: '3to10', label: '3 a 10 anos' },
+      { value: 'gt10', label: 'Mais de 10 anos' },
+    ],
+  },
+  // Mudou este texto, muda waitlistConsentVersion (supabase/functions/_shared/waitlist-rules.ts).
+  consent: 'Aceito receber por e-mail o aviso de lançamento e novidades do KeyToTwo.',
+  submit: 'Entrar na lista de espera',
+  submitting: 'Enviando…',
+  note: 'Só usamos seu e-mail para isso.',
+  privacy: { label: 'Privacidade', href: '/privacidade#lista-de-espera' },
+  errors: {
+    // Do README do kit:
+    email: 'Confira o e-mail: falta algo nele.',
+    send: 'Não deu para entrar na lista agora. Tente de novo em instantes.',
+    // Os demais campos (o README não traz texto para eles):
+    name: 'Escreva seu nome.',
+    platform: 'Escolha Android ou iPhone.',
+    together: 'Escolha uma das opções.',
+    consent: 'Marque o aceite para entrar na lista.',
+  },
+  done: { title: 'Você está na lista!', text: 'Quer acompanhar os testes de perto?', group: 'Entrar no grupo do WhatsApp' },
+  // O campo isca, escondido de quem usa o site (leitor de tela e teclado também passam reto).
+  honeypot: 'Não preencha este campo',
+}
+
+export const appFaq = {
+  title: 'Perguntas',
+  items: [
+    { question: 'Quando chega?', answer: 'Em janeiro de 2027. Agora estamos em testes e melhorias.' },
+    { question: 'Como funciona a dois?', answer: 'Cada um usa no seu celular. Vocês se conectam com um código.' },
+    { question: 'Quanto custa?', answer: 'Baixar é grátis. Há um plano Pro opcional, com mais recursos.' },
+  ],
+}

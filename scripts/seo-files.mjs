@@ -75,6 +75,7 @@ Os gratuitos são liberados para quem cria a conta e aceita receber os e-mails d
 
 - [Loja](${page('/loja')})
 - [Ajuda](${page('/ajuda')}): compra, conta, impressão, o que cada jogo pede e atendimento.
+- [App KeyToTwo](${page('/app')}): o app para casais, com perguntas, encontros e conversas. Chega em janeiro de 2027; a página tem a lista de espera.
 - [Política de reembolso](${page('/reembolsos')})
 - [Termos de uso](${page('/termos')})
 - [Política de privacidade](${page('/privacidade')})

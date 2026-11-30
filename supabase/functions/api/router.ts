@@ -13,6 +13,7 @@ import { deliveryLink, downloadUrl } from './routes/downloads.ts'
 import { freeDownload, freeGames, freeLink } from './routes/free.ts'
 import { orderStatus } from './routes/order-status.ts'
 import { unsubscribe, unsubscribePage } from './routes/unsubscribe.ts'
+import { joinAppWaitlist } from './routes/waitlist.ts'
 import { internalUptime } from './routes/uptime.ts'
 import { library } from './routes/library.ts'
 import { adminOrder, adminOrders, adminReconcileOrder, adminRefundOrder } from './routes/orders.ts'
@@ -66,6 +67,7 @@ const routes: Route[] = [
   route('/free/:slug', { GET: freeLink }),
   route('/email/unsubscribe', { GET: unsubscribePage, POST: unsubscribe }),
   route('/referral/visit', { POST: referralVisit }),
+  route('/app-waitlist', { POST: joinAppWaitlist }),
   route('/csp-report', { POST: cspReport }),
   route('/internal/discounts/tick', { POST: internalDiscountsTick }),
   route('/internal/uptime', { POST: internalUptime }),

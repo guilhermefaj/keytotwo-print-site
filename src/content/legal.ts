@@ -19,6 +19,7 @@ export const company = {
 // termos-2026-10-22 (responsável). Mudou o texto, muda a versão e o jurídico revê de novo.
 // Privacidade 2026-11-01: o perfil de Minha conta (nome, data de nascimento e WhatsApp, opcionais), para a revisão.
 // Privacidade 2026-11-09: o serviço de segurança (Cloudflare: proteção do site e captcha na entrada), para a revisão.
+// Privacidade 2026-11-30: a lista de espera do app KeyToTwo (keytotwo.com.br/app), para a revisão.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -163,8 +164,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-11-09',
-  versionLabel: 'Versão de 9 de novembro de 2026',
+  version: '2026-11-30',
+  versionLabel: 'Versão de 30 de novembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -180,6 +181,7 @@ const privacidade: LegalContent = {
         'Preferência de e-mail: se você aceita receber novidades, com o histórico de quando aceitou ou retirou o aceite, por onde e qual versão do texto viu.',
         'E-mails enviados: tipo da mensagem (entrega, lembrete ou novidade), endereço, situação do envio (entregue, devolvido, marcado como spam ou descadastrado), se a mensagem foi aberta e quais links foram clicados.',
         'Uso da loja: eventos como conta confirmada, item colocado ou tirado da sacola, pagamento iniciado e pedido pago, ligados à sua conta.',
+        'Lista de espera do app: os dados de quem entra na lista, explicados na seção "Lista de espera do app", abaixo.',
         'Indicação: quando você chega pelo link de um parceiro ou de uma campanha e compra em até 30 dias, o pedido guarda qual foi o parceiro, a data da chegada, a página de entrada e as marcas de campanha do link (como utm_source).',
         'Registros de acesso: o serviço de login e a hospedagem registram endereço IP, data e hora dos acessos e dados do navegador.',
         'Navegação, só se você aceitar os cookies: páginas visitadas, de onde você chegou, tipo de aparelho e de navegador, cidade aproximada e ações como ver um jogo, colocar na sacola e comprar, medidas pelo Google Analytics sem o seu e-mail nem ligação com a sua conta.',
@@ -233,6 +235,17 @@ const privacidade: LegalContent = {
         'Indicação: no navegador, 30 dias desde a chegada pelo link; no pedido, pelo mesmo prazo do pedido.',
         'Google Analytics: 14 meses, o prazo configurado na ferramenta. A sua escolha sobre os cookies fica guardada no navegador por 12 meses; depois, o aviso pergunta de novo.',
       ],
+    ] },
+    { title: 'Lista de espera do app', id: 'lista-de-espera', paragraphs: [
+      'Na página do app KeyToTwo (keytotwo.com.br/app), quem quer saber do lançamento entra na lista de espera, sem precisar de conta na loja.',
+      [
+        'Dados: nome, e-mail, se o seu celular é Android ou iPhone, há quanto tempo vocês estão juntos (se você contar), a data do cadastro e do aceite, a versão do texto aceito e de onde você chegou (as marcas de campanha do link, como utm_source). Não pedimos o e-mail nem outro dado do seu par.',
+        'Para quê: avisar por e-mail quando o app sair, mandar novidades do KeyToTwo e saber em qual loja de aplicativos publicar primeiro. Base legal: consentimento (LGPD, art. 7º, I), que você dá ao marcar o aceite no formulário.',
+        'Por quanto tempo: até você pedir para sair ou até 12 meses depois do lançamento do app, o que vier primeiro.',
+        `Para sair: use o link de descadastro de qualquer e-mail ou escreva para ${company.email} a partir do e-mail cadastrado.`,
+        'Depois do cadastro, aparece o convite do grupo da comunidade no WhatsApp. Entrar é opcional; no grupo, quem participa vê o seu número, e vale a política do WhatsApp.',
+      ],
+      'Para frear robôs, o formulário tem um campo escondido e um limite de envios por endereço IP. O IP fica só na memória do servidor por alguns minutos e não é guardado com o cadastro.',
     ] },
     { title: 'Seus direitos', id: 'direitos', paragraphs: [
       'A LGPD (art. 18) garante a você, a qualquer momento:',
