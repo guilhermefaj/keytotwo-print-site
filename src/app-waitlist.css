@@ -145,7 +145,7 @@
 /* O recorte de cada print (AppShot): uma janela de --shot-h linhas do arquivo (720 de largura), a partir da linha
    --shot-top. A caixa arredonda os cantos de cima (o print só tem os do topo da tela) e a borda do cartão corta embaixo. */
 .app-shot { --shot-h: 730; overflow: hidden; aspect-ratio: 720 / var(--shot-h); border-radius: 18px 18px 0 0; background: var(--ktt-white); }
-.app-shot img { display: block; width: 100%; height: auto; margin-top: calc(var(--shot-top, 0) * -100% / 720); }
+.app-shot video { display: block; width: 100%; height: auto; margin-top: calc(var(--shot-top, 0) * -100% / 720); object-fit: cover; }
 .app-feature .app-shot { align-self: center; width: min(100%, 340px); margin-top: auto; }
 
 /* E tem mais: 7 cartões em 3 temas, num trilho com scroll-snap. O trilho vai de uma borda à outra da tela, com o
@@ -166,7 +166,8 @@
 .app-more-arrow:not([aria-disabled="true"]):hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--ktt-border); }
 .app-more-arrow:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 0 0 var(--ktt-border); }
 .app-more-arrow[aria-disabled="true"] { opacity: .4; cursor: default; }
-.app-more-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.app-more-chips { display: flex; gap: 10px; margin-bottom: 24px; }
+.app-more-chip { flex: none; }
 .app-more-chip { min-height: 44px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 3px 0 var(--ktt-border); font: 600 .9375rem/1.2 var(--ktt-font-body); }
 .app-more-chip:hover { transform: translateY(1px); box-shadow: 0 2px 0 var(--ktt-border); }
 .app-more-chip:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ktt-border); }
@@ -291,7 +292,16 @@
 
 /* A margem do trilho acompanha a do .content-width (styles.css). */
 @media (max-width: 1050px) { .app-more { --app-gutter: 24px; } }
-@media (max-width: 767px) { .app-more { --app-gutter: 20px; } }
+@media (max-width: 767px) {
+  .app-more { --app-gutter: 20px; }
+  /* Chips numa linha só (README do kit): a linha vai de uma borda à outra da tela e rola para o lado, sem barra; o
+     chip ativo é trazido à vista rolando só a linha (AppMore). O respiro de 6 px é o do contorno de foco. */
+  .app-page .app-more-chips {
+    width: 100%; margin-bottom: 18px; padding: 6px var(--app-gutter) 8px; overflow-x: auto; scrollbar-width: none;
+    scroll-padding-inline: var(--app-gutter); overscroll-behavior-x: contain;
+  }
+  .app-more-chips::-webkit-scrollbar { display: none; }
+}
 
 @media (max-width: 900px) {
   .app-hero-grid, .app-kito-band { grid-template-columns: minmax(0, 1fr); }

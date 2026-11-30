@@ -51,8 +51,8 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   const cards = page.locator('#mais-cartoes > li')
   await expect(cards.locator('h3')).toHaveText(['Sobre o seu par', 'Lista de desejos', 'Notas', 'Check-in da semana', 'Relatório do amor', 'Conquistas', 'Pontos e chaves'])
   await expect(cards.locator('.app-more-tag')).toHaveText(['Conhecer o par', 'Conhecer o par', 'Conhecer o par', 'A rotina de vocês', 'A rotina de vocês', 'Jogar junto', 'Jogar junto'])
-  expect(await cards.locator('img').evaluateAll(images => images.map(image => [image.getAttribute('src'), image.getAttribute('loading')]))).toEqual(
-    ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => [`/media/app/screens/screen_${name}.webp`, 'lazy']))
+  expect(await cards.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('src')))).toEqual(
+    ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => `/media/app/clips/screen_${name}.mp4`))
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
 })
 
@@ -62,20 +62,19 @@ for (const width of [360, 1440]) test(`os prints dos cartões mostram o trecho c
   await page.setViewportSize({ width, height: 900 })
   await page.goto('/app')
   const windows = await page.locator('.app-shot').evaluateAll(boxes => boxes.map(box => {
-    const image = box.querySelector('img')!
-    const frame = box.getBoundingClientRect(), picture = image.getBoundingClientRect()
+    const video = box.querySelector('video')!
+    const frame = box.getBoundingClientRect(), picture = video.getBoundingClientRect()
     const scale = picture.width / 720
-    return { file: image.getAttribute('src')!.replace(/^.*screen_(.*)\.webp$/, '$1'), top: Math.round((frame.top - picture.top) / scale), covered: picture.bottom >= frame.bottom - 1 }
+    return { file: video.getAttribute('src')!.replace(/^.*screen_(.*)\.mp4$/, '$1'), top: Math.round((frame.top - picture.top) / scale), covered: picture.bottom >= frame.bottom - 1 }
   }))
   expect(windows.map(shot => [shot.file, shot.top])).toEqual([
-    ['home', 835], ['journey', 440], ['talks', 385], ['moments', 280],
-    ['about', 0], ['wishlist', 0], ['note', 0], ['checkin', 0], ['report', 250], ['achievements', 340], ['points', 0],
+    ['home', 565], ['journey', 423], ['talks', 230], ['moments', 277],
+    ['about', 0], ['wishlist', 423], ['note', 0], ['checkin', 0], ['report', 104], ['achievements', 230], ['points', 0],
   ])
   expect(windows.every(shot => shot.covered)).toBe(true)
   if (capture) {
-    await page.evaluate(() => [...document.images].forEach(image => { image.loading = 'eager' }))
-    await page.waitForFunction(() => [...document.images].every(image => image.complete))
-    await page.evaluate(() => Promise.all([...document.images].map(image => image.decode().catch(() => undefined))))
+    await scrollThrough(page)
+    await posters(page, '.app-shot video')
     await page.evaluate(() => document.querySelectorAll('.is-waiting').forEach(element => element.classList.remove('is-waiting')))
     await page.waitForTimeout(800)
     for (const [index, card] of (await page.locator('.app-feature, .app-more-card').all()).entries()) {
@@ -83,6 +82,138 @@ for (const width of [360, 1440]) test(`os prints dos cartões mostram o trecho c
       await card.screenshot({ path: `${shots}/cartao-${width}-${index + 1}.png` })
     }
   }
+})
+
+// Os pôsteres dos vídeos entram quando o grupo de cartões chega perto da tela; espera todos e a decodificação deles.
+async function posters(page: Page, selector: string) {
+  await page.waitForFunction(query => [...document.querySelectorAll<HTMLVideoElement>(query)].every(video => video.poster), selector)
+  await page.evaluate(query => Promise.all([...document.querySelectorAll<HTMLVideoElement>(query)].map(video => {
+    const image = new Image()
+    image.src = video.poster
+    return image.decode().catch(() => undefined)
+  })), selector)
+  await page.waitForTimeout(300)
+}
+
+// O que cada vídeo está fazendo, na ordem da página (as quatro casas e os sete cartões do carrossel).
+const clipState = (page: Page) => page.locator('.app-shot video').evaluateAll(videos => (videos as HTMLVideoElement[]).map(video => ({ playing: !video.paused, start: video.currentTime === 0 })))
+const playingNow = async (page: Page) => (await clipState(page)).flatMap((clip, index) => clip.playing ? [index] : [])
+const clipFiles = (urls: string[]) => [...new Set(urls.map(url => url.split('/').pop()))].sort()
+
+test('as telas em movimento: 11 vídeos com o print de pôster, sem som, sem controles e sem baixar nada antes de tocar', async ({ page }) => {
+  const clips: string[] = []
+  page.on('request', request => { if (request.url().includes('/media/app/clips/')) clips.push(request.url()) })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/app')
+  const videos = page.locator('.app-shot video')
+  await expect(videos).toHaveCount(11)
+  // antes de chegar perto, nem o pôster (no HTML, o navegador baixaria os 11 de uma vez)
+  expect(await page.locator('#mais video').evaluateAll(list => list.map(video => video.getAttribute('poster')))).toEqual(Array(7).fill(null))
+  await scrollThrough(page)
+  expect(await videos.evaluateAll(list => (list as HTMLVideoElement[]).map(video => ({
+    clip: video.getAttribute('src')!.split('/').pop(), poster: video.getAttribute('poster')!.split('/').pop(), size: [video.width, video.height],
+    muted: video.muted, inline: video.playsInline, loop: video.loop, preload: video.getAttribute('preload'), controls: video.controls, autoplay: video.autoplay, playing: !video.paused,
+  })))).toEqual(['home', 'journey', 'talks', 'moments', 'about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => ({
+    clip: `screen_${name}.mp4`, poster: `screen_${name}.webp`, size: [540, 1174], muted: true, inline: true, loop: true, preload: 'none', controls: false, autoplay: false, playing: false,
+  })))
+  expect(await videos.evaluateAll(list => list.map(video => video.getAttribute('aria-label')))).toEqual([
+    'Luana responde a pergunta do dia e vê a resposta do Guilherme', 'O casal vira as cartas da semana e escolhe um encontro',
+    'O Kito transforma uma frase dura num pedido em CNV', 'A linha do tempo com os momentos do casal',
+    'Sobre o Guilherme: medidas, gostos, o que não curte e alergias', 'Luana risca um presente da lista de desejos do Guilherme',
+    'Uma lista do casal: itens marcados e um item novo', 'Check-in da semana: notas de 1 a 5 e uma gratidão',
+    'Relatório do amor: os cartões do mês do casal', 'O álbum de figurinhas de conquistas', 'Pegar figurinhas e ver os pontos de conexão subirem',
+  ])
+  // a página inteira percorrida sem o mouse em cima de um cartão: nenhum vídeo baixou
+  expect(clips).toEqual([])
+})
+
+test('no computador, a tela toca com o mouse em cima do cartão, uma de cada vez, e volta ao começo ao sair', async ({ page }) => {
+  const clips: string[] = []
+  page.on('request', request => { if (request.url().includes('/media/app/clips/')) clips.push(request.url()) })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/app')
+  await page.mouse.move(8, 8)
+  await page.locator('.app-feature-inicio').hover()
+  await expect.poll(() => playingNow(page)).toEqual([0])
+  await expect.poll(() => page.locator('.app-feature-inicio video').evaluate(video => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(.3)
+  // o mouse passa para o cartão do lado: o primeiro pausa e volta ao começo (o pôster)
+  await page.locator('.app-feature-encontros').hover()
+  await expect.poll(() => playingNow(page)).toEqual([1])
+  expect((await clipState(page))[0]).toEqual({ playing: false, start: true })
+  // um cartão do carrossel, inteiro (o mouse no título, longe da tela). O mouse vai para o canto antes de rolar: um
+  // cartão que passa por baixo do mouse parado também toca, como deve.
+  await page.mouse.move(8, 8)
+  await page.locator('#mais-cartoes').scrollIntoViewIfNeeded()
+  await page.locator('#mais-cartoes > li').first().locator('h3').hover()
+  await expect.poll(() => playingNow(page)).toEqual([4])
+  // o mouse sai do cartão (para o canto, fora de qualquer cartão): pausa e volta ao começo
+  await page.mouse.move(8, 8)
+  await expect.poll(async () => (await clipState(page))[4]).toEqual({ playing: false, start: true })
+  expect(await playingNow(page)).toEqual([])
+  expect(clipFiles(clips)).toEqual(['screen_about.mp4', 'screen_home.mp4', 'screen_journey.mp4'])
+
+  // com "reduzir movimento", não toca: fica o print
+  clips.length = 0
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await page.locator('.app-feature-inicio').hover()
+  await page.waitForTimeout(600)
+  expect(await playingNow(page)).toEqual([])
+  expect(clips).toEqual([])
+})
+
+test.describe('no celular', () => {
+  test.use({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true })
+
+  test('a tela toca quando está pelo menos 60% à vista, uma de cada vez, e volta ao começo fora disso', async ({ page }) => {
+    const clips: string[] = []
+    page.on('request', request => { if (request.url().includes('/media/app/clips/')) clips.push(request.url()) })
+    await page.goto('/app')
+    expect(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)).toBe(false)
+    await page.waitForTimeout(400)
+    expect(clips).toEqual([])
+    // a página toda, de 150 em 150 px: nunca mais de uma tela tocando
+    const played = new Set<number>()
+    const height = await page.evaluate(() => document.documentElement.scrollHeight)
+    for (let top = 0; top < height; top += 150) {
+      await page.evaluate(y => window.scrollTo(0, y), top)
+      await page.waitForTimeout(120)
+      const playing = await playingNow(page)
+      expect(playing.length).toBeLessThanOrEqual(1)
+      playing.forEach(index => played.add(index))
+    }
+    // as quatro casas e o primeiro cartão do carrossel (os outros esperam o arraste); só esses vídeos baixaram
+    expect([...played].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4])
+    expect(clipFiles(clips)).toEqual(['screen_about.mp4', 'screen_home.mp4', 'screen_journey.mp4', 'screen_moments.mp4', 'screen_talks.mp4'])
+    // no fim da página, nada toca
+    expect(await playingNow(page)).toEqual([])
+
+    // a tela no meio da tela toca; fora da tela, pausa e volta ao começo
+    const journey = page.locator('.app-feature-encontros .app-shot')
+    await journey.evaluate(element => element.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => playingNow(page)).toEqual([1])
+    await expect.poll(() => journey.locator('video').evaluate(video => (video as HTMLVideoElement).currentTime)).toBeGreaterThan(.3)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect.poll(async () => (await clipState(page))[1]).toEqual({ playing: false, start: true })
+
+    // carrossel: arrastar para o 2º cartão troca a tela que toca (a do 1º sai da vista)
+    await page.locator('#mais-cartoes').evaluate(element => element.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => playingNow(page)).toEqual([4])
+    await page.locator('#mais-cartoes').evaluate(element => {
+      const [first, second] = element.children as unknown as HTMLElement[]
+      element.scrollTo({ left: second.offsetLeft - first.offsetLeft, behavior: 'instant' })
+    })
+    await expect.poll(() => playingNow(page)).toEqual([5])
+    expect((await clipState(page))[4]).toEqual({ playing: false, start: true })
+    await noHorizontalScroll(page)
+
+    // com "reduzir movimento", não toca
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    await page.locator('.app-feature-encontros .app-shot').evaluate(element => element.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(600)
+    expect(await playingNow(page)).toEqual([])
+  })
 })
 
 // Rola a página toda, devagar, para cada Kito chegar perto da tela (a tira carrega) e entrar nela (a animação começa);
@@ -168,9 +299,8 @@ async function current(page: Page, name: string) {
 
 async function captureMore(page: Page, name: string) {
   if (!capture) return
-  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('#mais img').forEach(image => { image.loading = 'eager' }))
-  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('#mais img')].every(image => image.complete))
-  await page.evaluate(() => Promise.all([...document.querySelectorAll<HTMLImageElement>('#mais img')].map(image => image.decode().catch(() => undefined))))
+  await page.locator('#mais').scrollIntoViewIfNeeded()
+  await posters(page, '#mais video')
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await page.locator('#mais').screenshot({ path: `${shots}/${name}.png` })
 }
@@ -247,11 +377,22 @@ test('E tem mais no celular: só arrastar, sem setas, com o próximo cartão apa
   expect(first.left).toBe(20)
   expect(second.left).toBeLessThan(360 - 40)
   expect(second.right).toBeGreaterThan(360)
-  // arrastar até o 4º cartão acende "A rotina de vocês"; até o fim, "Jogar junto"
+  // os chips numa linha só, que rola para o lado (sem quebrar)
+  const chipTops = await page.locator('.app-more-chip').evaluateAll(chips => chips.map(item => Math.round(item.getBoundingClientRect().top)))
+  expect(new Set(chipTops).size).toBe(1)
+  expect(await page.locator('.app-more-chips').evaluate(row => row.scrollWidth > row.clientWidth)).toBe(true)
+  const inView = (name: string) => chip(page, name).evaluate(element => { const box = element.getBoundingClientRect(); return box.left >= 0 && box.right <= window.innerWidth })
+  expect(await inView('Jogar junto')).toBe(false)
+  const pageTop = await page.evaluate(() => window.scrollY)
+  // arrastar até o 4º cartão acende "A rotina de vocês"; até o fim, "Jogar junto", que a linha traz à vista
   await track(page).evaluate((element, left) => element.scrollTo({ left }), await step(page) * 3)
   await current(page, 'A rotina de vocês')
+  await expect.poll(() => inView('A rotina de vocês')).toBe(true)
   await track(page).evaluate(element => element.scrollTo({ left: element.scrollWidth }))
   await current(page, 'Jogar junto')
+  await expect.poll(() => inView('Jogar junto')).toBe(true)
+  // só a linha rolou: a página continua no mesmo lugar e sem rolagem lateral
+  expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, pageTop])
   await chip(page, 'Conhecer o par').click()
   await expect.poll(() => scrollLeft(page)).toBe(0)
   await current(page, 'Conhecer o par')

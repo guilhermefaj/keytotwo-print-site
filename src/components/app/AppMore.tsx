@@ -14,6 +14,7 @@ const scrollBehavior = (): ScrollBehavior => window.matchMedia('(prefers-reduced
 
 export function AppMore() {
   const track = useRef<HTMLUListElement>(null)
+  const chips = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
   const [position, setPosition] = useState<Position>({ theme: appMoreThemes[0].id, start: true, end: false })
 
@@ -43,6 +44,16 @@ export function AppMore() {
     const pending = frame
     return () => { observer.disconnect(); cancelAnimationFrame(pending.current) }
   }, [measure])
+
+  // No celular, a linha de chips rola para o lado: o chip ativo vem para o meio dela. Rola só a linha, nunca a página
+  // (por isso scrollTo na linha, e não scrollIntoView).
+  useEffect(() => {
+    const row = chips.current
+    const chip = row?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
+    const offset = chip.getBoundingClientRect().left - row.getBoundingClientRect().left
+    row.scrollTo({ left: Math.max(0, row.scrollLeft + offset - (row.clientWidth - chip.offsetWidth) / 2), behavior: scrollBehavior() })
+  }, [position.theme])
 
   function onScroll() {
     cancelAnimationFrame(frame.current)
@@ -81,7 +92,7 @@ export function AppMore() {
         <button type="button" className="app-more-arrow" aria-label={appMore.next} aria-controls="mais-cartoes" aria-disabled={position.end} onClick={() => move(1)}><Icon component={IconArrowRight} size={24} stroke={2.25} /></button>
       </div>
     </div>
-    <div className="content-width app-more-chips" role="group" aria-label={appMore.themesLabel} data-reveal="">
+    <div ref={chips} className="content-width app-more-chips" role="group" aria-label={appMore.themesLabel} data-reveal="">
       {appMoreThemes.map(theme => <button key={theme.id} type="button" className="app-more-chip" aria-controls="mais-cartoes" aria-current={position.theme === theme.id ? 'true' : undefined} onClick={() => go(theme.id)}>{theme.name}</button>)}
     </div>
     <ul className="app-more-track" id="mais-cartoes" ref={track} tabIndex={0} aria-label={appMore.trackLabel} onScroll={onScroll} onKeyDown={onKeyDown}>
@@ -89,7 +100,7 @@ export function AppMore() {
         <p className="app-more-tag"><span>{themeName(item.theme)}</span></p>
         <h3>{item.title}</h3>
         <p>{item.text}</p>
-        <AppShot src={item.src} alt={item.alt} top={item.top} />
+        <AppShot poster={item.src} clip={item.clip} label={item.label} top={item.top} />
       </li>)}
     </ul>
   </section>

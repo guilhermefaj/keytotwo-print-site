@@ -80,7 +80,7 @@ export default function AppPage() {
             <p className="app-tag">{item.tag}</p>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
-            <AppShot src={item.src} alt={item.alt} top={item.top} />
+            <AppShot poster={item.src} clip={item.clip} label={item.label} top={item.top} />
           </article>)}
         </div>
       </div>

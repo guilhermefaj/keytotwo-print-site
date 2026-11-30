@@ -29,15 +29,21 @@ export const appHero = {
   star: media('kito/peach_star.png'),
 }
 
+// Telas em movimento (README do kit, "Telas em movimento", 2026-11-30): cada print das seções "O que tem no app" e
+// "E tem mais" tem um vídeo curto (clips/, mesmo nome) com a funcionalidade acontecendo; o print é o primeiro quadro
+// (o pôster). `label` diz o que acontece no vídeo (textos do preview.html do kit). `top` é a linha do print (720 de
+// largura) onde começa o recorte do cartão: num espaço vazio do pôster, onde o vídeo mais se mexe.
+const clip = (file: string) => media(`clips/${file}.mp4`)
+
 export const appFeatures = {
   eyebrow: 'O que tem no app',
   title: 'Um pouco por dia, a dois.',
   text: 'Quatro casas, cada uma com um jeito de cuidar da relação.',
   items: [
-    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: media('screens/screen_home.webp'), alt: 'Tela Início com a pergunta do dia', top: 835 },
-    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Ideias de encontro em etapas, com figurinha a cada um vivido.', src: media('screens/screen_journey.webp'), alt: 'Tela da jornada de encontros', top: 440 },
-    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'O Kito ajuda a dizer o que você sente e a fazer pedidos claros.', src: media('screens/screen_talks.webp'), alt: 'Tela Conversas', top: 385 },
-    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: media('screens/screen_moments.webp'), alt: 'Tela Nós com os momentos do casal', top: 280 },
+    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: media('screens/screen_home.webp'), clip: clip('screen_home'), label: 'Luana responde a pergunta do dia e vê a resposta do Guilherme', top: 565 },
+    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Ideias de encontro em etapas, com figurinha a cada um vivido.', src: media('screens/screen_journey.webp'), clip: clip('screen_journey'), label: 'O casal vira as cartas da semana e escolhe um encontro', top: 423 },
+    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'O Kito ajuda a dizer o que você sente e a fazer pedidos claros.', src: media('screens/screen_talks.webp'), clip: clip('screen_talks'), label: 'O Kito transforma uma frase dura num pedido em CNV', top: 230 },
+    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: media('screens/screen_moments.webp'), clip: clip('screen_moments'), label: 'A linha do tempo com os momentos do casal', top: 277 },
   ],
 } as const
 
@@ -58,14 +64,14 @@ export const appMore = {
   previous: 'Cartão anterior',
   next: 'Próximo cartão',
   items: ([
-    { theme: 'par', title: 'Sobre o seu par', text: 'Medidas, gostos, o que não curte e alergias. Acerte no presente e na cozinha.', file: 'screen_about', alt: 'Tela Sobre o seu par, com medidas e gostos' },
-    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar.', file: 'screen_wishlist', alt: 'Tela da lista de desejos do par' },
-    { theme: 'par', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', alt: 'Tela de uma nota do casal com uma lista' },
-    { theme: 'rotina', title: 'Check-in da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', alt: 'Tela do check-in da semana' },
-    { theme: 'rotina', title: 'Relatório do amor', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', alt: 'Tela do Relatório do amor, com o calendário do mês', top: 250 },
-    { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', alt: 'Tela do álbum de conquistas', top: 340 },
-    { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', alt: 'Tela de pontos e chaves' },
-  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; alt: string; top?: number }[]).map(item => ({ ...item, src: media(`screens/${item.file}.webp`) })),
+    { theme: 'par', title: 'Sobre o seu par', text: 'Medidas, gostos, o que não curte e alergias. Acerte no presente e na cozinha.', file: 'screen_about', label: 'Sobre o Guilherme: medidas, gostos, o que não curte e alergias' },
+    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar.', file: 'screen_wishlist', label: 'Luana risca um presente da lista de desejos do Guilherme', top: 423 },
+    { theme: 'par', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', label: 'Uma lista do casal: itens marcados e um item novo' },
+    { theme: 'rotina', title: 'Check-in da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', label: 'Check-in da semana: notas de 1 a 5 e uma gratidão' },
+    { theme: 'rotina', title: 'Relatório do amor', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', label: 'Relatório do amor: os cartões do mês do casal', top: 104 },
+    { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', label: 'O álbum de figurinhas de conquistas', top: 230 },
+    { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', label: 'Pegar figurinhas e ver os pontos de conexão subirem' },
+  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; label: string; top?: number }[]).map(item => ({ ...item, src: media(`screens/${item.file}.webp`), clip: clip(item.file) })),
 }
 
 // Cada figurinha num quadrado na cor pastel da categoria (--ktt-cat-*); o prefixo do arquivo diz a categoria. São
