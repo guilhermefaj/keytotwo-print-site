@@ -8,9 +8,10 @@ import { CutLine } from '../ui/CutLine'
 import { company } from '../../content/legal'
 import { instagram, tiktok } from '../../content/gratuitos'
 
-// Identificação do fornecedor (Termos de uso › Quem fornece), em todo rodapé, inclusive no pagamento.
+// Identificação do fornecedor (Termos de uso › Quem fornece), em todo rodapé, inclusive no pagamento. A razão social vai
+// escrita como no CNPJ: a verificação da empresa na Meta procura esse texto no site (2026-11-30).
 function LegalLine() {
-  return <p className="footer-legal"><span>© {new Date().getFullYear()} KeyToTwo, uma marca da {company.name}</span> <span>CNPJ {company.cnpj}</span></p>
+  return <p className="footer-legal"><span>© {new Date().getFullYear()} KeyToTwo, uma marca da {company.legalName}</span> <span>CNPJ {company.cnpj}</span></p>
 }
 
 // O Kito do rodapé espia por trás da onda, de braços para cima, e de vez em quando dá um pulinho, uma ou duas vezes.
