@@ -5,6 +5,8 @@ export const navigation = [
   { label: 'Início', href: '/' },
   { label: 'Loja', href: '/loja' },
   { label: 'Gratuitos', href: '/gratuitos' },
+  // A página do app KeyToTwo e a lista de espera (responsável, 2026-11-30).
+  { label: 'App', href: '/app' },
   { label: 'Blog', href: '/blog' },
 ] as const
 

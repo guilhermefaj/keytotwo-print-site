@@ -70,7 +70,7 @@ export function AppMore() {
   const themeName = (id: AppMoreTheme) => appMoreThemes.find(theme => theme.id === id)?.name
 
   return <section className="page-section app-section app-more" id="mais" aria-labelledby="app-mais">
-    <div className="content-width app-more-head">
+    <div className="content-width app-more-head" data-reveal="">
       <div className="section-heading">
         <p className="app-eyebrow">{appMore.eyebrow}</p>
         <h2 id="app-mais">{appMore.title}</h2>
@@ -80,11 +80,11 @@ export function AppMore() {
         <button type="button" className="app-more-arrow" aria-label={appMore.next} aria-controls="mais-cartoes" aria-disabled={position.end} onClick={() => move(1)}><Icon component={IconArrowRight} size={24} stroke={2.25} /></button>
       </div>
     </div>
-    <div className="content-width app-more-chips" role="group" aria-label={appMore.themesLabel}>
+    <div className="content-width app-more-chips" role="group" aria-label={appMore.themesLabel} data-reveal="">
       {appMoreThemes.map(theme => <button key={theme.id} type="button" className="app-more-chip" aria-controls="mais-cartoes" aria-current={position.theme === theme.id ? 'true' : undefined} onClick={() => go(theme.id)}>{theme.name}</button>)}
     </div>
     <ul className="app-more-track" id="mais-cartoes" ref={track} tabIndex={0} aria-label={appMore.trackLabel} onScroll={onScroll} onKeyDown={onKeyDown}>
-      {appMore.items.map(item => <li key={item.file} className={`app-more-card app-more-${item.theme}`} data-theme={item.theme}>
+      {appMore.items.map(item => <li key={item.file} className={`app-more-card app-more-${item.theme}`} data-theme={item.theme} data-reveal="fade">
         <p className="app-more-tag"><span>{themeName(item.theme)}</span></p>
         <h3>{item.title}</h3>
         <p>{item.text}</p>

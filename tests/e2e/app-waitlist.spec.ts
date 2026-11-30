@@ -35,9 +35,16 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Quando chega?', 'Como funciona a dois?', 'Quanto custa?']) {
     await expect(page.getByRole('heading', { level: 3, name })).toBeVisible()
   }
-  // os dois botões do topo levam ao formulário: o grupo só vem depois do cadastro, e o link dele nunca está na página
-  for (const name of ['Entrar na lista de espera', 'Grupo no WhatsApp']) await expect(page.getByRole('link', { name }).first()).toHaveAttribute('href', '#lista')
+  // os dois botões do topo levam ao formulário: o grupo só vem depois do cadastro, e o link dele nunca está na página.
+  // O do grupo leva ao aviso #grupo, que diz isso; o topo também avisa.
+  await expect(page.getByRole('link', { name: 'Entrar na lista de espera' }).first()).toHaveAttribute('href', '#lista')
+  await expect(page.getByRole('link', { name: 'Grupo no WhatsApp' })).toHaveAttribute('href', '#grupo')
+  await expect(page.getByText('O grupo no WhatsApp é liberado depois do cadastro.')).toBeVisible()
+  await expect(page.locator('#lista #grupo')).toContainText('Acesso ao grupo no WhatsApp')
+  await expect(page.locator('#lista #grupo')).toContainText('Liberado assim que você entrar na lista.')
   expect(await page.content()).not.toContain('chat.whatsapp.com')
+  // o link para esta página na navegação principal
+  await expect(page.locator('.desktop-nav').getByRole('link', { name: 'App', exact: true })).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('.app-stickers li')).toHaveCount(8)
   // E tem mais: logo depois de "O que tem no app", 7 cartões com os prints carregados sob demanda
   expect(await page.locator('main > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby')))).toEqual(['app-titulo', 'app-casas', 'app-mais', 'app-figurinhas', 'app-kito', 'app-lista', 'app-perguntas'])
@@ -49,29 +56,55 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
 })
 
-// As imagens são carregadas de uma vez (sem o lazy) para ler o arquivo que o navegador escolheu em cada <picture>.
-async function kitoImages(page: Page) {
-  await page.evaluate(() => document.querySelectorAll<HTMLImageElement>('.app-page img').forEach(image => { image.loading = 'eager' }))
-  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.app-page img.ktt-pixel')].every(image => image.complete && image.currentSrc))
-  return page.locator('.app-page img.ktt-pixel').evaluateAll(images => images.map(image => ({
-    file: (image as HTMLImageElement).currentSrc.split('/').slice(-2).join('/'),
-    rendering: getComputedStyle(image).imageRendering,
-  })))
+// Rola a página toda, devagar, para cada Kito chegar perto da tela (a tira carrega) e entrar nela (a animação começa);
+// e espera as imagens que ainda estão para carregar.
+async function scrollThrough(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let top = 0; top < height; top += 400) {
+    await page.evaluate(y => window.scrollTo(0, y), top)
+    await page.waitForTimeout(60)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.evaluate(() => [...document.images].forEach(image => { image.loading = 'eager' }))
+  await page.waitForFunction(() => [...document.images].every(image => image.complete))
 }
 
-test('o Kito é sempre nítido e, com "reduzir movimento", vira a pose parada', async ({ page }) => {
+// Cada Kito animado: a imagem de fundo (tira ou pose parada), se está nítido e a animação dos quadros.
+const kitos = (page: Page) => page.locator('.kito').evaluateAll(elements => elements.map(element => {
+  const frames = element.getAnimations().find(animation => animation instanceof CSSAnimation && animation.animationName === 'kito-frames')
+  const style = getComputedStyle(element)
+  return {
+    file: style.backgroundImage.replace(/^url\("?.*\/media\/app\/(.*?)"?\)$/, '$1'),
+    rendering: style.imageRendering,
+    iterations: frames?.effect?.getComputedTiming().iterations ?? null,
+    duration: frames?.effect?.getComputedTiming().duration ?? null,
+  }
+}))
+
+test('o Kito é nítido, anima 3 vezes quando aparece e para; com "reduzir movimento", fica na pose parada', async ({ page }) => {
   await page.goto('/app')
-  const animated = await kitoImages(page)
-  expect(animated.every(image => image.rendering === 'pixelated')).toBe(true)
-  expect(animated.map(image => image.file)).toEqual(expect.arrayContaining(['motion/kito_wave.webp', 'motion/kito_sparkle.webp', 'motion/kito_megaphone_talk.webp']))
+  await scrollThrough(page)
+  await expect.poll(async () => (await kitos(page)).map(kito => kito.iterations)).toEqual([3, 3, 3])
+  const animated = await kitos(page)
+  expect(animated.map(kito => kito.file)).toEqual(['kito/motion/kito_wave_strip.png', 'kito/motion/kito_sparkle_strip.png', 'kito/motion/kito_megaphone_talk_strip.png'])
+  expect(animated.every(kito => kito.rendering === 'pixelated' && kito.duration === 900)).toBe(true)
   // nunca o Kito de frente com olhos de coração (kito_heart): ele nem está no kit
-  expect(animated.some(image => image.file.includes('kito_heart'))).toBe(false)
+  expect(await page.content()).not.toContain('kito_heart')
+  // o do topo termina as 3 voltas (2,7 s depois de começar) e fica parado no último quadro, o de descanso
+  const hero = page.locator('.app-hero-kito')
+  await expect.poll(() => hero.evaluate(element => element.getAnimations().filter(animation => animation instanceof CSSAnimation && animation.animationName === 'kito-frames').map(animation => animation.playState)), { timeout: 6_000 }).toEqual(['finished'])
+  expect(await hero.evaluate(element => getComputedStyle(element).backgroundPosition)).toBe('100% 0px')
+  // tocar nele faz acenar de novo
+  await hero.dispatchEvent('pointerdown')
+  await expect.poll(() => hero.evaluate(element => element.getAnimations().filter(animation => animation instanceof CSSAnimation).map(animation => animation.playState))).toContain('running')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
-  const still = (await kitoImages(page)).map(image => image.file)
-  expect(still.filter(file => file.startsWith('motion/'))).toEqual([])
-  expect(still).toEqual(expect.arrayContaining(['kito/kito_waving.webp', 'kito/kito_celebrating.webp', 'kito/kito_megaphone.webp']))
+  await scrollThrough(page)
+  const still = await kitos(page)
+  expect(still.map(kito => kito.file)).toEqual(['kito/kito_waving.webp', 'kito/kito_celebrating.webp', 'kito/kito_megaphone.webp'])
+  expect(still.every(kito => kito.iterations === null && kito.rendering === 'pixelated')).toBe(true)
+  expect(await page.locator('.is-waiting').count()).toBe(0)
 })
 
 test('360 px e desktop sem rolagem lateral, e o campo isca fora da tela', async ({ page }) => {
@@ -82,11 +115,11 @@ test('360 px e desktop sem rolagem lateral, e o campo isca fora da tela', async 
     await expect(page.locator('#lista-kito')).not.toBeInViewport()
     expect(await page.locator('#lista-kito').getAttribute('tabindex')).toBe('-1')
     if (capture) {
-      await kitoImages(page)
-      await page.evaluate(() => [...document.images].forEach(image => { image.loading = 'eager' }))
-      await page.waitForFunction(() => [...document.images].every(image => image.complete))
+      await scrollThrough(page)
       await page.evaluate(() => Promise.all([...document.images].map(image => image.decode().catch(() => undefined))))
+      await page.waitForTimeout(3_500)
       await page.screenshot({ path: `${shots}/app-${width}.png`, fullPage: true })
+      await page.locator('.app-hero').screenshot({ path: `${shots}/topo-${width}.png` })
     }
   }
 })
@@ -200,6 +233,11 @@ test('E tem mais no celular: só arrastar, sem setas, com o próximo cartão apa
 for (const width of [360, 1440]) test(`a página passa no axe (WCAG 2.2 AA) em ${width} px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 })
   await page.goto('/app')
+  // o que surge ao rolar entra transparente: o axe confere a página como a pessoa vê, depois de tudo aparecer
+  await scrollThrough(page)
+  // (só os cartões do carrossel fora da tela, na horizontal, esperam a pessoa passar até eles)
+  await expect(page.locator('.is-waiting:not(.app-more-card)')).toHaveCount(0)
+  await page.waitForTimeout(1_200)
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(result.violations.map(v => ({ id: v.id, impact: v.impact, targets: v.nodes.map(n => n.target) }))).toEqual([])
 })
@@ -252,6 +290,7 @@ test('envio: grava pela api com a origem do link e mostra a confirmação com o 
   await expect(page.locator('#lista').getByRole('button', { name: 'Enviando…' })).toBeDisabled()
   await expect(page.getByRole('heading', { name: 'Você está na lista!' })).toBeFocused()
   await expect(page.getByText('Quer acompanhar os testes de perto?')).toBeVisible()
+  await expect(page.locator('#grupo')).toContainText('Grupo no WhatsApp liberado')
   await expect(page.getByRole('link', { name: 'Entrar no grupo do WhatsApp' })).toHaveAttribute('href', INVITE)
   await expect(page.locator('.app-waitlist-form')).toHaveCount(0)
   expect(bodies).toHaveLength(1)
@@ -260,7 +299,11 @@ test('envio: grava pela api com a origem do link e mostra a confirmação com o 
     origin: { utm_source: 'instagram', utm_medium: 'bio', utm_campaign: 'lista' },
   })
   await noHorizontalScroll(page)
-  if (capture) await page.locator('#lista').screenshot({ path: `${shots}/confirmacao-360.png` })
+  if (capture) {
+    await page.locator('#lista').screenshot({ path: `${shots}/confete-360.png` })
+    await page.waitForTimeout(1_500)
+    await page.locator('#lista').screenshot({ path: `${shots}/confirmacao-360.png` })
+  }
 })
 
 test('envio que falha mostra o aviso do kit e deixa tentar de novo; sem o convite, só a confirmação', async ({ page }) => {
