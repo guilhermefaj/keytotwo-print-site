@@ -57,9 +57,8 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
 })
 
 // As telas aparecem inteiras, num iPhone (AppShot): o vídeo cobre a tela do celular. Nas quatro casas, o celular fica
-// de lado em 3D; no "E tem mais", sai de baixo de um palco na cor do tema, do topo da tela para baixo, com cerca de 3/4
-// da tela à mostra (a borda de baixo do palco corta o resto).
-for (const width of [360, 1440]) test(`as telas ficam num iPhone: de lado nas casas e saindo do palco no carrossel, em ${width} px`, async ({ page }) => {
+// de lado em 3D; no "E tem mais", fica inteiro (com a borda de baixo) num palco na cor do tema.
+for (const width of [360, 1440]) test(`as telas ficam num iPhone: de lado nas casas e inteiro num palco no carrossel, em ${width} px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 })
   await page.goto('/app')
   const covered = await page.locator('.app-shot').evaluateAll(boxes => boxes.map(box => {
@@ -70,12 +69,11 @@ for (const width of [360, 1440]) test(`as telas ficam num iPhone: de lado nas ca
   expect(await page.locator('.app-feature .app-phone').evaluateAll(phones => phones.map(phone => getComputedStyle(phone).transform !== 'none'))).toEqual(Array(4).fill(true))
   const stages = await page.locator('.app-more-card .app-shot').evaluateAll(boxes => boxes.map(box => {
     const stage = box.getBoundingClientRect(), phone = box.querySelector('.app-phone')!.getBoundingClientRect()
-    const screen = box.querySelector('.app-phone-screen')!.getBoundingClientRect()
-    return { color: getComputedStyle(box).backgroundColor, top: phone.top > stage.top, cut: phone.bottom > stage.bottom, shown: (stage.bottom - screen.top) / screen.height }
+    return { color: getComputedStyle(box).backgroundColor, inside: phone.top >= stage.top + 20 && phone.bottom <= stage.bottom - 20 && phone.left > stage.left && phone.right < stage.right }
   }))
   const peach = 'rgb(255, 235, 210)', green = 'rgb(232, 246, 246)', lilac = 'rgb(241, 238, 252)'
   expect(stages.map(stage => stage.color)).toEqual([peach, peach, peach, green, green, lilac, lilac])
-  expect(stages.every(stage => stage.top && stage.cut && stage.shown > .65 && stage.shown < .85)).toBe(true)
+  expect(stages.every(stage => stage.inside)).toBe(true)
   if (capture) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.reload()

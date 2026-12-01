@@ -98,7 +98,7 @@ export function AppMore() {
     <ul className="app-more-track" id="mais-cartoes" ref={track} tabIndex={0} aria-label={appMore.trackLabel} onScroll={onScroll} onKeyDown={onKeyDown}>
       {appMore.items.map(item => <li key={item.file} className={`app-more-card app-more-${item.theme}`} data-theme={item.theme} data-reveal="fade">
         <AppShot poster={item.src} clip={item.clip} label={item.label} />
-        <p className="app-more-tag"><span>{themeName(item.theme)}</span></p>
+        <p className="app-more-tag">{themeName(item.theme)}</p>
         <h3>{item.title}</h3>
         <p>{item.text}</p>
       </li>)}
