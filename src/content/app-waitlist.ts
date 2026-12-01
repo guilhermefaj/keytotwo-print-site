@@ -100,7 +100,8 @@ export const appKitoBand = {
 }
 
 export const appWaitlist = {
-  title: 'Seja dos primeiros a usar.',
+  // Sem gênero (responsável, 2026-12-01; antes, "Seja dos primeiros a usar.").
+  title: 'Use antes de todo mundo.',
   text: 'Entre na lista e receba o aviso do lançamento.',
   name: { label: 'Seu nome', placeholder: 'Ex.: Ana' },
   email: { label: 'Seu e-mail', placeholder: 'voce@email.com' },
@@ -120,7 +121,13 @@ export const appWaitlist = {
   },
   // O aviso no topo do formulário: o acesso ao grupo do WhatsApp vem com o cadastro (responsável, 2026-11-30).
   perk: { title: 'Acesso ao grupo no WhatsApp', text: 'Liberado assim que você entrar na lista.' },
-  done: { title: 'Você está na lista!', unlocked: 'Grupo no WhatsApp liberado', text: 'Quer acompanhar os testes de perto?', group: 'Entrar no grupo do WhatsApp' },
+  // Com o grupo liberado, o convite para o par (responsável, 2026-12-01), como o do Portal (foundersCommunity): wa.me sem
+  // número, com a mensagem pronta; a pessoa escolhe o contato no WhatsApp.
+  done: {
+    title: 'Você está na lista!', unlocked: 'Grupo no WhatsApp liberado', text: 'Quer acompanhar os testes de perto?', group: 'Entrar no grupo do WhatsApp',
+    share: 'Mandar o convite para o seu par',
+    shareMessage: (url: string) => `Entra comigo no grupo da KeyToTwo no WhatsApp para acompanhar os testes do app: ${url}`,
+  },
   // O campo isca, escondido de quem usa o site (leitor de tela e teclado também passam reto).
   honeypot: 'Não preencha este campo',
 }

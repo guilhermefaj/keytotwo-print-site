@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { IconBrandWhatsapp, IconLock, IconLockOpen } from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconLock, IconLockOpen, IconShare } from '@tabler/icons-react'
 import { appWaitlist } from '../../content/app-waitlist'
 import { Icon } from '../ui/Icon'
 import { api } from '../../lib/api'
@@ -10,7 +10,8 @@ import { readWaitlist, waitlistHoneypot, waitlistOrigin, waitlistOriginKeys, typ
 // da api (waitlist-rules.ts) antes de enviar e grava pelo POST /app-waitlist. Depois do cadastro, dá lugar à
 // confirmação e ao convite do grupo do WhatsApp, que só a api conhece (segredo da função). O aviso #grupo, no topo,
 // diz que o acesso ao grupo vem com o cadastro (o botão do grupo no topo da página leva até ele); depois do envio, o
-// mesmo #grupo vira a confirmação com o grupo liberado, o confete e o botão do convite.
+// mesmo #grupo vira a confirmação com o grupo liberado, o confete, o botão do convite e, embaixo, o convite para o par
+// pelo WhatsApp (2026-12-01).
 // Só nome, e-mail e o aceite: o celular e o tempo juntos saíram em 2026-12-01 (responsável).
 type Values = { name: string; email: string; consent: boolean; [waitlistHoneypot]: string }
 const empty: Values = { name: '', email: '', consent: false, [waitlistHoneypot]: '' }
@@ -102,7 +103,12 @@ export function WaitlistForm({ onDone }: { onDone?: () => void }) {
     {done.communityUrl && <>
       <p className="app-unlocked"><Icon component={IconLockOpen} size={20} stroke={2.25} />{copy.done.unlocked}</p>
       <p>{copy.done.text}</p>
-      <a className="ktt-button app-group-button" href={done.communityUrl} target="_blank" rel="noopener noreferrer"><Icon component={IconBrandWhatsapp} size={20} stroke={2} />{copy.done.group}</a>
+      <div className="app-group-actions">
+        <a className="ktt-button app-group-button" href={done.communityUrl} target="_blank" rel="noopener noreferrer"><Icon component={IconBrandWhatsapp} size={20} stroke={2} />{copy.done.group}</a>
+        <a className="ktt-button ktt-button--light app-share-button" href={`https://wa.me/?text=${encodeURIComponent(copy.done.shareMessage(done.communityUrl))}`} target="_blank" rel="noopener noreferrer">
+          <Icon component={IconShare} size={20} stroke={2} />{copy.done.share}<span className="sr-only"> pelo WhatsApp (abre em nova aba)</span>
+        </a>
+      </div>
     </>}
   </div>
 

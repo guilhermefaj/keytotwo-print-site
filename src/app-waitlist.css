@@ -280,6 +280,10 @@
 }
 .app-unlocked svg { animation: app-wiggle 600ms ease 450ms; }
 .app-group-button { animation: app-pop-in 480ms cubic-bezier(.3, 1.6, .5, 1) 300ms both; }
+/* Os dois botões do grupo, um embaixo do outro e com a mesma largura (a do mais largo); o convite para o par é o
+   secundário claro e entra logo depois. No celular, a largura toda. */
+.app-group-actions { display: inline-flex; flex-direction: column; gap: 14px; }
+.app-share-button { animation: app-pop-in 480ms cubic-bezier(.3, 1.6, .5, 1) 420ms both; }
 /* Confete em pixels, saindo do título; a borda do cartão corta o que passar dela. */
 .app-confetti { position: absolute; top: 18px; left: 120px; width: 0; height: 0; pointer-events: none; }
 .app-confetti i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: app-confetti 1100ms cubic-bezier(.15, .7, .4, 1) both; }
@@ -346,7 +350,7 @@
   .app-poses { gap: 6px; }
   .app-poses img { width: calc((100% - 24px) / 5); height: auto; }
   .app-cta { padding: 28px 20px 216px; border-radius: 24px; }
-  .app-group-button { width: 100%; }
+  .app-group-actions { display: flex; }
   /* No celular, só arrastar: sem setas, com o próximo cartão aparecendo na borda. */
   .app-more-arrows { display: none; }
   .app-more-track { grid-auto-columns: 82%; }
