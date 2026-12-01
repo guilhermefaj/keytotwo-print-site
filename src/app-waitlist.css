@@ -173,8 +173,8 @@
 /* E tem mais: 7 cartões em 3 temas, num trilho com scroll-snap. O trilho vai de uma borda à outra da tela, com o
    primeiro cartão alinhado ao conteúdo (--app-gutter é a margem do .content-width): quem corta um cartão é a borda da
    tela, nunca uma linha solta no meio da página (os prints do check-in e dos pontos têm o Kito). Cartões planos;
-   chips e setas táteis. O tema na cor dele: verde-escuro e lilás no texto; o pêssego sobre branco não tem contraste
-   para texto, então "Conhecer o par" fica no marca-texto pêssego, como o fim do título. */
+   chips e setas táteis. O tema na cor dele: verde-escuro e lilás no texto; "Conhecer o par" em tinta, sem marca-texto
+   (responsável, 2026-11-30): o pêssego sobre o cinza do cartão não tem contraste para texto. */
 .app-more { --app-gutter: max(40px, (100% - var(--container)) / 2); padding-top: 0; }
 .app-more-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .app-more-head .section-heading { margin-bottom: 0; }
@@ -209,16 +209,15 @@
 .app-page .app-more-card .app-more-tag { font-size: var(--text-label); font-weight: 600; color: var(--ktt-ink); }
 .app-page .app-more-rotina .app-more-tag { color: var(--ktt-dark-green); }
 .app-page .app-more-jogar .app-more-tag { color: var(--ktt-lilac); }
-.app-more-par .app-more-tag span { background: linear-gradient(transparent 58%, var(--ktt-peach) 58% 92%, transparent 92%); }
-/* A tela vem primeiro, num palco na cor clara do tema: o iPhone sai de baixo do palco (a borda dele corta o celular),
-   do topo da tela para baixo; enquanto toca, sobe e cresce. O texto vem embaixo. */
+/* A tela vem primeiro, num palco na cor clara do tema: o iPhone inteiro, com a borda de baixo (responsável,
+   2026-11-30: cortado pela borda do palco, parecia quebrado); enquanto toca, sobe um pouco e cresce. O texto vem embaixo. */
 .app-more-card > :not(.app-shot) { margin-inline: 20px; }
-.app-more-card .app-shot { display: flex; justify-content: center; height: 380px; margin-bottom: 12px; padding-top: 36px; overflow: hidden; background: var(--stage); }
+.app-more-card .app-shot { display: flex; justify-content: center; margin-bottom: 12px; padding: 30px 0 28px; overflow: hidden; background: var(--stage); }
 .app-more-par { --stage: var(--ktt-peach-light); }
 .app-more-rotina { --stage: var(--ktt-light-green); }
 .app-more-jogar { --stage: var(--ktt-lilac-light); }
-.app-more-card .app-phone { --screen: 200px; --bezel: 8px; transform: translateY(24px); transform-origin: 50% 0; }
-.app-more-card.is-live .app-phone { transform: translateY(0) scale(1.04); }
+.app-more-card .app-phone { --screen: 190px; --bezel: 8px; }
+.app-more-card.is-live .app-phone { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 0 2px var(--ktt-ink), 0 22px 30px -14px rgb(16 44 53 / .45); }
 
 /* Figurinhas: cada uma num quadrado na cor pastel da categoria. */
 .app-stickers-section { padding-top: 0; }
