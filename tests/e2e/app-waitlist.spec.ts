@@ -27,7 +27,7 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/media\/app\/og_image\.png$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O app que cuida da relação, um dia de cada vez.')
   await expect(page.locator('h1 mark')).toHaveText('um dia de cada vez.')
-  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Seja dos primeiros a usar.']) {
+  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Use antes de todo mundo.']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
   for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Quando chega?', 'Como funciona a dois?', 'Quanto custa?']) {
@@ -493,6 +493,19 @@ test('envio: grava pela api com a origem do link e mostra a confirmação com o 
   await expect(page.getByText('Quer acompanhar os testes de perto?')).toBeVisible()
   await expect(page.locator('#grupo')).toContainText('Grupo no WhatsApp liberado')
   await expect(page.getByRole('link', { name: 'Entrar no grupo do WhatsApp' })).toHaveAttribute('href', INVITE)
+  // Embaixo, o convite para o par: o WhatsApp abre com a mensagem pronta e o link do grupo; a pessoa escolhe o contato.
+  const share = page.getByRole('link', { name: 'Mandar o convite para o seu par pelo WhatsApp (abre em nova aba)' })
+  await expect(share).toHaveAttribute('target', '_blank')
+  const shareUrl = new URL((await share.getAttribute('href'))!)
+  expect(shareUrl.origin + shareUrl.pathname).toBe('https://wa.me/')
+  expect(shareUrl.searchParams.get('text')).toBe(`Entra comigo no grupo da KeyToTwo no WhatsApp para acompanhar os testes do app: ${INVITE}`)
+  // Logo embaixo do botão do grupo e com a mesma largura (medidas do layout, sem a animação de entrada).
+  const [group, invite] = await page.locator('.app-group-actions > a').evaluateAll(links => links.map(link => {
+    const element = link as HTMLElement
+    return { top: element.offsetTop, bottom: element.offsetTop + element.offsetHeight, width: element.offsetWidth }
+  }))
+  expect(invite.top).toBeGreaterThan(group.bottom)
+  expect(invite.width).toBe(group.width)
   await expect(page.locator('.app-waitlist-form')).toHaveCount(0)
   expect(bodies).toHaveLength(1)
   expect(bodies[0]).toMatchObject({
@@ -527,6 +540,7 @@ test('envio que falha mostra o aviso do kit e deixa tentar de novo; sem o convit
   await submit.click()
   await expect(page.getByRole('heading', { name: 'Você está na lista!' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Entrar no grupo do WhatsApp' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Mandar o convite/ })).toHaveCount(0)
 })
 
 test('a privacidade explica a lista de espera', async ({ page }) => {
