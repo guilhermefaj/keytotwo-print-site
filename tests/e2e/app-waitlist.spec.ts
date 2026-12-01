@@ -17,8 +17,6 @@ async function noHorizontalScroll(page: Page) {
 async function fillValid(page: Page) {
   await page.getByLabel('Seu nome').fill('  Ana  ')
   await page.getByLabel('Seu e-mail').fill(' Ana@Example.com ')
-  await page.getByRole('radio', { name: 'iPhone' }).check()
-  await page.getByLabel(/Há quanto tempo/).selectOption('1to3')
   await page.getByRole('checkbox', { name: /Aceito receber por e-mail/ }).check()
 }
 
@@ -470,9 +468,6 @@ test('o formulário confere os campos antes de enviar, com as mensagens do kit',
 
   await page.getByLabel('Seu e-mail').fill('ana@exemplo.com')
   await submit.click()
-  await expect(page.getByText('Escolha Android ou iPhone.')).toBeVisible()
-  await page.getByRole('radio', { name: 'Android' }).check()
-  await submit.click()
   await expect(page.getByText('Marque o aceite para entrar na lista.')).toBeVisible()
   await expect(page.getByRole('checkbox', { name: /Aceito receber por e-mail/ })).toBeFocused()
   expect(posts).toBe(0)
@@ -501,9 +496,12 @@ test('envio: grava pela api com a origem do link e mostra a confirmação com o 
   await expect(page.locator('.app-waitlist-form')).toHaveCount(0)
   expect(bodies).toHaveLength(1)
   expect(bodies[0]).toMatchObject({
-    name: 'Ana', email: 'ana@example.com', platform: 'ios', together: '1to3', consent: true, kito: '',
+    name: 'Ana', email: 'ana@example.com', consent: true, kito: '',
     origin: { utm_source: 'instagram', utm_medium: 'bio', utm_campaign: 'lista' },
   })
+  // Só nome, e-mail e o aceite (responsável, 2026-12-01): o formulário não pergunta o celular nem o tempo juntos.
+  expect(Object.keys(bodies[0]).sort()).toEqual(['consent', 'email', 'kito', 'name', 'origin'])
+  expect(await page.getByRole('radio').count()).toBe(0)
   await noHorizontalScroll(page)
   if (capture) {
     await page.locator('#lista').screenshot({ path: `${shots}/confete-360.png` })

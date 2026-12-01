@@ -710,8 +710,8 @@ Cada cupom é um cupom e um código promocional da Stripe (o `allow_promotion_co
 
 ### 6.20 Lista de espera do app: `POST /app-waitlist`
 
-- `POST /app-waitlist { name, email, platform, together?, consent: true, origin?, kito? }` (pública, sem sessão) → `200 { community_url }`. O formulário de keytotwo.com.br/app (2026-11-30).
-- Regras em `supabase/functions/_shared/waitlist-rules.ts`, as mesmas do site: `name` de 1 a 80 caracteres (espaços juntados), `email` válido até 254 (gravado em minúsculas), `platform` `android` ou `ios`, `together` opcional (`lt1`, `1to3`, `3to10`, `gt10`), `consent` exatamente `true`. Campo errado → `400 INVALID_REQUEST` com `details.field` (o primeiro, na ordem do formulário).
+- `POST /app-waitlist { name, email, consent: true, origin?, kito? }` (pública, sem sessão) → `200 { community_url }`. O formulário de keytotwo.com.br/app (2026-11-30).
+- Regras em `supabase/functions/_shared/waitlist-rules.ts`, as mesmas do site: `name` de 1 a 80 caracteres (espaços juntados), `email` válido até 254 (gravado em minúsculas), `consent` exatamente `true`. O celular (`platform`) e o tempo juntos (`together`) saíram em 2026-12-01: se chegarem, são ignorados. Campo errado → `400 INVALID_REQUEST` com `details.field` (o primeiro, na ordem do formulário).
 - `origin`: só `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` e `partner`, texto de até 100; o resto é ignorado.
 - Grava pela RPC `join_app_waitlist` com a versão do texto do aceite (`waitlistConsentVersion`). Um cadastro por e-mail: repetir não muda nada, e a resposta é a mesma (não revela quem já está na lista).
 - `community_url`: o convite do grupo do WhatsApp, do segredo `WHATSAPP_COMMUNITY_URL` (o mesmo do `GET /library`); `null` sem o segredo. O link só sai depois do cadastro, nunca no HTML do site.

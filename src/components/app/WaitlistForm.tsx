@@ -11,8 +11,9 @@ import { readWaitlist, waitlistHoneypot, waitlistOrigin, waitlistOriginKeys, typ
 // confirmação e ao convite do grupo do WhatsApp, que só a api conhece (segredo da função). O aviso #grupo, no topo,
 // diz que o acesso ao grupo vem com o cadastro (o botão do grupo no topo da página leva até ele); depois do envio, o
 // mesmo #grupo vira a confirmação com o grupo liberado, o confete e o botão do convite.
-type Values = { name: string; email: string; platform: string; together: string; consent: boolean; [waitlistHoneypot]: string }
-const empty: Values = { name: '', email: '', platform: '', together: '', consent: false, [waitlistHoneypot]: '' }
+// Só nome, e-mail e o aceite: o celular e o tempo juntos saíram em 2026-12-01 (responsável).
+type Values = { name: string; email: string; consent: boolean; [waitlistHoneypot]: string }
+const empty: Values = { name: '', email: '', consent: false, [waitlistHoneypot]: '' }
 
 // De onde a pessoa chegou: a URL desta página vence o que o site guardou da chegada (src/lib/referral.ts, 30 dias).
 function origin() {
@@ -68,7 +69,7 @@ export function WaitlistForm({ onDone }: { onDone?: () => void }) {
     const read = readWaitlist({ ...values })
     if ('field' in read) {
       setInvalid(read.field)
-      const target = read.field === 'platform' ? form.current?.querySelector<HTMLInputElement>('input[name="platform"]') : document.getElementById(fieldId(read.field))
+      const target = document.getElementById(fieldId(read.field))
       target?.focus()
       wobble(target?.closest('.app-field'))
       return
@@ -124,25 +125,6 @@ export function WaitlistForm({ onDone }: { onDone?: () => void }) {
         placeholder={copy.email.placeholder} value={values.email} onChange={event => set('email', event.target.value)}
         aria-invalid={invalid === 'email' || undefined} aria-describedby={describe('email')} />
       {error('email')}
-    </div>
-    <fieldset className="app-field" aria-describedby={describe('platform')} aria-invalid={invalid === 'platform' || undefined}>
-      <legend>{copy.platform.legend}</legend>
-      <div className="app-chips">
-        {copy.platform.options.map(option => <label key={option.value} className="app-chip">
-          <input type="radio" name="platform" value={option.value} checked={values.platform === option.value} onChange={() => set('platform', option.value)} />
-          {option.label}
-        </label>)}
-      </div>
-      {error('platform')}
-    </fieldset>
-    <div className="app-field">
-      <label htmlFor={fieldId('together')}>{copy.together.label} <span className="app-optional">{copy.together.optional}</span></label>
-      <select id={fieldId('together')} name="together" value={values.together} onChange={event => set('together', event.target.value)}
-        aria-invalid={invalid === 'together' || undefined} aria-describedby={describe('together')}>
-        <option value="">{copy.together.placeholder}</option>
-        {copy.together.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
-      {error('together')}
     </div>
     <div className="app-field">
       <label className="app-consent">
