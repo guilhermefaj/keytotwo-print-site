@@ -131,9 +131,9 @@
 @keyframes app-pop { from { transform: scale(.9); } to { transform: scale(1); } }
 @keyframes app-pop-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 
-/* O que tem no app: cartões de informação, planos. O print é cortado pela borda de baixo do cartão. */
+/* O que tem no app: cartões de informação, planos, com a tela num iPhone inclinado (AppShot). */
 .app-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.app-feature { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 20px 20px 0; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); }
+.app-feature { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 20px 20px 30px; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); }
 .app-feature h3 { font-size: var(--text-title-sm); }
 .app-feature p { margin: 0; font-size: var(--text-small); line-height: 1.5; color: var(--ktt-secondary-text); }
 .app-feature .app-tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: var(--text-label); font-weight: 600; color: var(--ktt-ink); }
@@ -142,11 +142,33 @@
 .app-feature-conversas .app-tag { background: var(--ktt-lilac-light); color: var(--ktt-lilac); }
 .app-feature-nos .app-tag { background: var(--ktt-cat-affection); }
 .app-feature h3 + p { margin-bottom: 12px; }
-/* O recorte de cada print (AppShot): uma janela de --shot-h linhas do arquivo (720 de largura), a partir da linha
-   --shot-top. A caixa arredonda os cantos de cima (o print só tem os do topo da tela) e a borda do cartão corta embaixo. */
-.app-shot { --shot-h: 730; overflow: hidden; aspect-ratio: 720 / var(--shot-h); border-radius: 18px 18px 0 0; background: var(--ktt-white); }
-.app-shot video { display: block; width: 100%; height: auto; margin-top: calc(var(--shot-top, 0) * -100% / 720); object-fit: cover; }
-.app-feature .app-shot { align-self: center; width: min(100%, 340px); margin-top: auto; }
+/* As telas em movimento (AppShot e useClip), num iPhone pequeno como o do topo: moldura, ilha e botões. Enquanto o
+   vídeo toca, o cartão tem .is-live e o celular cresce, por transform (não mexe no resto da página nem no quanto a
+   caixa .app-shot está à vista). Escolha do responsável na página de teste (2026-11-30). */
+.app-phone {
+  --screen: 150px; --bezel: 7px;
+  position: relative; flex: none; padding: var(--bezel); border-radius: calc(var(--screen) * .135 + var(--bezel));
+  background: var(--ktt-ink-shadow); box-shadow: 0 0 0 2px var(--ktt-ink);
+  transition: transform 420ms cubic-bezier(.2, .9, .3, 1.15), box-shadow 420ms ease;
+}
+.app-phone::before {
+  content: ''; position: absolute; z-index: 1; top: calc(var(--bezel) + var(--screen) * .03); left: 50%; width: calc(var(--screen) * .32);
+  height: calc(var(--screen) * .094); border-radius: 999px; background: var(--ktt-ink-shadow); transform: translateX(-50%);
+}
+.app-phone::after {
+  content: ''; position: absolute; top: calc(var(--screen) * .4); left: -4px; width: 2px; height: calc(var(--screen) * .14); border-radius: 2px 0 0 2px;
+  background: var(--ktt-ink); box-shadow: 0 calc(var(--screen) * .19) 0 var(--ktt-ink), calc(var(--screen) + 2 * var(--bezel) + 6px) calc(var(--screen) * .08) 0 var(--ktt-ink);
+}
+.app-phone-screen { position: relative; overflow: hidden; width: var(--screen); aspect-ratio: 540 / 1174; border-radius: calc(var(--screen) * .135); background: var(--ktt-white); }
+.app-phone-screen video { display: block; width: 100%; height: auto; }
+/* Nas quatro casas: a tela inteira, de lado em 3D; enquanto toca, fica de frente e cresce (no computador, com o mouse
+   em cima, inclina para o lado do mouse: --tilt-x e --tilt-y, do AppShot). */
+.app-feature .app-shot { display: flex; justify-content: center; margin-top: auto; padding-top: 16px; perspective: 900px; }
+.app-feature .app-phone { transform: rotateX(12deg) rotateY(-24deg) rotateZ(6deg); box-shadow: 0 0 0 2px var(--ktt-ink), 18px 16px 0 -2px rgb(16 44 53 / .12); }
+.app-feature.is-live .app-phone {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.1);
+  box-shadow: 0 0 0 2px var(--ktt-ink), 0 22px 30px -14px rgb(16 44 53 / .45); transition-duration: 300ms;
+}
 
 /* E tem mais: 7 cartões em 3 temas, num trilho com scroll-snap. O trilho vai de uma borda à outra da tela, com o
    primeiro cartão alinhado ao conteúdo (--app-gutter é a margem do .content-width): quem corta um cartão é a borda da
@@ -181,16 +203,22 @@
 }
 .app-more-track::-webkit-scrollbar { display: none; }
 .app-more-track:focus-visible { outline-offset: -3px; }
-.app-more-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; padding: 20px 20px 0; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); scroll-snap-align: start; }
+.app-more-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; padding: 0 0 22px; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); scroll-snap-align: start; }
 .app-more-card h3 { font-size: var(--text-title-sm); }
 .app-more-card p { margin: 0; font-size: var(--text-small); line-height: 1.5; color: var(--ktt-secondary-text); }
 .app-page .app-more-card .app-more-tag { font-size: var(--text-label); font-weight: 600; color: var(--ktt-ink); }
 .app-page .app-more-rotina .app-more-tag { color: var(--ktt-dark-green); }
 .app-page .app-more-jogar .app-more-tag { color: var(--ktt-lilac); }
 .app-more-par .app-more-tag span { background: linear-gradient(transparent 58%, var(--ktt-peach) 58% 92%, transparent 92%); }
-/* O print, cortado pela borda de baixo do cartão; os prints alinhados entre os cartões. */
-.app-more-card .app-shot { --shot-h: 1032; margin-top: auto; }
-.app-more-card p:last-of-type { margin-bottom: 14px; }
+/* A tela vem primeiro, num palco na cor clara do tema: o iPhone sai de baixo do palco (a borda dele corta o celular),
+   do topo da tela para baixo; enquanto toca, sobe e cresce. O texto vem embaixo. */
+.app-more-card > :not(.app-shot) { margin-inline: 20px; }
+.app-more-card .app-shot { display: flex; justify-content: center; height: 380px; margin-bottom: 12px; padding-top: 36px; overflow: hidden; background: var(--stage); }
+.app-more-par { --stage: var(--ktt-peach-light); }
+.app-more-rotina { --stage: var(--ktt-light-green); }
+.app-more-jogar { --stage: var(--ktt-lilac-light); }
+.app-more-card .app-phone { --screen: 200px; --bezel: 8px; transform: translateY(24px); transform-origin: 50% 0; }
+.app-more-card.is-live .app-phone { transform: translateY(0) scale(1.04); }
 
 /* Figurinhas: cada uma num quadrado na cor pastel da categoria. */
 .app-stickers-section { padding-top: 0; }
@@ -283,7 +311,7 @@
 
 /* Com "reduzir movimento": nada se mexe, o Kito fica na pose parada e o aviso do grupo só ganha um contorno. */
 @media (prefers-reduced-motion: reduce) {
-  .app-page .ktt-button, .app-more-arrow, .app-more-chip, .app-page [data-reveal] { transition: none; }
+  .app-page .ktt-button, .app-more-arrow, .app-more-chip, .app-page [data-reveal], .app-phone { transition: none; }
   .app-page *, .app-page *::before, .app-page *::after { animation: none !important; }
   .kito.is-near { background-image: var(--kito-still); background-size: 100% 100%; }
   .app-confetti { display: none; }
@@ -310,6 +338,7 @@
   .app-star { display: none; }
   .app-hero-kito { bottom: 28px; left: -16px; width: 192px; height: 192px; }
   .app-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-feature .app-phone { --screen: 176px; }
   .app-kito-band { gap: 16px; }
   .app-kito-big { width: 192px; height: 192px; }
   .app-faq { grid-template-columns: minmax(0, 1fr); }

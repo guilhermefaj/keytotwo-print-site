@@ -46,6 +46,5 @@ export const otherPages = {
   '/carrinho': { title: 'Sacola de compras — KeyToTwo', description: 'Confira os itens da sua sacola KeyToTwo. É preciso criar uma conta e entrar para finalizar a compra.' },
   '/auth/callback': { title: 'Confirmação do app — KeyToTwo', description: 'Confirmação de cadastro e de troca de e-mail do app KeyToTwo.' },
   '/auth/recover': { title: 'Nova senha do app — KeyToTwo', description: 'Crie uma nova senha para entrar no app KeyToTwo.' },
-  '/app/telas': { title: 'Telas do app (teste) — KeyToTwo', description: 'Página de teste com cinco jeitos de mostrar as telas do app KeyToTwo.' },
   '/404': { title: 'Página não encontrada — KeyToTwo', description: 'Este endereço não está disponível. Volte à página inicial da KeyToTwo.' },
 } as const

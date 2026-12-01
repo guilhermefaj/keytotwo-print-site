@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 
-// Uma tela do app em movimento, recortada na parte que o cartão descreve (README do kit, "Telas em movimento",
-// 2026-11-30). O vídeo começa no print (o pôster), sem som e sem controles; nada dele baixa antes de tocar
-// (preload="none"). O pôster só entra quando o grupo de cartões chega perto da tela, como as imagens lazy de antes: no
-// HTML, o navegador baixaria os 11 pôsteres de uma vez.
-// - Computador (mouse): toca com o mouse em cima do cartão inteiro; ao sair, pausa e volta ao começo (igual ao pôster).
-// - Celular: toca a tela que está pelo menos 60% à vista; fora disso, pausa e volta ao começo.
-// - Um vídeo de cada vez, nos dois casos. Com "reduzir movimento", não toca: fica o print.
-// Enquanto toca, o cartão ganha a classe is-live (a página de teste /app/telas usa para a tela crescer).
+// Uma tela do app em movimento (README do kit, "Telas em movimento", 2026-11-30). O vídeo começa no print (o pôster),
+// sem som e sem controles; nada dele baixa antes de tocar (preload="none"). O pôster só entra quando o grupo de cartões
+// chega perto da tela, como as imagens lazy de antes: no HTML, o navegador baixaria os 11 pôsteres de uma vez.
+// - Toca sozinho, no celular e no computador (responsável, 2026-11-30): as telas pelo menos 60% à vista se revezam, na
+//   ordem da página, cada uma até o fim do vídeo; se só uma está à vista, ela repete. Rolando, a que está tocando segue
+//   até sair da vista; aí entra a mais à vista (no empate, a mais perto do meio da tela).
+// - No computador, o mouse em cima de um cartão toca a tela dele na hora (e repete enquanto o mouse estiver lá); ao
+//   sair, ela termina o vídeo e o revezamento continua.
+// - Um vídeo de cada vez. Ao parar, volta ao começo (igual ao pôster). Com "reduzir movimento", não toca: fica o print.
+// Enquanto toca, o cartão tem a classe is-live: a tela cresce (src/app-waitlist.css).
 
-type Clip = { video: HTMLVideoElement; card: Element }
+type Clip = { video: HTMLVideoElement; card: Element; box: Element }
+type Shot = { ratio: number; middle: number; clip: Clip }
+
 let current: Clip | null = null
+let hovered: Clip | null = null
 
 function play(clip: Clip) {
   if (current && current !== clip) stop(current)
@@ -18,6 +23,7 @@ function play(clip: Clip) {
   clip.card.classList.add('is-live')
   clip.video.muted = true
   clip.video.preload = 'auto'
+  if (clip.video.ended) clip.video.currentTime = 0
   clip.video.play().catch(() => undefined)
 }
 
@@ -28,10 +34,32 @@ function stop(clip: Clip) {
   if (current === clip) current = null
 }
 
-// Celular: um observador para todas as telas; toca a mais à vista (a partir de 60%) e, no empate, a mais perto do meio
-// da tela. Observa a caixa do recorte (o vídeo inteiro é mais alto que ela), e o carrossel também corta pelos lados.
-const seen = new Map<Element, { ratio: number; middle: number; clip: Clip }>()
+// Um observador para todas as telas. Observa a caixa da tela (que não cresce: quem cresce é o celular dentro dela),
+// e o carrossel também corta pelos lados.
+const seen = new Map<Element, Shot>()
 let watcher: IntersectionObserver | null = null
+
+function inView() {
+  return [...seen.values()].filter(shot => shot.ratio >= .6)
+    .sort((a, b) => a.clip.box.compareDocumentPosition(b.clip.box) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+}
+
+function mostInView(shots: Shot[]) {
+  let best: Shot | null = null
+  for (const shot of shots) {
+    if (!best || shot.ratio > best.ratio + .05 || (Math.abs(shot.ratio - best.ratio) <= .05 && shot.middle < best.middle)) best = shot
+  }
+  return best
+}
+
+// A que está tocando segue enquanto estiver à vista (ou com o mouse em cima); senão, entra a mais à vista.
+function settle() {
+  const shots = inView()
+  if (current && (current === hovered || shots.some(shot => shot.clip === current))) return
+  const best = mostInView(shots)
+  if (best) play(best.clip)
+  else if (current) stop(current)
+}
 
 function pick(entries: IntersectionObserverEntry[]) {
   for (const entry of entries) {
@@ -40,23 +68,29 @@ function pick(entries: IntersectionObserverEntry[]) {
     shot.ratio = entry.isIntersecting ? entry.intersectionRatio : 0
     shot.middle = Math.abs(entry.boundingClientRect.top + entry.boundingClientRect.height / 2 - window.innerHeight / 2)
   }
-  let best: { ratio: number; middle: number; clip: Clip } | null = null
-  for (const shot of seen.values()) {
-    if (shot.ratio < .6) continue
-    if (!best || shot.ratio > best.ratio + .05 || (Math.abs(shot.ratio - best.ratio) <= .05 && shot.middle < best.middle)) best = shot
-  }
-  if (best) { if (best.clip !== current) play(best.clip) } else if (current) stop(current)
+  settle()
 }
 
-function watch(box: Element, clip: Clip) {
+// O vídeo acabou: a vez passa para a próxima tela à vista, na ordem da página.
+function next(clip: Clip) {
+  if (clip !== current) return
+  const shots = inView()
+  const index = shots.findIndex(shot => shot.clip === clip)
+  const following = clip === hovered ? null : index < 0 ? mostInView(shots) : shots[(index + 1) % shots.length]
+  if (following && following.clip !== clip) play(following.clip)
+  else if (clip === hovered || following) { clip.video.currentTime = 0; clip.video.play().catch(() => undefined) }
+  else stop(clip)
+}
+
+function watch(clip: Clip) {
   watcher ??= new IntersectionObserver(pick, { threshold: [0, .2, .4, .6, .7, .8, .9, 1] })
-  seen.set(box, { ratio: 0, middle: Infinity, clip })
-  watcher.observe(box)
-  return () => { watcher?.unobserve(box); seen.delete(box) }
+  seen.set(clip.box, { ratio: 0, middle: Infinity, clip })
+  watcher.observe(clip.box)
+  return () => { watcher?.unobserve(clip.box); seen.delete(clip.box) }
 }
 
-// O comportamento acima para qualquer moldura: `box` é a caixa que aparece (o celular observa ela; não pode ter
-// transform, para o quanto está à vista não mudar quando a tela cresce) e `video` é o vídeo dentro dela.
+// `box` é a caixa da tela (sem transform, para o quanto está à vista não mudar quando a tela cresce) e `video` é o
+// vídeo dentro dela; o cartão é o .app-feature ou o .app-more-card em volta.
 export function useClip<T extends HTMLElement>() {
   const box = useRef<T>(null)
   const video = useRef<HTMLVideoElement>(null)
@@ -75,17 +109,25 @@ export function useClip<T extends HTMLElement>() {
   useEffect(() => {
     const element = box.current, player = video.current
     if (!element || !player || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const clip = { video: player, card: element.closest('.app-feature, .app-more-card') ?? element }
-    let release: () => void
+    const clip: Clip = { video: player, box: element, card: element.closest('.app-feature, .app-more-card') ?? element }
+    const ended = () => next(clip)
+    player.addEventListener('ended', ended)
+    const unwatch = watch(clip)
+    let unhover = () => {}
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      const enter = () => play(clip), leave = () => stop(clip)
+      const enter = () => { hovered = clip; if (current !== clip) play(clip) }
+      const leave = () => { if (hovered === clip) hovered = null; settle() }
       clip.card.addEventListener('mouseenter', enter)
       clip.card.addEventListener('mouseleave', leave)
-      release = () => { clip.card.removeEventListener('mouseenter', enter); clip.card.removeEventListener('mouseleave', leave) }
-    } else {
-      release = watch(element, clip)
+      unhover = () => { clip.card.removeEventListener('mouseenter', enter); clip.card.removeEventListener('mouseleave', leave) }
     }
-    return () => { release(); stop(clip) }
+    return () => {
+      player.removeEventListener('ended', ended)
+      unwatch()
+      unhover()
+      if (hovered === clip) hovered = null
+      stop(clip)
+    }
   }, [])
 
   return { box, video, near }
