@@ -71,7 +71,7 @@ export function SiteFooter() {
       <WaveCrest side="back" d={WAVE_BACK} top={10} />
       <FooterKito />
       <WaveCrest side="front" d={WAVE_FRONT} top={22} />
-      <div className="content-width footer-bottom"><LegalLine /><nav aria-label="Informações legais"><Link to="/termos">Termos de uso</Link><Link to="/reembolsos">Reembolsos</Link><Link to="/privacidade">Privacidade</Link><CookieSettingsButton /></nav></div>
+      <div className="content-width footer-bottom"><LegalLine /><nav aria-label="Informações legais"><Link to="/termos">Termos de uso</Link><Link to="/reembolsos">Reembolsos</Link><Link to="/privacidade">Privacidade</Link><Link to="/excluir-conta">Excluir conta do app</Link><CookieSettingsButton /></nav></div>
     </div>
   </footer>
 }

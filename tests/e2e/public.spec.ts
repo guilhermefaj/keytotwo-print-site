@@ -5,7 +5,7 @@ import { publicPages } from '../../src/content/site'
 
 // Checks for the public sales pages, run against the prerendered build (build/client).
 // Stage-specific assertions follow the stage the build was made for (robots.txt tells which).
-const routes = ['/', '/entrar', '/carrinho', '/pagamento', '/meus-jogos', '/pedidos', '/conta', '/pedido/confirmacao', '/gratuitos', '/email/preferencias', '/auth/callback', '/auth/recover', '/ajuda', '/app', '/termos', '/reembolsos', '/privacidade', '/loja', '/loja/colecao-fundadores', '/loja/rabisque-e-adivinhe', '/404']
+const routes = ['/', '/entrar', '/carrinho', '/pagamento', '/meus-jogos', '/pedidos', '/conta', '/pedido/confirmacao', '/gratuitos', '/email/preferencias', '/auth/callback', '/auth/recover', '/ajuda', '/app', '/termos', '/reembolsos', '/privacidade', '/excluir-conta', '/loja', '/loja/colecao-fundadores', '/loja/rabisque-e-adivinhe', '/404']
 const redirectRoutes: string[] = []
 const blogRoutes = readdirSync('build/client/blog', { withFileTypes: true }).filter(file => file.isDirectory()).map(file => `/blog/${file.name}`)
 routes.push('/blog', ...blogRoutes)

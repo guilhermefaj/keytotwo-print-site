@@ -346,6 +346,16 @@ html[data-kito-carrying], html[data-kito-carrying] * { cursor: grabbing !importa
 .reading-page h2 { font-size: var(--text-title-lg); margin: 0 0 20px; }
 .reading-page p { margin-block: 0 16px; line-height: 1.65; }
 .reading-intro { font-size: var(--text-lead); }
+/* Listas dos textos jurídicos (2026-12-01): com marcador e recuo, como as do blog; sem eles, no celular, os itens
+   pareciam um parágrafo só. */
+.legal-list { list-style: disc; padding-left: 1.5em; margin-block: 0 16px; }
+.legal-list li { padding-left: .25em; margin-bottom: .5em; line-height: 1.6; }
+/* Partes de uma seção dos textos jurídicos (App KeyToTwo, 2026-12-01): subtítulo menor que o da seção. */
+.reading-page .legal-part { font-size: var(--text-title); margin: 32px 0 12px; }
+.reading-page h2 + .legal-part { margin-top: 0; }
+/* Excluir a conta do app (/excluir-conta): o pedido por e-mail com o assunto pronto. */
+.delete-request { margin-block: 8px 16px; }
+.delete-note { margin-top: 40px; padding-top: 24px; border-top: var(--line-rule); }
 /* Central de ajuda: cards de tema, guia de impressão e atendimento (DESIGN.md › Ajuda). */
 .help-topics ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); padding: 0; margin: 32px 0 8px; }
 .help-topics a { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px var(--space-md); height: 100%; padding: var(--space-lg); border: var(--line-card); border-radius: var(--radius-md); color: var(--color-ink); text-decoration: none; }

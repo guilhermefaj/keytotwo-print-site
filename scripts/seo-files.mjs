@@ -79,6 +79,7 @@ Os gratuitos são liberados para quem cria a conta e aceita receber os e-mails d
 - [Política de reembolso](${page('/reembolsos')})
 - [Termos de uso](${page('/termos')})
 - [Política de privacidade](${page('/privacidade')})
+- [Excluir conta do app](${page('/excluir-conta')}): como excluir a conta do app KeyToTwo e os dados, com ou sem o app.
 ${posts.length ? `
 ## Blog
 

@@ -32,6 +32,7 @@ export const publicPages = {
   '/ajuda': { title: 'Ajuda com jogos, impressão e acesso — KeyToTwo', description: 'Como comprar, baixar e imprimir os jogos da KeyToTwo, o que cada jogo pede e como falar com o atendimento.' },
   '/termos': { title: 'Termos de uso — KeyToTwo', description: 'Termos de uso da KeyToTwo, marca da Chalk Labs: conta, licença dos jogos em PDF, pagamento, entrega digital, reembolso e responsabilidades.' },
   '/reembolsos': { title: 'Política de reembolso — KeyToTwo', description: 'Quando há reembolso na KeyToTwo: jogos digitais liberados na hora, arquivo com defeito, jogo não entregue, cobrança indevida e contestações.' },
+  '/excluir-conta': { title: 'Excluir conta do app — KeyToTwo', description: 'Como excluir a sua conta do app KeyToTwo e os seus dados: pelo app, em Meu perfil, ou por e-mail, sem o app. O que é apagado e o que fica.' },
   '/privacidade': { title: 'Política de privacidade — KeyToTwo', description: 'Como a KeyToTwo trata seus dados pessoais: o que guarda, para quê, com quem compartilha, por quanto tempo e como exercer seus direitos.' },
 } as const
 
