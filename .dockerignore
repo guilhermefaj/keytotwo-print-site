@@ -23,6 +23,8 @@ scripts/*
 supabase
 # As regras do post do blog: a API e o editor do admin (admin/Dockerfile) usam o mesmo arquivo.
 !supabase/functions/_shared/blog-rules.ts
+# As regras da lista de espera do app: o formulário de /app e a api (POST /app-waitlist) usam o mesmo arquivo.
+!supabase/functions/_shared/waitlist-rules.ts
 **/.env
 **/.env.*
 **/*.pem

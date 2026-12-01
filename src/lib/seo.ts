@@ -30,7 +30,7 @@ export function pageSeo(pathname: string, post?: BlogPostSummary) {
 }
 
 // Imagem de compartilhamento (og:image, 1200×630, scripts/prepare-og-images.mjs): a capa do produto na página dele,
-// a dos gratuitos em /gratuitos e a da Coleção nas demais.
+// a dos gratuitos em /gratuitos, a do kit do app em /app (og_image.png, já em 1200×630) e a da Coleção nas demais.
 export const shareImageSize = { width: 1200, height: 630 }
 export function productForPath(pathname: string): Product | undefined {
   const path = pathname.replace(/\/+$/, '')
@@ -38,6 +38,7 @@ export function productForPath(pathname: string): Product | undefined {
 }
 export function shareImage(pathname: string) {
   const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/app') return { url: new URL('/media/app/og_image.png', siteConfig.origin).href, alt: 'O app que cuida da relação, um dia de cada vez: lista de espera do app KeyToTwo, que chega em janeiro de 2027' }
   const product = productForPath(path)
   const code = product ? product.code.toLowerCase() : path === '/gratuitos' ? 'g001' : 'p001'
   return {

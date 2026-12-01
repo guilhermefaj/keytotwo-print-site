@@ -89,3 +89,15 @@ test('admin: tudo de fora de admin/ que o código do admin importa é copiado pe
     assert.equal(ignored(file), false, `.dockerignore libera ${file}`)
   }
 })
+
+// O mesmo para o site: um import novo de fora de src/ que o Dockerfile não copia quebra o deploy (aconteceu com
+// supabase/functions/_shared/waitlist-rules.ts, 2026-11-30, no deploy do teste).
+test('site: tudo de fora de src/ que o código do site importa é copiado pelo Dockerfile', () => {
+  const sources = readdirSync(new URL('src/', root), { recursive: true }).filter(file => /\.tsx?$/.test(file)).map(file => `src/${file.replaceAll('\\', '/')}`)
+  const outside = [...new Set(sources.flatMap(file => [...localImports(file)]))].filter(file => !file.startsWith('src/') && !file.startsWith('content/') && !file.startsWith('public/'))
+  assert.ok(outside.includes('supabase/functions/_shared/blog-rules.ts'), 'segue os imports até as regras do blog')
+  for (const file of outside) {
+    assert.ok(copied.includes(file) || copied.some(source => source.endsWith('/') && file.startsWith(source)), `Dockerfile copia ${file}`)
+    assert.equal(ignored(file), false, `.dockerignore libera ${file}`)
+  }
+})

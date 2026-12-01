@@ -5,6 +5,8 @@ export const navigation = [
   { label: 'Início', href: '/' },
   { label: 'Loja', href: '/loja' },
   { label: 'Gratuitos', href: '/gratuitos' },
+  // A página do app KeyToTwo e a lista de espera (responsável, 2026-11-30).
+  { label: 'App', href: '/app' },
   { label: 'Blog', href: '/blog' },
 ] as const
 
@@ -25,6 +27,8 @@ export const publicPages = {
   '/gratuitos': { title: 'Jogos gratuitos para casais imprimirem — KeyToTwo', description: 'Hora dos Artistas e Pote de Planos, de graça: crie a conta, aceite nossos e-mails e baixe os PDFs. E entrem para a comunidade no Instagram e no TikTok.' },
   '/blog': { title: 'Blog sobre vida a dois e passatempos para casais — KeyToTwo', description: 'Textos do Kito sobre vida a dois: conversa no dia a dia, passatempos para casais e ideias para trocar a tela por um jogo na mesa.' },
   '/': { title: 'Jogos para casais imprimirem em casa — KeyToTwo', description: 'Jogos em PDF para casais imprimirem e jogarem juntos em casa. Comprem um jogo ou o pacote e baixem na conta, sem prazo para acessar.' },
+  // Título e descrição do kit da lista de espera (keytotwo-app, site/waitlist/README.md), como vieram.
+  '/app': { title: 'App KeyToTwo: lista de espera | KeyToTwo', description: 'O app que cuida da relação, um dia de cada vez. Perguntas, encontros e conversas para casais. Chega em janeiro de 2027: entre na lista de espera.' },
   '/ajuda': { title: 'Ajuda com jogos, impressão e acesso — KeyToTwo', description: 'Como comprar, baixar e imprimir os jogos da KeyToTwo, o que cada jogo pede e como falar com o atendimento.' },
   '/termos': { title: 'Termos de uso — KeyToTwo', description: 'Termos de uso da KeyToTwo, marca da Chalk Labs: conta, licença dos jogos em PDF, pagamento, entrega digital, reembolso e responsabilidades.' },
   '/reembolsos': { title: 'Política de reembolso — KeyToTwo', description: 'Quando há reembolso na KeyToTwo: jogos digitais liberados na hora, arquivo com defeito, jogo não entregue, cobrança indevida e contestações.' },

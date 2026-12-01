@@ -1,0 +1,360 @@
+/* Página do app KeyToTwo e lista de espera (keytotwo.com.br/app, 2026-11-30). Os tokens são os do kit
+   site/waitlist/tokens.css do repositório keytotwo-app, valendo só nesta página. As fontes são as do site (Bricolage
+   Grotesque e DM Sans, já carregadas); a Pixelify do kit fica de fora (mais uma fonte a baixar, para um rótulo só).
+   Regras da marca: o Kito sempre sobre branco, sem forma colorida atrás; cortado só pela borda de um cartão; sempre
+   nítido (.ktt-pixel). Clicável é tátil (.ktt-button, borda de 2 px e sombra dura); informação é plana. */
+.app-page {
+  --ktt-ink: #102c35;
+  --ktt-ink-shadow: #06161b;
+  --ktt-secondary-text: #5a6870;
+  --ktt-white: #ffffff;
+  --ktt-surface: #f5f6f7;
+  --ktt-border: #e6e8ea;
+  --ktt-turquoise: #9bdada;
+  --ktt-turquoise-border: #6fb8b8;
+  --ktt-light-green: #e8f6f6;
+  --ktt-dark-green: #0f5f61;
+  --ktt-peach: #ffb866;
+  --ktt-peach-border: #d98e3c;
+  --ktt-peach-light: #ffebd2;
+  --ktt-lilac: #5e52a0;
+  --ktt-lilac-light: #f1eefc;
+  --ktt-gold: #f4c542;
+  --ktt-cat-adventure: #a9debe;
+  --ktt-cat-food: #f8b9a0;
+  --ktt-cat-travel: #a9d2f0;
+  --ktt-cat-everyday: #cfe2a4;
+  --ktt-cat-creativity: #c6c1f2;
+  --ktt-cat-celebrations: #f6dc8c;
+  --ktt-cat-culture: #ffcb98;
+  --ktt-cat-affection: #f5b3c4;
+  --ktt-cat-leisure: #9bdada;
+  --ktt-cat-games: #ddbeef;
+  --ktt-cat-talks: #bdd8f4;
+  --ktt-font-title: var(--font-display);
+  --ktt-font-body: var(--font-sans);
+  --ktt-radius-sm: 10px;
+  --ktt-radius-md: 16px;
+  --ktt-radius-lg: 24px;
+  color: var(--ktt-ink);
+  background: var(--ktt-white);
+  overflow-x: clip;
+}
+.app-page h1, .app-page h2, .app-page h3 { color: var(--ktt-ink); font-family: var(--ktt-font-title); }
+.app-page .section-heading > p, .app-page .section-heading > p:last-child { color: var(--ktt-secondary-text); }
+.app-section { padding-block: clamp(40px, 6vw, 72px); }
+.app-centered { margin-inline: auto; text-align: center; }
+.app-centered h2 { margin-inline: auto; }
+.app-eyebrow { margin: 0 0 12px; font-size: var(--text-label); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ktt-dark-green); }
+
+/* Kito em pixel art: nunca suavizar ao ampliar ou reduzir. */
+.ktt-pixel { image-rendering: pixelated; }
+
+/* Botão tátil do kit: afunda ao apertar. */
+.app-page .ktt-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px;
+  border: 2px solid var(--ktt-ink-shadow); border-radius: var(--ktt-radius-md); background: var(--ktt-ink); color: var(--ktt-white);
+  font: 600 1.0625rem/1.2 var(--ktt-font-body); text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: 0 4px 0 var(--ktt-ink-shadow); transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.app-page .ktt-button:hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--ktt-ink-shadow); }
+.app-page .ktt-button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ktt-ink-shadow); }
+.app-page .ktt-button--light { background: var(--ktt-white); color: var(--ktt-ink); border-color: var(--ktt-border); box-shadow: 0 4px 0 var(--ktt-border); }
+.app-page .ktt-button--light:hover { box-shadow: 0 3px 0 var(--ktt-border); }
+.app-page .ktt-button--light:active { box-shadow: 0 0 0 var(--ktt-border); }
+.app-page .ktt-button:disabled { cursor: progress; transform: none; opacity: .75; }
+.app-page .ktt-button { gap: 8px; }
+.app-page .ktt-button svg { flex-shrink: 0; }
+
+/* Topo */
+.app-hero { padding-block: clamp(32px, 6vw, 72px) clamp(16px, 3vw, 40px); }
+.app-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center; }
+.app-badge { display: inline-flex; margin: 0 0 20px; padding: 8px 14px; border-radius: 999px; background: var(--ktt-peach-light); color: var(--ktt-ink); font-weight: 600; font-size: var(--text-small); line-height: 1.3; }
+.app-hero h1 { max-width: 15ch; font-size: clamp(2.5rem, 1.5rem + 3.8vw, 4.25rem); line-height: 1.02; }
+.app-lead { max-width: 32ch; margin: 20px 0 0; font-size: 1.25rem; line-height: 1.45; color: var(--ktt-secondary-text); }
+.app-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.app-note { margin: 14px 0 0; font-size: var(--text-small); color: var(--ktt-secondary-text); }
+.app-note + .app-note { margin-top: 4px; }
+/* O print do Início num iPhone desenhado em CSS (moldura, ilha e botões, nas cores do kit), para dar familiaridade
+   (responsável, 2026-11-30). O Kito espia por trás dele: quem corta o Kito é o iPhone, por cima, e atrás do Kito só
+   há branco (a moldura escura nunca fica atrás dele). Nada sai da caixa: nenhum corte por linha solta. */
+.app-hero-art { --screen: 288px; --bezel: 11px; position: relative; justify-self: center; width: 480px; height: 664px; }
+.app-iphone {
+  position: absolute; top: 3px; right: 9px; z-index: 1; padding: var(--bezel); border-radius: calc(var(--screen) * .135 + var(--bezel));
+  background: var(--ktt-ink-shadow); box-shadow: 0 0 0 3px var(--ktt-ink); animation: app-phone-in 750ms cubic-bezier(.2, .9, .3, 1.2) both;
+}
+/* A ilha, no meio da barra de status do print. */
+.app-iphone::before {
+  content: ''; position: absolute; top: calc(var(--bezel) + var(--screen) * .03); left: 50%; width: calc(var(--screen) * .32); height: calc(var(--screen) * .094);
+  border-radius: 999px; background: var(--ktt-ink-shadow); transform: translateX(-50%);
+}
+/* Os botões: volume à esquerda (o segundo pela sombra) e o lateral à direita (a sombra do outro lado). */
+.app-iphone::after {
+  content: ''; position: absolute; top: calc(var(--screen) * .4); left: -6px; width: 3px; height: calc(var(--screen) * .14); border-radius: 3px 0 0 3px; background: var(--ktt-ink);
+  box-shadow: 0 calc(var(--screen) * .19) 0 var(--ktt-ink), calc(var(--screen) + 2 * var(--bezel) + 9px) calc(var(--screen) * .08) 0 var(--ktt-ink);
+}
+.app-iphone-screen { display: block; width: var(--screen); height: auto; border-radius: calc(var(--screen) * .135); }
+.app-star { position: absolute; top: 200px; left: 72px; width: 48px; height: 48px; animation: app-twinkle 900ms ease-in-out 700ms 3; }
+.app-hero-kito { position: absolute; bottom: 40px; left: -40px; z-index: 0; width: 256px; height: 256px; animation: app-peek 700ms cubic-bezier(.2, .9, .3, 1.2) 250ms both; }
+
+/* Kito animado: a tira de 9 quadros do kit (100 ms por quadro), 3 vezes, parando no último quadro (descanso). A tira
+   só carrega perto da tela (.is-near) e anima na tela (.is-playing), pelo componente Kito. */
+.kito { display: block; background: no-repeat 0 0 / 900% 100%; transform-origin: 50% 92%; }
+.kito.is-near { background-image: var(--kito-strip); }
+.kito.is-playing { animation: kito-frames 900ms steps(9, jump-none) 3 forwards; }
+.app-hero-kito.is-playing { animation: app-peek 700ms cubic-bezier(.2, .9, .3, 1.2) 250ms both, kito-frames 900ms steps(9, jump-none) 3 forwards; }
+.kito-wave { --kito-strip: url(/media/app/kito/motion/kito_wave_strip.png); --kito-still: url(/media/app/kito/kito_waving.webp); }
+.kito-sparkle { --kito-strip: url(/media/app/kito/motion/kito_sparkle_strip.png); --kito-still: url(/media/app/kito/kito_celebrating.webp); }
+.kito-megaphone { --kito-strip: url(/media/app/kito/motion/kito_megaphone_talk_strip.png); --kito-still: url(/media/app/kito/kito_megaphone.webp); }
+@media (hover: hover) { .kito { cursor: pointer; } }
+@keyframes kito-frames { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@keyframes app-peek { from { transform: translateX(40%); } to { transform: none; } }
+@keyframes app-phone-in { from { transform: translateY(32px) rotate(2deg); } to { transform: none; } }
+@keyframes app-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+/* Movimento ao rolar (useReveal, em src/routes/app.tsx): sobe, aparece aos poucos (fade) ou salta (pop). */
+[data-reveal] { transition: opacity 500ms ease, transform 650ms cubic-bezier(.2, .9, .3, 1.15); }
+[data-reveal="pop"] { transition-timing-function: ease, cubic-bezier(.3, 1.6, .5, 1); }
+.is-waiting { opacity: 0; transform: translateY(24px); }
+[data-reveal="fade"].is-waiting { transform: scale(.94); }
+[data-reveal="pop"].is-waiting { transform: scale(.4) rotate(-12deg); }
+
+/* Respostas ao toque: figurinha balança, pose pula, chip escolhido estala. Só com mouse, e nada com "reduzir movimento". */
+@media (hover: hover) {
+  .app-sticker:hover img { animation: app-wiggle 500ms ease; }
+  .app-poses img { transform-origin: 50% 92%; }
+  .app-poses img:hover { animation: app-hop 460ms ease-out; }
+}
+.app-more-chip[aria-current="true"], .app-chip:has(input:checked) { animation: app-pop 300ms cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes app-wiggle { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-8deg) scale(1.12); } 50% { transform: rotate(6deg) scale(1.12); } 75% { transform: rotate(-3deg) scale(1.06); } }
+@keyframes app-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(0) scale(1.1, .88); } 50% { transform: translateY(-12px) scale(.94, 1.08); } 80% { transform: translateY(0) scale(1.05, .95); } }
+@keyframes app-pop { from { transform: scale(.9); } to { transform: scale(1); } }
+@keyframes app-pop-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* O que tem no app: cartões de informação, planos, com a tela num iPhone inclinado (AppShot). */
+.app-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.app-feature { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 20px 20px 30px; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); }
+.app-feature h3 { font-size: var(--text-title-sm); }
+.app-feature p { margin: 0; font-size: var(--text-small); line-height: 1.5; color: var(--ktt-secondary-text); }
+.app-feature .app-tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: var(--text-label); font-weight: 600; color: var(--ktt-ink); }
+.app-feature-inicio .app-tag { background: var(--ktt-light-green); color: var(--ktt-dark-green); }
+.app-feature-encontros .app-tag { background: var(--ktt-peach-light); }
+.app-feature-conversas .app-tag { background: var(--ktt-lilac-light); color: var(--ktt-lilac); }
+.app-feature-nos .app-tag { background: var(--ktt-cat-affection); }
+.app-feature h3 + p { margin-bottom: 12px; }
+/* As telas em movimento (AppShot e useClip), num iPhone pequeno como o do topo: moldura, ilha e botões. Enquanto o
+   vídeo toca, o cartão tem .is-live e o celular cresce, por transform (não mexe no resto da página nem no quanto a
+   caixa .app-shot está à vista). Escolha do responsável na página de teste (2026-11-30). */
+.app-phone {
+  --screen: 150px; --bezel: 7px;
+  position: relative; flex: none; padding: var(--bezel); border-radius: calc(var(--screen) * .135 + var(--bezel));
+  background: var(--ktt-ink-shadow); box-shadow: 0 0 0 2px var(--ktt-ink);
+  transition: transform 420ms cubic-bezier(.2, .9, .3, 1.15), box-shadow 420ms ease;
+}
+.app-phone::before {
+  content: ''; position: absolute; z-index: 1; top: calc(var(--bezel) + var(--screen) * .03); left: 50%; width: calc(var(--screen) * .32);
+  height: calc(var(--screen) * .094); border-radius: 999px; background: var(--ktt-ink-shadow); transform: translateX(-50%);
+}
+.app-phone::after {
+  content: ''; position: absolute; top: calc(var(--screen) * .4); left: -4px; width: 2px; height: calc(var(--screen) * .14); border-radius: 2px 0 0 2px;
+  background: var(--ktt-ink); box-shadow: 0 calc(var(--screen) * .19) 0 var(--ktt-ink), calc(var(--screen) + 2 * var(--bezel) + 6px) calc(var(--screen) * .08) 0 var(--ktt-ink);
+}
+.app-phone-screen { position: relative; overflow: hidden; width: var(--screen); aspect-ratio: 540 / 1174; border-radius: calc(var(--screen) * .135); background: var(--ktt-white); }
+.app-phone-screen video { display: block; width: 100%; height: auto; }
+/* Nas quatro casas: a tela inteira, de lado em 3D; enquanto toca, fica de frente e cresce (no computador, com o mouse
+   em cima, inclina para o lado do mouse: --tilt-x e --tilt-y, do AppShot). */
+.app-feature .app-shot { display: flex; justify-content: center; margin-top: auto; padding-top: 16px; perspective: 900px; }
+.app-feature .app-phone { transform: rotateX(12deg) rotateY(-24deg) rotateZ(6deg); box-shadow: 0 0 0 2px var(--ktt-ink), 18px 16px 0 -2px rgb(16 44 53 / .12); }
+.app-feature.is-live .app-phone {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.1);
+  box-shadow: 0 0 0 2px var(--ktt-ink), 0 22px 30px -14px rgb(16 44 53 / .45); transition-duration: 300ms;
+}
+
+/* E tem mais: 7 cartões em 3 temas, num trilho com scroll-snap. O trilho vai de uma borda à outra da tela, com o
+   primeiro cartão alinhado ao conteúdo (--app-gutter é a margem do .content-width): quem corta um cartão é a borda da
+   tela, nunca uma linha solta no meio da página (os prints do check-in e dos pontos têm o Kito). Cartões planos;
+   chips e setas táteis. O tema na cor dele: verde-escuro e lilás no texto; o pêssego sobre branco não tem contraste
+   para texto, então "Conhecer o par" fica no marca-texto pêssego, como o fim do título. */
+.app-more { --app-gutter: max(40px, (100% - var(--container)) / 2); padding-top: 0; }
+.app-more-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.app-more-head .section-heading { margin-bottom: 0; }
+.app-more-head h2 { margin-bottom: 0; }
+.app-more-arrows { display: flex; flex-shrink: 0; gap: 10px; }
+.app-more-arrow, .app-more-chip {
+  border: 2px solid var(--ktt-border); background: var(--ktt-white); color: var(--ktt-ink); cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.app-more-arrow { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 14px; box-shadow: 0 4px 0 var(--ktt-border); }
+.app-more-arrow:not([aria-disabled="true"]):hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--ktt-border); }
+.app-more-arrow:not([aria-disabled="true"]):active { transform: translateY(4px); box-shadow: 0 0 0 var(--ktt-border); }
+.app-more-arrow[aria-disabled="true"] { opacity: .4; cursor: default; }
+.app-more-chips { display: flex; gap: 10px; margin-bottom: 24px; }
+.app-more-chip { flex: none; }
+.app-more-chip { min-height: 44px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 3px 0 var(--ktt-border); font: 600 .9375rem/1.2 var(--ktt-font-body); }
+.app-more-chip:hover { transform: translateY(1px); box-shadow: 0 2px 0 var(--ktt-border); }
+.app-more-chip:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ktt-border); }
+.app-more-chip[aria-current="true"] { border-color: var(--ktt-ink-shadow); background: var(--ktt-ink); color: var(--ktt-white); box-shadow: 0 3px 0 var(--ktt-ink-shadow); }
+.app-more-chip[aria-current="true"]:hover { box-shadow: 0 2px 0 var(--ktt-ink-shadow); }
+.app-more-chip[aria-current="true"]:active { box-shadow: 0 0 0 var(--ktt-ink-shadow); }
+.app-more-track {
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 280px; gap: 16px; margin: 0;
+  padding: 4px var(--app-gutter); list-style: none; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--app-gutter); scrollbar-width: none;
+}
+.app-more-track::-webkit-scrollbar { display: none; }
+.app-more-track:focus-visible { outline-offset: -3px; }
+.app-more-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; padding: 0 0 22px; border-radius: var(--ktt-radius-lg); background: var(--ktt-surface); scroll-snap-align: start; }
+.app-more-card h3 { font-size: var(--text-title-sm); }
+.app-more-card p { margin: 0; font-size: var(--text-small); line-height: 1.5; color: var(--ktt-secondary-text); }
+.app-page .app-more-card .app-more-tag { font-size: var(--text-label); font-weight: 600; color: var(--ktt-ink); }
+.app-page .app-more-rotina .app-more-tag { color: var(--ktt-dark-green); }
+.app-page .app-more-jogar .app-more-tag { color: var(--ktt-lilac); }
+.app-more-par .app-more-tag span { background: linear-gradient(transparent 58%, var(--ktt-peach) 58% 92%, transparent 92%); }
+/* A tela vem primeiro, num palco na cor clara do tema: o iPhone sai de baixo do palco (a borda dele corta o celular),
+   do topo da tela para baixo; enquanto toca, sobe e cresce. O texto vem embaixo. */
+.app-more-card > :not(.app-shot) { margin-inline: 20px; }
+.app-more-card .app-shot { display: flex; justify-content: center; height: 380px; margin-bottom: 12px; padding-top: 36px; overflow: hidden; background: var(--stage); }
+.app-more-par { --stage: var(--ktt-peach-light); }
+.app-more-rotina { --stage: var(--ktt-light-green); }
+.app-more-jogar { --stage: var(--ktt-lilac-light); }
+.app-more-card .app-phone { --screen: 200px; --bezel: 8px; transform: translateY(24px); transform-origin: 50% 0; }
+.app-more-card.is-live .app-phone { transform: translateY(0) scale(1.04); }
+
+/* Figurinhas: cada uma num quadrado na cor pastel da categoria. */
+.app-stickers-section { padding-top: 0; }
+.app-stickers { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.app-sticker { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 22px; }
+.app-sticker img { width: 84px; height: 84px; }
+.app-cat-adventure { background: var(--ktt-cat-adventure); }
+.app-cat-food { background: var(--ktt-cat-food); }
+.app-cat-culture { background: var(--ktt-cat-culture); }
+.app-cat-games { background: var(--ktt-cat-games); }
+.app-cat-celebrations { background: var(--ktt-cat-celebrations); }
+.app-cat-creativity { background: var(--ktt-cat-creativity); }
+.app-cat-talks { background: var(--ktt-cat-talks); }
+.app-cat-leisure { background: var(--ktt-cat-leisure); }
+
+/* Kito: grande, sobre branco, com as poses pequenas ao lado. */
+.app-kito-band { display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 48px; align-items: center; }
+.app-kito-big { display: block; width: 256px; height: 256px; }
+.app-kito-text { max-width: 46ch; margin: 0; color: var(--ktt-secondary-text); font-size: var(--text-lead); line-height: 1.55; }
+.app-poses { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.app-poses img { width: 96px; height: 96px; }
+
+/* Lista de espera: cartão grande com o Kito do megafone cortado pelas bordas do cartão. */
+.app-cta { position: relative; overflow: hidden; min-height: 420px; padding: 56px 56px 56px 368px; border: 2px solid var(--ktt-border); border-radius: 32px; background: var(--ktt-white); scroll-margin-top: 96px; }
+.app-cta-kito { position: absolute; left: -40px; bottom: -72px; width: 384px; height: 384px; }
+.app-cta-body { position: relative; max-width: 520px; }
+.app-cta-text { margin: 0; color: var(--ktt-secondary-text); font-size: var(--text-lead); }
+.app-waitlist-form { display: grid; gap: 18px; margin-top: 24px; }
+.app-field { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.app-field > label, .app-field legend { font-weight: 600; font-size: var(--text-small); }
+.app-field legend { margin-bottom: 6px; padding: 0; }
+.app-optional { font-weight: 400; color: var(--ktt-secondary-text); }
+.app-field input:not([type="radio"], [type="checkbox"]), .app-field select {
+  width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; border: 2px solid var(--ktt-border); border-radius: var(--ktt-radius-md);
+  background: var(--ktt-white); color: var(--ktt-ink); font: 400 1rem/1.3 var(--ktt-font-body);
+}
+.app-field input::placeholder { color: var(--ktt-secondary-text); }
+.app-field input:focus, .app-field select:focus { border-color: var(--ktt-ink); }
+.app-field [aria-invalid="true"]:not(fieldset) { border-color: var(--color-error); }
+.app-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.app-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px; border: 2px solid var(--ktt-border); border-radius: var(--ktt-radius-md); background: var(--ktt-white); box-shadow: 0 4px 0 var(--ktt-border); font-weight: 600; cursor: pointer; }
+.app-chip:has(input:checked) { border-color: var(--ktt-turquoise-border); background: var(--ktt-light-green); box-shadow: 0 4px 0 var(--ktt-turquoise-border); }
+.app-chip input, .app-consent input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--ktt-dark-green); }
+.app-field[aria-invalid="true"] .app-chip { border-color: var(--color-error); }
+.app-consent { display: flex; align-items: flex-start; gap: 10px; font-size: var(--text-small); font-weight: 400; line-height: 1.5; color: var(--ktt-secondary-text); cursor: pointer; }
+.app-consent input { margin-top: 3px; }
+.app-page .app-waitlist-error { margin: 0; font-size: var(--text-small); }
+.app-waitlist-form .ktt-button { width: 100%; }
+.app-waitlist-note { margin: 0; font-size: var(--text-caption); color: var(--ktt-secondary-text); }
+.app-waitlist-note a { color: var(--ktt-dark-green); font-weight: 600; }
+.app-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+/* O aviso de que o grupo do WhatsApp é liberado com o cadastro (#grupo, alvo do botão do topo). Informação: plano. */
+.app-perk { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--ktt-radius-md); background: var(--ktt-light-green); scroll-margin-top: 220px; }
+.app-perk-icon { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ktt-white); color: var(--ktt-dark-green); }
+.app-page .app-perk p { display: grid; gap: 2px; margin: 0; font-size: var(--text-small); line-height: 1.4; color: var(--ktt-ink); }
+.app-perk p span { color: var(--ktt-secondary-text); }
+.app-perk:target { animation: app-call 900ms ease-out 2; }
+@keyframes app-call { 0% { box-shadow: 0 0 0 0 var(--ktt-turquoise-border); transform: scale(1); } 30% { transform: scale(1.03); } 100% { box-shadow: 0 0 0 14px transparent; transform: scale(1); } }
+.app-waitlist-done { position: relative; margin-top: 24px; scroll-margin-top: 220px; }
+.app-waitlist-done h3 { margin: 0 0 10px; font-size: 1.625rem; animation: app-pop-in 480ms cubic-bezier(.3, 1.6, .5, 1) both; }
+.app-waitlist-done p { margin: 0 0 16px; color: var(--ktt-secondary-text); }
+.app-page .app-waitlist-done .app-unlocked {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
+  background: var(--ktt-light-green); color: var(--ktt-dark-green); font-weight: 600; font-size: var(--text-small);
+  animation: app-pop-in 480ms cubic-bezier(.3, 1.6, .5, 1) 150ms both;
+}
+.app-unlocked svg { animation: app-wiggle 600ms ease 450ms; }
+.app-group-button { animation: app-pop-in 480ms cubic-bezier(.3, 1.6, .5, 1) 300ms both; }
+/* Confete em pixels, saindo do título; a borda do cartão corta o que passar dela. */
+.app-confetti { position: absolute; top: 18px; left: 120px; width: 0; height: 0; pointer-events: none; }
+.app-confetti i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: app-confetti 1100ms cubic-bezier(.15, .7, .4, 1) both; }
+.app-confetti i:nth-child(3n) { width: 6px; height: 6px; }
+.app-confetti-0 { background: var(--ktt-peach); }
+.app-confetti-1 { background: var(--ktt-turquoise); }
+.app-confetti-2 { background: var(--ktt-cat-creativity); }
+.app-confetti-3 { background: var(--ktt-gold); }
+.app-confetti-4 { background: var(--ktt-cat-affection); }
+@keyframes app-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  55% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--r) / 2)); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.2), calc(var(--y) + 80px)) rotate(var(--r)); }
+}
+
+/* Perguntas: três respostas curtas, abertas. */
+.app-faq-section { padding-top: 0; }
+.app-faq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.app-faq > div { padding-top: 16px; border-top: 2px solid var(--ktt-border); }
+.app-faq h3 { margin-bottom: 8px; }
+.app-faq p { margin: 0; font-size: var(--text-small); color: var(--ktt-secondary-text); }
+
+/* Com "reduzir movimento": nada se mexe, o Kito fica na pose parada e o aviso do grupo só ganha um contorno. */
+@media (prefers-reduced-motion: reduce) {
+  .app-page .ktt-button, .app-more-arrow, .app-more-chip, .app-page [data-reveal], .app-phone { transition: none; }
+  .app-page *, .app-page *::before, .app-page *::after { animation: none !important; }
+  .kito.is-near { background-image: var(--kito-still); background-size: 100% 100%; }
+  .app-confetti { display: none; }
+  .app-perk:target { outline: 3px solid var(--ktt-turquoise-border); outline-offset: 2px; }
+}
+
+/* A margem do trilho acompanha a do .content-width (styles.css). */
+@media (max-width: 1050px) { .app-more { --app-gutter: 24px; } }
+@media (max-width: 767px) {
+  .app-more { --app-gutter: 20px; }
+  /* Chips numa linha só (README do kit): a linha vai de uma borda à outra da tela e rola para o lado, sem barra; o
+     chip ativo é trazido à vista rolando só a linha (AppMore). O respiro de 6 px é o do contorno de foco. */
+  .app-page .app-more-chips {
+    width: 100%; margin-bottom: 18px; padding: 6px var(--app-gutter) 8px; overflow-x: auto; scrollbar-width: none;
+    scroll-padding-inline: var(--app-gutter); overscroll-behavior-x: contain;
+  }
+  .app-more-chips::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 900px) {
+  .app-hero-grid, .app-kito-band { grid-template-columns: minmax(0, 1fr); }
+  .app-hero-art { --screen: 186px; --bezel: 8px; width: min(100%, 400px); height: 430px; }
+  .app-iphone { right: 8px; }
+  .app-star { display: none; }
+  .app-hero-kito { bottom: 28px; left: -16px; width: 192px; height: 192px; }
+  .app-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-feature .app-phone { --screen: 176px; }
+  .app-kito-band { gap: 16px; }
+  .app-kito-big { width: 192px; height: 192px; }
+  .app-faq { grid-template-columns: minmax(0, 1fr); }
+  .app-cta { min-height: 0; padding: 32px 24px 216px; }
+  .app-cta-kito { left: -24px; bottom: -64px; width: 256px; height: 256px; }
+}
+
+@media (max-width: 560px) {
+  .app-features { grid-template-columns: minmax(0, 1fr); }
+  .app-sticker { width: 88px; height: 88px; border-radius: 18px; }
+  .app-sticker img { width: 72px; height: 72px; }
+  .app-poses { gap: 6px; }
+  .app-poses img { width: calc((100% - 24px) / 5); height: auto; }
+  .app-cta { padding: 28px 20px 216px; border-radius: 24px; }
+  .app-group-button { width: 100%; }
+  /* No celular, só arrastar: sem setas, com o próximo cartão aparecendo na borda. */
+  .app-more-arrows { display: none; }
+  .app-more-track { grid-auto-columns: 82%; }
+}

@@ -52,7 +52,7 @@ test('desktop header: shared navigation, active page, transparent top and sticky
   const requested: string[] = []
   page.on('request', request => requested.push(request.url()))
   await page.goto('/')
-  await expect(page.locator('.desktop-nav a')).toHaveText(['Início', 'Loja', 'Gratuitos', 'Blog'])
+  await expect(page.locator('.desktop-nav a')).toHaveText(['Início', 'Loja', 'Gratuitos', 'App', 'Blog'])
   // Sem botão "Ver os jogos" no cabeçalho: a Loja já está na navegação.
   await expect(page.locator('header').getByRole('link', { name: 'Ver os jogos' })).toHaveCount(0)
   await expect(page.locator('.desktop-nav a').first()).toHaveAttribute('aria-current', 'page')
@@ -128,7 +128,7 @@ test('checkout focus header agrees in server HTML and hydration, with or without
 test('account menu and the simplified private header', async ({ page }) => {
   await fixture(page, { owned: true })
   await page.goto('/')
-  await expect(page.locator('.desktop-nav a')).toHaveText(['Início', 'Loja', 'Gratuitos', 'Blog'])
+  await expect(page.locator('.desktop-nav a')).toHaveText(['Início', 'Loja', 'Gratuitos', 'App', 'Blog'])
   await expect(page.locator('.desktop-nav a').first()).toHaveAttribute('href', '/')
   await page.goto('/conta')
   // Portal no desktop: logo, Loja (à vista desde 2026-10-31), Portal e a conta (as abas levam aos destinos); sem carrinho.

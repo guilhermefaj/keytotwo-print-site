@@ -7,7 +7,7 @@ import { builtStage } from './fixtures/stage'
 
 const stage = builtStage()
 const hasBlogPosts = readFileSync('build/client/blog/index.html', 'utf8').includes('class="blog-entry')
-const links = ['Início', 'Loja', 'Gratuitos', ...(hasBlogPosts ? ['Blog'] : [])]
+const links = ['Início', 'Loja', 'Gratuitos', 'App', ...(hasBlogPosts ? ['Blog'] : [])]
 
 async function capture(page: Page, name: string) {
   if (process.env.MENU_CAPTURE !== '1') return
