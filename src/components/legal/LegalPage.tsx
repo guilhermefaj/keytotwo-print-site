@@ -1,6 +1,14 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router'
-import type { LegalContent } from '../../content/legal'
+import type { LegalBlock, LegalContent } from '../../content/legal'
 import { BackLink } from '../ui/BackLink'
+
+// Um bloco string é um parágrafo; uma lista de strings, uma lista com marcadores.
+function Blocks({ blocks }: { blocks: readonly LegalBlock[] }) {
+  return blocks.map(block => typeof block === 'string'
+    ? <p key={block}>{block}</p>
+    : <ul key={block.join('|')} className="legal-list">{block.map(item => <li key={item}>{item}</li>)}</ul>)
+}
 
 // Texto jurídico versionado: versão e data no topo, índice das seções e, no fim, os outros documentos.
 export function LegalPage({ content }: { content: LegalContent }) {
@@ -11,10 +19,10 @@ export function LegalPage({ content }: { content: LegalContent }) {
     <p className="reading-intro">{content.intro}</p>
     <nav aria-label="Nesta página"><ol className="legal-index">{content.sections.map(section => <li key={section.id}><a className="inline-link" href={`#${section.id}`}>{section.title}</a></li>)}</ol></nav>
     {content.sections.map(section => <section key={section.id}><h2 id={section.id} tabIndex={-1}>{section.title}</h2>
-      {section.paragraphs.map(block => typeof block === 'string'
-        ? <p key={block}>{block}</p>
-        : <ul key={block.join('|')}>{block.map(item => <li key={item}>{item}</li>)}</ul>)}
+      <Blocks blocks={section.paragraphs} />
+      {/* As partes de uma seção (App KeyToTwo, 2026-12-01), cada uma com o subtítulo. */}
+      {section.parts?.map(part => <Fragment key={part.title}><h3 className="legal-part">{part.title}</h3><Blocks blocks={part.paragraphs} /></Fragment>)}
     </section>)}
-    <nav className="legal-links" aria-label="Outras informações"><Link to="/termos">Termos de uso</Link><Link to="/reembolsos">Política de reembolso</Link><Link to="/privacidade">Privacidade</Link><Link to="/ajuda#contato">Atendimento</Link></nav>
+    <nav className="legal-links" aria-label="Outras informações"><Link to="/termos">Termos de uso</Link><Link to="/reembolsos">Política de reembolso</Link><Link to="/privacidade">Privacidade</Link><Link to="/excluir-conta">Excluir conta do app</Link><Link to="/ajuda#contato">Atendimento</Link></nav>
   </main>
 }

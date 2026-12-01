@@ -36,6 +36,8 @@ export default [
   route('termos', 'routes/termos.tsx'),
   route('privacidade', 'routes/privacidade.tsx'),
   route('reembolsos', 'routes/reembolsos.tsx'),
+  // Excluir a conta do app KeyToTwo sem o app (2026-12-01): o Google Play pede esse endereço.
+  route('excluir-conta', 'routes/excluir-conta.tsx'),
   // A static 404 document for the host, plus client-side unknown routes.
   route('404', 'routes/not-found.tsx'),
   route('*', 'routes/not-found.tsx', { id: 'not-found-catchall' }),

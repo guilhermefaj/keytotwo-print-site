@@ -50,7 +50,7 @@ test('partner link: referral goes with the order and the partner code is applied
   await stripeMode(page)
   await expect(page.locator('.payment-total')).toContainText('17,91')
   await expect(page.getByText('Cupom TESTE10 aplicado (indicação de Ana Souza).')).toBeVisible()
-  expect(bodies).toEqual([{ cart_version: 3, terms_version: 'termos-2026-10-22', referral: { partner: 'ana-souza', landed_at: referral.landed_at, path: '/loja', utm_source: 'instagram', token: 'comprovante-da-visita' } }])
+  expect(bodies).toEqual([{ cart_version: 3, terms_version: 'termos-2026-12-01', referral: { partner: 'ana-souza', landed_at: referral.landed_at, path: '/loja', utm_source: 'instagram', token: 'comprovante-da-visita' } }])
 })
 
 // O formulário abre com a página e fica travado até o aceite (responsável, 2026-10-24); o aceite vai para o pedido.
@@ -66,11 +66,11 @@ test('form opens with the page, locked until acceptance; coupon invalid/apply/re
   await expect(page.getByRole('button', { name: 'Pagar (simulação de teste)' }).click({ timeout: 1000 })).rejects.toThrow()
   await expect(page).toHaveURL(/\/pagamento$/)
   await expect(page.getByText('Marque o aceite para liberar o pagamento.')).toBeVisible()
-  expect(bodies['/api/checkout']).toEqual([{ cart_version: 3, terms_version: 'termos-2026-10-22' }])
+  expect(bodies['/api/checkout']).toEqual([{ cart_version: 3, terms_version: 'termos-2026-12-01' }])
   expect(bodies['/api/checkout/terms']).toEqual([])
   await terms.check()
   await expect(page.locator('.payment-lock').first()).toHaveAttribute('data-locked', 'false')
-  expect(bodies['/api/checkout/terms']).toEqual([{ order_id: SYNTHETIC_ORDER, terms_version: 'termos-2026-10-22' }])
+  expect(bodies['/api/checkout/terms']).toEqual([{ order_id: SYNTHETIC_ORDER, terms_version: 'termos-2026-12-01' }])
   await page.getByLabel('Código do cupom').fill('INVALIDO')
   await page.getByRole('button', { name: 'Aplicar cupom' }).click()
   await expect(page.getByRole('alert')).toContainText('Esse cupom não pôde ser aplicado')

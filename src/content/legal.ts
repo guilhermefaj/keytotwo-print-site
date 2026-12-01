@@ -2,9 +2,11 @@ import { supportEmail } from './help.ts'
 
 // Termos, Política de reembolso e Política de privacidade (responsável, 2026-10-19). Fatos conferidos no código:
 // tabelas do banco (docs/data-contract.md), funções (docs/api-contract.md) e o que o navegador guarda.
-// Um bloco string é um parágrafo; uma lista de strings vira uma lista com marcadores.
-type LegalBlock = string | readonly string[]
-type LegalSection = { title: string; id: string; paragraphs: readonly LegalBlock[] }
+// Um bloco string é um parágrafo; uma lista de strings vira uma lista com marcadores. Uma seção pode ter partes, cada
+// uma com o próprio subtítulo (a seção App KeyToTwo, 2026-12-01).
+export type LegalBlock = string | readonly string[]
+type LegalPart = { title: string; paragraphs: readonly LegalBlock[] }
+type LegalSection = { title: string; id: string; paragraphs: readonly LegalBlock[]; parts?: readonly LegalPart[] }
 export type LegalContent = { title: string; intro: string; version: string; versionLabel: string; sections: readonly LegalSection[] }
 
 /** Quem fornece e quem controla os dados. Sem endereço físico publicado (decisão do responsável). */
@@ -21,14 +23,19 @@ export const company = {
 // Privacidade 2026-11-09: o serviço de segurança (Cloudflare: proteção do site e captcha na entrada), para a revisão.
 // Privacidade 2026-11-30: a lista de espera do app KeyToTwo (keytotwo.com.br/app), para a revisão.
 // Privacidade 2026-12-01: a lista de espera não pede mais o celular nem o tempo juntos, para a revisão.
+// Termos e Privacidade 2026-12-01: a seção App KeyToTwo, dos rascunhos do repositório do app (keytotwo-app/docs/legal,
+// exigidos pela App Store e pelo Google Play para a v1.0.0), aprovados pelo jurídico (responsável, 2026-12-01). Os
+// trechos marcados [conferir] ficaram de fora até o responsável confirmar: transferência internacional dos dados do
+// app, prazo de resposta da exclusão por e-mail e limitação de responsabilidade. A tabela de operadores virou lista
+// (cabe no celular). A página de exclusão da conta do app é /excluir-conta (routes/excluir-conta.tsx).
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
 // exclusão em Minha conta (bloqueada com pagamento em andamento ou contestação aberta; pedidos anonimizados), links do
 // e-mail de 30 dias (DELIVERY_TTL_SECONDS), arquivo novo no lugar do anterior (files.status) e contestação suspendendo
 // e devolvendo o acesso (orders.status disputed/paid/dispute_lost).
-const termsDate = '2026-10-22'
-const termsLabel = 'Versão de 22 de outubro de 2026'
+const termsDate = '2026-12-01'
+const termsLabel = 'Versão de 1º de dezembro de 2026'
 
 /** Versão aceita no pagamento. O servidor confere a mesma (TERMS_VERSION); mudou o texto, muda a versão. */
 export const termsVersion = `termos-${termsDate}`
@@ -40,7 +47,7 @@ const termos: LegalContent = {
   title: 'Termos de uso',
   version: termsDate,
   versionLabel: termsLabel,
-  intro: 'Estes termos valem para o site keytotwo.com.br, para a conta e para os jogos KeyToTwo, pagos e gratuitos. Ao criar uma conta, liberar um jogo gratuito ou fazer uma compra, você declara que leu e aceita estes termos, a Política de reembolso e a Política de privacidade.',
+  intro: 'Estes termos valem para o site keytotwo.com.br, para a conta e para os jogos KeyToTwo, pagos e gratuitos. Ao criar uma conta, liberar um jogo gratuito ou fazer uma compra, você declara que leu e aceita estes termos, a Política de reembolso e a Política de privacidade. O app KeyToTwo tem regras próprias, na seção App KeyToTwo.',
   sections: [
     { title: 'Quem fornece', id: 'fornecedor', paragraphs: [
       `KeyToTwo é uma marca da ${company.legalName}, inscrita no CNPJ sob o nº ${company.cnpj} ("Chalk Labs"), fornecedora dos jogos vendidos neste site.`,
@@ -125,6 +132,42 @@ const termos: LegalContent = {
       'Estes termos seguem a lei brasileira, em especial o Código de Defesa do Consumidor (Lei nº 8.078/1990) e o Marco Civil da Internet (Lei nº 12.965/2014).',
       `Antes de qualquer medida, fale com o atendimento em ${company.email}: a maioria dos problemas se resolve por e-mail. Se houver disputa judicial, ela pode ser proposta no foro do domicílio do consumidor.`,
     ] },
+    { title: 'App KeyToTwo', id: 'app', paragraphs: [], parts: [
+      { title: '1. O serviço', paragraphs: [
+        `O KeyToTwo é um app para casais, oferecido pela ${company.legalName} (CNPJ ${company.cnpj}). Para usar, é preciso ter 18 anos ou mais e criar uma conta com e-mail e senha.`,
+      ] },
+      { title: '2. Sua conta e o casal', paragraphs: [[
+        'Você cuida da sua senha e do que é feito com a sua conta.',
+        'O espaço do casal é dividido entre duas contas: o que um cria, o outro vê (exceto o que o app diz ser só seu, como "Entender o que sinto").',
+        'Se o casal se encerrar, o espaço fica como descrito na Política de privacidade.',
+      ]] },
+      { title: '3. O Kito com IA', paragraphs: [[
+        'As respostas do Kito são geradas por inteligência artificial e podem errar. Elas não são aconselhamento psicológico, médico ou jurídico, nem terapia de casal.',
+        'Em risco ou emergência, procure ajuda: CVV 188, Polícia 190, Central de Atendimento à Mulher 180.',
+        'Não use o Kito para conteúdo ilegal, para ferir outra pessoa ou para tentar fazê-lo agir fora das regras. Você pode marcar uma resposta como ofensiva ou inadequada no próprio app.',
+      ]] },
+      { title: '4. Assinatura (Pro e Duo)', paragraphs: [[
+        'O Pro é por pessoa; o Duo dá o Pro às duas contas do casal.',
+        'A cobrança é feita pela App Store ou pelo Google Play, na conta da loja de quem assina.',
+        'A assinatura renova sozinha ao fim de cada período (mensal ou anual), pelo preço mostrado na loja, a menos que seja cancelada até 24 horas antes da renovação, nos ajustes da conta da loja.',
+        'O teste grátis, quando oferecido, vale uma vez; se não for cancelado antes do fim, vira assinatura paga. O app avisa 2 dias antes.',
+        'Reembolsos seguem as regras da Apple ou do Google.',
+        'Se quem assina o Duo sair do casal, o par mantém o Pro por 30 dias.',
+        'Excluir a conta não cancela a assinatura.',
+      ]] },
+      { title: '5. O que você publica', paragraphs: [
+        'O conteúdo que você cria é seu. Você nos dá a licença necessária para guardá-lo e mostrá-lo a você e ao seu par, só para o app funcionar. Não envie conteúdo ilegal, de terceiros sem autorização ou que exponha outra pessoa.',
+      ] },
+      { title: '6. Disponibilidade e mudanças', paragraphs: [
+        'Podemos mudar ou encerrar funcionalidades, avisando com antecedência quando a mudança afetar a assinatura. Estes termos podem mudar; a versão vale a partir da data indicada.',
+      ] },
+      { title: '7. Encerramento', paragraphs: [
+        'Você pode excluir a conta quando quiser. Podemos suspender contas que violem estes termos.',
+      ] },
+      { title: '8. Lei e foro', paragraphs: [
+        'Lei brasileira; foro do domicílio do consumidor.',
+      ] },
+    ] },
   ],
 }
 
@@ -188,7 +231,7 @@ const privacidade: LegalContent = {
         'Navegação, só se você aceitar os cookies: páginas visitadas, de onde você chegou, tipo de aparelho e de navegador, cidade aproximada e ações como ver um jogo, colocar na sacola e comprar, medidas pelo Google Analytics sem o seu e-mail nem ligação com a sua conta.',
         'Pagamento: os dados do cartão ou do Pix (como número do cartão, nome e documento, quando pedidos) são informados direto à Stripe. A KeyToTwo não recebe nem guarda o número do cartão.',
       ],
-      'Não pedimos dados pessoais sensíveis.',
+      'No site e na loja, não pedimos dados pessoais sensíveis. Os dados do app KeyToTwo estão na seção App KeyToTwo, abaixo.',
     ] },
     { title: 'Para que usamos e com qual base legal', id: 'finalidades', paragraphs: [
       [
@@ -277,6 +320,61 @@ const privacidade: LegalContent = {
     { title: 'Menores de idade', id: 'menores', paragraphs: [
       'O site e a conta são para maiores de 18 anos. Não tratamos de propósito dados de crianças e adolescentes. Se soubermos de uma conta de menor de idade, ela será excluída.',
     ] },
+    { title: 'App KeyToTwo', id: 'app', paragraphs: [
+      'O app KeyToTwo é um espaço privado para um casal: perguntas do dia, encontros, memórias com fotos, notas, lista de desejos e conversas com a ajuda do Kito. Esta seção explica os dados que o app trata, além do que já está descrito para o site.',
+    ], parts: [
+      { title: 'Quais dados o app trata', paragraphs: [[
+        'Conta: e-mail, senha (só cifrada, nunca em texto), datas de criação e de último acesso.',
+        'Perfil: nome, apelido, data de nascimento, gênero (com a opção "Prefiro não informar"), como conheceu o app e foto de perfil (opcional).',
+        'Casal: a ligação entre as duas contas, a data de início, o tipo e a moradia da relação.',
+        'O que vocês criam: respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ins da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
+        'Conversas com o Kito (IA): o que você escreve em "Entender o que sinto", "Antes de falar", "Conversa difícil" e o que entra na "Carta do Kito".',
+        'Aparelho: identificador para notificações (token do Firebase), plataforma e preferências de aviso.',
+        'Assinatura: plano, período, datas de início, renovação e fim, e se há falha de cobrança. Não recebemos dados do cartão: o pagamento é feito na App Store ou no Google Play.',
+      ]] },
+      { title: 'Dados sensíveis', paragraphs: [
+        'Algumas conversas podem tocar em saúde emocional ou vida sexual do casal, que a LGPD trata como dados sensíveis (art. 11). Eles só são tratados porque você escreve e envia, com o seu consentimento específico dado no app antes de usar o Kito com IA, e você pode retirá-lo a qualquer momento nas telas do Kito, em "Seus dados e a IA" › "Retirar meu aceite". Sem o consentimento, o resto do app continua funcionando.',
+      ] },
+      { title: 'Para que usamos', paragraphs: [
+        [
+          'Fazer o app funcionar para vocês dois (execução de contrato, LGPD art. 7º, V).',
+          'Mandar avisos que você pode desligar em Meu perfil › Notificações (consentimento e legítimo interesse).',
+          'Gerar as respostas do Kito com IA (consentimento, art. 11, I).',
+          'Cobrar e liberar a assinatura (execução de contrato).',
+          'Segurança, prevenção de abuso e cumprimento de obrigação legal (art. 7º, II e IX).',
+        ],
+        'Não vendemos dados, não mostramos anúncios e não usamos os dados para rastrear você em outros apps ou sites.',
+      ] },
+      { title: 'Com quem compartilhamos', paragraphs: [
+        'Só com os operadores necessários para o app funcionar, sob contrato:',
+        [
+          'Supabase: banco de dados, login e funções do servidor. Onde: Brasil (São Paulo).',
+          'Backblaze B2: guardar as fotos (privadas, abertas só por link assinado e temporário). Onde: EUA.',
+          'Anthropic: gerar as respostas do Kito com IA (só quando você usa e consentiu). Onde: EUA.',
+          'Google Firebase: entregar as notificações. Onde: EUA.',
+          'RevenueCat, Apple e Google: assinatura e pagamento. Onde: EUA.',
+          'Plunk e Amazon SES: e-mails de cadastro e de senha. Onde: EUA.',
+        ],
+        'A Anthropic apaga o que recebe em até 30 dias e não usa esses dados para treinar modelos. Fora a IA, o que o app manda a esses operadores é o mínimo para cada serviço.',
+        'Seu par: o que você cria no espaço do casal (memórias, fotos, encontros, notas, respostas reveladas) é visto pelas duas contas. "Entender o que sinto" é só seu.',
+      ] },
+      { title: 'Por quanto tempo guardamos', paragraphs: [[
+        'Enquanto a conta existir.',
+        '"Entender o que sinto": apagada ao começar uma conversa nova, depois de 30 dias sem uso, ao mudar de casal e com a conta.',
+        '"Conversa difícil": os lados e os cartões só enquanto a conversa está aberta.',
+        'Notificações dentro do app: 90 dias.',
+        'Registros de cobrança: pelo prazo exigido por lei.',
+      ]] },
+      { title: 'Excluir a conta', paragraphs: [
+        'Pelo app, em Meu perfil › Excluir conta, ou pela página keytotwo.com.br/excluir-conta. São apagados a sua conta, o seu perfil, a sua foto e as suas respostas. Se o seu par continuar no app, as memórias, fotos e encontros do casal ficam com ele, inclusive as fotos que você enviou. Se não houver par, o espaço do casal inteiro é apagado. Excluir a conta não cancela a assinatura: cancele nos ajustes da App Store ou do Google Play.',
+      ] },
+      { title: 'Idade', paragraphs: [
+        'O app é para maiores de 18 anos.',
+      ] },
+      { title: 'Seus direitos', paragraphs: [
+        `Os mesmos da seção Seus direitos, acima (acesso, correção, portabilidade, exclusão, revogação do consentimento e informação sobre compartilhamento), pelo ${company.email}.`,
+      ] },
+    ] },
     { title: 'Alterações desta política', id: 'alteracoes', paragraphs: [
       'Esta política tem versão e data, indicadas no topo da página. Se ela mudar de forma relevante, avisaremos no site e, quando for o caso, por e-mail.',
     ] },
@@ -287,3 +385,23 @@ const privacidade: LegalContent = {
 }
 
 export const legal: Record<'termos' | 'reembolso' | 'privacidade', LegalContent> = { termos, reembolso, privacidade }
+
+// Excluir a conta do app (keytotwo.com.br/excluir-conta, 2026-12-01): o Google Play pede um endereço na web onde a pessoa
+// pede a exclusão da conta e dos dados sem o app. Texto do rascunho do app (keytotwo-app/docs/legal/excluir_conta.md),
+// sem o prazo de resposta marcado [conferir]. O pedido sem o app é um e-mail com o assunto pronto.
+export const appAccountDeletion = {
+  title: 'Excluir sua conta do KeyToTwo',
+  subject: 'Excluir minha conta',
+  inApp: 'Abra o KeyToTwo › Meu perfil › Excluir conta e confirme com a sua senha. A exclusão é na hora.',
+  deleted: [
+    'Sua conta, seu e-mail e sua senha.',
+    'Seu perfil e sua foto.',
+    'Suas respostas das perguntas do dia e as suas conversas com o Kito.',
+    'Se você não tem par no app: o espaço do casal inteiro (memórias, fotos, encontros, notas).',
+  ],
+  kept: [
+    'Se o seu par continua no app: as memórias, fotos e encontros do casal ficam com ele, inclusive as fotos que você enviou. Ninguém mais entra no espaço do casal pela sua conta.',
+    'Registros de cobrança que a lei manda guardar.',
+  ],
+  subscription: 'Excluir a conta não cancela a assinatura. Cancele antes nos ajustes da App Store ou do Google Play.',
+} as const

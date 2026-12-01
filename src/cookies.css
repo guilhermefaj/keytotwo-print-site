@@ -32,5 +32,6 @@
 }
 
 /* Rodapé: "Cookies" é um botão (reabre o aviso) com a cara dos links da linha legal. */
-.footer-cookies { padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-label); line-height: 1.5; cursor: pointer; text-underline-offset: 4px; }
+/* Na grade de duas colunas do celular, o botão fica alinhado à esquerda como os links (não centralizado na coluna). */
+.footer-cookies { justify-self: start; text-align: start; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--text-label); line-height: 1.5; cursor: pointer; text-underline-offset: 4px; }
 .footer-cookies:hover { text-decoration: underline; color: var(--color-deep-teal); }
