@@ -25,6 +25,8 @@ export default [
   route('ajuda', 'routes/ajuda.tsx'),
   // O app KeyToTwo e a lista de espera (2026-11-30). Em janeiro de 2027, a mesma página vira a de download.
   route('app', 'routes/app.tsx'),
+  // Página de teste (2026-11-30): jeitos de mostrar as telas do app, para o responsável escolher. Sai depois.
+  route('app/telas', 'routes/app.telas.tsx'),
   route('blog', 'routes/blog.tsx'),
   // React Router forbids server loaders with no prerendered URLs in SPA mode.
   // An empty live blog therefore resolves unknown slugs through the existing 404.
