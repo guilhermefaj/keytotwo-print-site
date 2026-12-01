@@ -179,16 +179,17 @@ select pg_temp.assert('ficha do parceiro: o mês corrente aberto, com a comissã
           and r.result->'orders' @> '[{"source": "code", "promotion_code": "ANA10"}, {"source": "link"}]'::jsonb
      from public.admin_get_partner(pg_temp.uid('dadm'), pg_temp.partner('ana-souza'), false) r));
 
--- repasse: o mês corrente não fecha; o mês passado sim, uma vez; comissão 0% não tem o que pagar
-update public.orders set paid_at = date_trunc('month', now()) - interval '10 days' where id = pg_temp.oid('link');
+-- repasse: o mês corrente não fecha; o mês passado sim, uma vez; comissão 0% não tem o que pagar. Os meses são os de
+-- São Paulo: o mês em UTC vira antes (das 21h às 24h do último dia, o "mês passado" em UTC era o mês aberto aqui).
+update public.orders set paid_at = (date_trunc('month', now() at time zone 'America/Sao_Paulo') - interval '10 days') at time zone 'America/Sao_Paulo' where id = pg_temp.oid('link');
 insert into pg_temp.res select 'mês aberto', to_jsonb(r) from public.admin_mark_partner_paid(pg_temp.uid('dadm'), pg_temp.partner('ana-souza'),
   date_trunc('month', now() at time zone 'America/Sao_Paulo')::date, null, 'Pix de outubro', false) r;
 insert into pg_temp.res select 'pagar', to_jsonb(r) from public.admin_mark_partner_paid(pg_temp.uid('dadm'), pg_temp.partner('ana-souza'),
-  (date_trunc('month', (date_trunc('month', now()) - interval '10 days') at time zone 'America/Sao_Paulo'))::date, 'Pix 12345', 'Pix do mês', false) r;
+  date_trunc('month', date_trunc('month', now() at time zone 'America/Sao_Paulo') - interval '10 days')::date, 'Pix 12345', 'Pix do mês', false) r;
 insert into pg_temp.res select 'pagar de novo', to_jsonb(r) from public.admin_mark_partner_paid(pg_temp.uid('dadm'), pg_temp.partner('ana-souza'),
-  (date_trunc('month', (date_trunc('month', now()) - interval '10 days') at time zone 'America/Sao_Paulo'))::date, null, 'Pix do mês', false) r;
+  date_trunc('month', date_trunc('month', now() at time zone 'America/Sao_Paulo') - interval '10 days')::date, null, 'Pix do mês', false) r;
 insert into pg_temp.res select 'repasse amigo', to_jsonb(r) from public.admin_mark_partner_paid(pg_temp.uid('dadm'), pg_temp.partner('amigo'),
-  (date_trunc('month', (date_trunc('month', now()) - interval '10 days') at time zone 'America/Sao_Paulo'))::date, null, 'Pix do mês', false) r;
+  date_trunc('month', date_trunc('month', now() at time zone 'America/Sao_Paulo') - interval '10 days')::date, null, 'Pix do mês', false) r;
 select pg_temp.assert('repasse: o valor do mês fechado fica guardado; mês aberto, repetido e 0% não pagam',
   pg_temp.out('mês aberto') = 'not_closed' and pg_temp.out('pagar') = 'ok' and (pg_temp.res('pagar')->>'amount')::int = 124
   and pg_temp.out('pagar de novo') = 'already_paid' and pg_temp.out('repasse amigo') = 'nothing_due'
@@ -196,7 +197,7 @@ select pg_temp.assert('repasse: o valor do mês fechado fica guardado; mês aber
 select pg_temp.assert('planilha do mês: as vendas, sem e-mail de ninguém',
   (select jsonb_array_length(r.result->'orders') = 1 and r.result::text not like '%@pgtap.test%'
      from public.admin_partner_orders(pg_temp.uid('dadm'), pg_temp.partner('ana-souza'),
-            (date_trunc('month', (date_trunc('month', now()) - interval '10 days') at time zone 'America/Sao_Paulo'))::date, false) r));
+            date_trunc('month', date_trunc('month', now() at time zone 'America/Sao_Paulo') - interval '10 days')::date, false) r));
 select pg_temp.assert('métricas: cupons, parceiros e campanhas no período',
   (select r.result->'codes' @> '[{"code": "ANA10", "orders": 1}, {"code": "BLACK26", "orders": 1}]'::jsonb
           and r.result->'partners' @> '[{"slug": "ana-souza", "orders": 1}]'::jsonb
