@@ -3,7 +3,7 @@ import { env } from '../../_shared/env.ts'
 import { HttpError, json, readJsonObject } from '../../_shared/http.ts'
 import { readWaitlist, waitlistConsentVersion, waitlistHoneypot } from '../../_shared/waitlist-rules.ts'
 
-// POST /app-waitlist { name, email, platform, together?, consent: true, origin?, kito? } → { community_url }
+// POST /app-waitlist { name, email, consent: true, origin?, kito? } → { community_url }
 // Lista de espera do app KeyToTwo (responsável, 2026-11-30), o formulário de keytotwo.com.br/app. Pública, sem conta.
 // Um cadastro por e-mail: repetir não duplica nem muda o que já está lá, e a resposta é a mesma (não revela quem já
 // está na lista). O aceite vale a partir de agora, com a versão do texto. O convite do grupo do WhatsApp só sai depois
@@ -18,8 +18,6 @@ export async function joinAppWaitlist(req: Request): Promise<Response> {
   await rpc('join_app_waitlist', {
     p_email: entry.email,
     p_name: entry.name,
-    p_platform: entry.platform,
-    p_together: entry.together,
     p_consent_version: waitlistConsentVersion,
     p_origin: entry.origin,
   })

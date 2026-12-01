@@ -125,7 +125,7 @@
   .app-poses img { transform-origin: 50% 92%; }
   .app-poses img:hover { animation: app-hop 460ms ease-out; }
 }
-.app-more-chip[aria-current="true"], .app-chip:has(input:checked) { animation: app-pop 300ms cubic-bezier(.3, 1.6, .5, 1); }
+.app-more-chip[aria-current="true"] { animation: app-pop 300ms cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes app-wiggle { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-8deg) scale(1.12); } 50% { transform: rotate(6deg) scale(1.12); } 75% { transform: rotate(-3deg) scale(1.06); } }
 @keyframes app-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(0) scale(1.1, .88); } 50% { transform: translateY(-12px) scale(.94, 1.08); } 80% { transform: translateY(0) scale(1.05, .95); } }
 @keyframes app-pop { from { transform: scale(.9); } to { transform: scale(1); } }
@@ -247,21 +247,15 @@
 .app-cta-text { margin: 0; color: var(--ktt-secondary-text); font-size: var(--text-lead); }
 .app-waitlist-form { display: grid; gap: 18px; margin-top: 24px; }
 .app-field { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.app-field > label, .app-field legend { font-weight: 600; font-size: var(--text-small); }
-.app-field legend { margin-bottom: 6px; padding: 0; }
-.app-optional { font-weight: 400; color: var(--ktt-secondary-text); }
-.app-field input:not([type="radio"], [type="checkbox"]), .app-field select {
+.app-field > label { font-weight: 600; font-size: var(--text-small); }
+.app-field input:not([type="checkbox"]) {
   width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; border: 2px solid var(--ktt-border); border-radius: var(--ktt-radius-md);
   background: var(--ktt-white); color: var(--ktt-ink); font: 400 1rem/1.3 var(--ktt-font-body);
 }
 .app-field input::placeholder { color: var(--ktt-secondary-text); }
-.app-field input:focus, .app-field select:focus { border-color: var(--ktt-ink); }
-.app-field [aria-invalid="true"]:not(fieldset) { border-color: var(--color-error); }
-.app-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.app-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px; border: 2px solid var(--ktt-border); border-radius: var(--ktt-radius-md); background: var(--ktt-white); box-shadow: 0 4px 0 var(--ktt-border); font-weight: 600; cursor: pointer; }
-.app-chip:has(input:checked) { border-color: var(--ktt-turquoise-border); background: var(--ktt-light-green); box-shadow: 0 4px 0 var(--ktt-turquoise-border); }
-.app-chip input, .app-consent input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--ktt-dark-green); }
-.app-field[aria-invalid="true"] .app-chip { border-color: var(--color-error); }
+.app-field input:focus { border-color: var(--ktt-ink); }
+.app-field [aria-invalid="true"] { border-color: var(--color-error); }
+.app-consent input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--ktt-dark-green); }
 .app-consent { display: flex; align-items: flex-start; gap: 10px; font-size: var(--text-small); font-weight: 400; line-height: 1.5; color: var(--ktt-secondary-text); cursor: pointer; }
 .app-consent input { margin-top: 3px; }
 .app-page .app-waitlist-error { margin: 0; font-size: var(--text-small); }

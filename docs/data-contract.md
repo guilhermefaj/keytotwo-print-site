@@ -1544,15 +1544,16 @@ create function public.remember_stripe_prices(p_prices jsonb) returns integer;  
 ### 6.14 Lista de espera do app: `join_app_waitlist`
 
 ```sql
-private.app_waitlist (id, email unique, name, platform, together, consent_version, consented_at, origin jsonb, created_at)
-public.join_app_waitlist(p_email text, p_name text, p_platform text, p_together text, p_consent_version text, p_origin jsonb)
+private.app_waitlist (id, email unique, name, consent_version, consented_at, origin jsonb, created_at)
+public.join_app_waitlist(p_email text, p_name text, p_consent_version text, p_origin jsonb)
   returns text   -- 'created' | 'existing'
 ```
 
 - Quem quer o aviso do lançamento do app KeyToTwo (keytotwo.com.br/app, 2026-11-30), sem conta na loja: não tem ligação com `auth.users`.
 - Um cadastro por e-mail (em minúsculas, aparado): repetir é `existing` e não muda nada, nem o aceite.
-- Restrições: `platform` em `android`/`ios`; `together` nulo ou `lt1`/`1to3`/`3to10`/`gt10`; nome aparado de 1 a 80; `origin` objeto de até 2 KB (só as marcas de campanha do link).
+- Restrições: nome aparado de 1 a 80; `origin` objeto de até 2 KB (só as marcas de campanha do link).
 - Tabela sem acesso para ninguém (nem `service_role`): a gravação é só pela função (`security definer`, `search_path=''`, EXECUTE só `service_role`); a leitura é pelo painel da Supabase.
+- Sem o celular e o tempo juntos desde 2026-12-01 (responsável: o formulário não pergunta mais; migrações 20261201120000 e 20261201120100, em dois passos para o formulário no ar não falhar na troca).
 - Retenção (Política de privacidade › Lista de espera do app): até a pessoa pedir para sair ou 12 meses depois do lançamento do app. A limpeza ainda não é automática.
 
 ## 7. Arquivos do B2 (somente metadados)

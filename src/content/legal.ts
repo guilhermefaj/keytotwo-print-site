@@ -20,6 +20,7 @@ export const company = {
 // Privacidade 2026-11-01: o perfil de Minha conta (nome, data de nascimento e WhatsApp, opcionais), para a revisão.
 // Privacidade 2026-11-09: o serviço de segurança (Cloudflare: proteção do site e captcha na entrada), para a revisão.
 // Privacidade 2026-11-30: a lista de espera do app KeyToTwo (keytotwo.com.br/app), para a revisão.
+// Privacidade 2026-12-01: a lista de espera não pede mais o celular nem o tempo juntos, para a revisão.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -164,8 +165,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-11-30',
-  versionLabel: 'Versão de 30 de novembro de 2026',
+  version: '2026-12-01',
+  versionLabel: 'Versão de 1º de dezembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -239,8 +240,8 @@ const privacidade: LegalContent = {
     { title: 'Lista de espera do app', id: 'lista-de-espera', paragraphs: [
       'Na página do app KeyToTwo (keytotwo.com.br/app), quem quer saber do lançamento entra na lista de espera, sem precisar de conta na loja.',
       [
-        'Dados: nome, e-mail, se o seu celular é Android ou iPhone, há quanto tempo vocês estão juntos (se você contar), a data do cadastro e do aceite, a versão do texto aceito e de onde você chegou (as marcas de campanha do link, como utm_source). Não pedimos o e-mail nem outro dado do seu par.',
-        'Para quê: avisar por e-mail quando o app sair, mandar novidades do KeyToTwo e saber em qual loja de aplicativos publicar primeiro. Base legal: consentimento (LGPD, art. 7º, I), que você dá ao marcar o aceite no formulário.',
+        'Dados: nome, e-mail, a data do cadastro e do aceite, a versão do texto aceito e de onde você chegou (as marcas de campanha do link, como utm_source). Não pedimos o e-mail nem outro dado do seu par.',
+        'Para quê: avisar por e-mail quando o app sair e mandar novidades do KeyToTwo. Base legal: consentimento (LGPD, art. 7º, I), que você dá ao marcar o aceite no formulário.',
         'Por quanto tempo: até você pedir para sair ou até 12 meses depois do lançamento do app, o que vier primeiro.',
         `Para sair: use o link de descadastro de qualquer e-mail ou escreva para ${company.email} a partir do e-mail cadastrado.`,
         'Depois do cadastro, aparece o convite do grupo da comunidade no WhatsApp. Entrar é opcional; no grupo, quem participa vê o seu número, e vale a política do WhatsApp.',

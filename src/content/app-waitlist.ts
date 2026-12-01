@@ -104,18 +104,6 @@ export const appWaitlist = {
   text: 'Entre na lista e receba o aviso do lançamento.',
   name: { label: 'Seu nome', placeholder: 'Ex.: Ana' },
   email: { label: 'Seu e-mail', placeholder: 'voce@email.com' },
-  platform: { legend: 'Seu celular', options: [{ value: 'android', label: 'Android' }, { value: 'ios', label: 'iPhone' }] },
-  together: {
-    label: 'Há quanto tempo vocês estão juntos?',
-    optional: '(opcional)',
-    placeholder: 'Escolha',
-    options: [
-      { value: 'lt1', label: 'Menos de 1 ano' },
-      { value: '1to3', label: '1 a 3 anos' },
-      { value: '3to10', label: '3 a 10 anos' },
-      { value: 'gt10', label: 'Mais de 10 anos' },
-    ],
-  },
   // Mudou este texto, muda waitlistConsentVersion (supabase/functions/_shared/waitlist-rules.ts).
   consent: 'Aceito receber por e-mail o aviso de lançamento e novidades do KeyToTwo.',
   submit: 'Entrar na lista de espera',
@@ -128,8 +116,6 @@ export const appWaitlist = {
     send: 'Não deu para entrar na lista agora. Tente de novo em instantes.',
     // Os demais campos (o README não traz texto para eles):
     name: 'Escreva seu nome.',
-    platform: 'Escolha Android ou iPhone.',
-    together: 'Escolha uma das opções.',
     consent: 'Marque o aceite para entrar na lista.',
   },
   // O aviso no topo do formulário: o acesso ao grupo do WhatsApp vem com o cadastro (responsável, 2026-11-30).

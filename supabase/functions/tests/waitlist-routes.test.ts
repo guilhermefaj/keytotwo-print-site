@@ -6,7 +6,7 @@ import { resetRateLimit } from '../_shared/rate-limit.ts'
 import { readWaitlist, waitlistConsentVersion } from '../_shared/waitlist-rules.ts'
 
 const INVITE = 'https://chat.whatsapp.com/ConviteDeTeste123'
-const VALID = { name: '  Ana  Clara ', email: ' Ana@Example.COM ', platform: 'ios', together: '1to3', consent: true, origin: { utm_source: 'instagram', utm_medium: 'bio', ref: 'fora', utm_campaign: '' } }
+const VALID = { name: '  Ana  Clara ', email: ' Ana@Example.COM ', consent: true, origin: { utm_source: 'instagram', utm_medium: 'bio', ref: 'fora', utm_campaign: '' } }
 const post = (body: unknown, headers?: HeadersInit) => handleRequest(request('/app-waitlist', { method: 'POST', body, headers }))
 
 function setup(invite: string | null = INVITE) {
@@ -18,15 +18,14 @@ function setup(invite: string | null = INVITE) {
 }
 
 contractTest('regras: normaliza nome e e-mail, guarda só as marcas de campanha e aponta o primeiro campo com problema', () => {
-  assertEquals(readWaitlist(VALID), { entry: { name: 'Ana Clara', email: 'ana@example.com', platform: 'ios', together: '1to3', origin: { utm_source: 'instagram', utm_medium: 'bio' } } })
-  assertEquals(readWaitlist({ ...VALID, together: '' }), { entry: { name: 'Ana Clara', email: 'ana@example.com', platform: 'ios', together: null, origin: { utm_source: 'instagram', utm_medium: 'bio' } } })
+  const entry = { name: 'Ana Clara', email: 'ana@example.com', origin: { utm_source: 'instagram', utm_medium: 'bio' } }
+  assertEquals(readWaitlist(VALID), { entry })
+  // O celular e o tempo juntos saíram do formulário (2026-12-01): se uma página antiga ainda mandar, são ignorados.
+  assertEquals(readWaitlist({ ...VALID, platform: 'windows', together: '5anos' }), { entry })
   const field = (patch: Record<string, unknown>) => { const read = readWaitlist({ ...VALID, ...patch }); return 'field' in read ? read.field : 'ok' }
   assertEquals(field({ name: '   ' }), 'name')
   assertEquals(field({ name: 'a'.repeat(81) }), 'name')
   for (const email of ['ana', 'ana@', 'ana@exemplo', '@exemplo.com', 'ana @exemplo.com', `${'a'.repeat(250)}@x.com`]) assertEquals(field({ email }), 'email', email)
-  assertEquals(field({ platform: 'windows' }), 'platform')
-  assertEquals(field({ platform: undefined }), 'platform')
-  assertEquals(field({ together: '5anos' }), 'together')
   assertEquals(field({ consent: false }), 'consent')
   assertEquals(field({ consent: 'true' }), 'consent')
   assertEquals(field({ origin: 'instagram' }), 'ok')
@@ -39,10 +38,17 @@ contractTest('POST /app-waitlist: grava pelo banco, com a versão do aceite, e d
   assertEquals(await res.json(), { community_url: INVITE })
   assertEquals(rpcCalls.map((call) => call.fn), ['join_app_waitlist'])
   assertEquals(rpcCalls[0].args, {
-    p_email: 'ana@example.com', p_name: 'Ana Clara', p_platform: 'ios', p_together: '1to3',
+    p_email: 'ana@example.com', p_name: 'Ana Clara',
     p_consent_version: waitlistConsentVersion, p_origin: { utm_source: 'instagram', utm_medium: 'bio' },
   })
   assertEquals(rpcCalls[0].secretKeyOk && !rpcCalls[0].hasAuthorization, true)
+})
+
+contractTest('POST /app-waitlist: a página antiga, que ainda manda o celular e o tempo juntos, continua entrando na lista', async () => {
+  setup()
+  const res = await post({ ...VALID, platform: 'ios', together: '1to3' })
+  assertEquals([res.status, await res.json()], [200, { community_url: INVITE }])
+  assertEquals(Object.keys(rpcCalls[0].args).sort(), ['p_consent_version', 'p_email', 'p_name', 'p_origin'])
 })
 
 contractTest('POST /app-waitlist: e-mail repetido recebe a mesma resposta (não revela quem já está na lista)', async () => {
@@ -62,7 +68,7 @@ contractTest('POST /app-waitlist: sem o segredo (ou com um link que não é do W
 
 contractTest('POST /app-waitlist: campo errado é 400 com o nome do campo, sem ir ao banco', async () => {
   setup()
-  for (const [patch, name] of [[{ email: 'ana@' }, 'email'], [{ consent: false }, 'consent'], [{ platform: 'x' }, 'platform'], [{ name: '' }, 'name']] as const) {
+  for (const [patch, name] of [[{ email: 'ana@' }, 'email'], [{ consent: false }, 'consent'], [{ name: '' }, 'name']] as const) {
     const res = await post({ ...VALID, ...patch })
     assertEquals(res.status, 400)
     const body = await res.json()
