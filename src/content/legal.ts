@@ -28,6 +28,9 @@ export const company = {
 // trechos marcados [conferir] ficaram de fora até o responsável confirmar: transferência internacional dos dados do
 // app, prazo de resposta da exclusão por e-mail e limitação de responsabilidade. A tabela de operadores virou lista
 // (cabe no celular). A página de exclusão da conta do app é /excluir-conta (routes/excluir-conta.tsx).
+// Privacidade 2026-12-02: o responsável confirmou os [conferir]; entram a transferência internacional do app e o prazo
+// de 15 dias da exclusão por e-mail, como nos rascunhos. A limitação de responsabilidade era só uma nota, sem texto:
+// os Termos não mudam (termos-2026-12-01).
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -208,8 +211,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-12-01',
-  versionLabel: 'Versão de 1º de dezembro de 2026',
+  version: '2026-12-02',
+  versionLabel: 'Versão de 2 de dezembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -356,6 +359,7 @@ const privacidade: LegalContent = {
           'Plunk e Amazon SES: e-mails de cadastro e de senha. Onde: EUA.',
         ],
         'A Anthropic apaga o que recebe em até 30 dias e não usa esses dados para treinar modelos. Fora a IA, o que o app manda a esses operadores é o mínimo para cada serviço.',
+        'Transferência internacional: esses operadores guardam dados fora do Brasil, com as garantias do art. 33 da LGPD.',
         'Seu par: o que você cria no espaço do casal (memórias, fotos, encontros, notas, respostas reveladas) é visto pelas duas contas. "Entender o que sinto" é só seu.',
       ] },
       { title: 'Por quanto tempo guardamos', paragraphs: [[
@@ -388,10 +392,11 @@ export const legal: Record<'termos' | 'reembolso' | 'privacidade', LegalContent>
 
 // Excluir a conta do app (keytotwo.com.br/excluir-conta, 2026-12-01): o Google Play pede um endereço na web onde a pessoa
 // pede a exclusão da conta e dos dados sem o app. Texto do rascunho do app (keytotwo-app/docs/legal/excluir_conta.md),
-// sem o prazo de resposta marcado [conferir]. O pedido sem o app é um e-mail com o assunto pronto.
+// com o prazo de resposta confirmado em 2026-12-02. O pedido sem o app é um e-mail com o assunto pronto.
 export const appAccountDeletion = {
   title: 'Excluir sua conta do KeyToTwo',
   subject: 'Excluir minha conta',
+  answer: 'Respondemos em até 15 dias.',
   inApp: 'Abra o KeyToTwo › Meu perfil › Excluir conta e confirme com a sua senha. A exclusão é na hora.',
   deleted: [
     'Sua conta, seu e-mail e sua senha.',

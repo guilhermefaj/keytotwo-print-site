@@ -112,25 +112,27 @@ test('textos jurídicos: versão no topo, índice das seções e identificação
 
 // Textos do app KeyToTwo (2026-12-01), exigidos pela App Store e pelo Google Play: a seção App KeyToTwo nos Termos e na
 // Privacidade, nos mesmos endereços que o app abre, e a página pública de exclusão da conta, lidos no celular (360 px).
-// Os trechos marcados [conferir] nos rascunhos ficam de fora até o responsável confirmar.
+// Os trechos [conferir] dos rascunhos entraram em 2026-12-02, depois da confirmação do responsável (a limitação de
+// responsabilidade era só uma nota, sem texto). Nenhuma nota de rascunho vai para a página.
 test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a conta', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
-  for (const [route, parts] of [
-    ['/termos', ['1. O serviço', '2. Sua conta e o casal', '3. O Kito com IA', '4. Assinatura (Pro e Duo)', '5. O que você publica', '6. Disponibilidade e mudanças', '7. Encerramento', '8. Lei e foro']],
-    ['/privacidade', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
+  for (const [route, version, parts] of [
+    ['/termos', 'Versão de 1º de dezembro de 2026', ['1. O serviço', '2. Sua conta e o casal', '3. O Kito com IA', '4. Assinatura (Pro e Duo)', '5. O que você publica', '6. Disponibilidade e mudanças', '7. Encerramento', '8. Lei e foro']],
+    ['/privacidade', 'Versão de 2 de dezembro de 2026', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
   ] as const) {
     await page.goto(route)
-    await expect(page.locator('main time')).toHaveText('Versão de 1º de dezembro de 2026')
+    await expect(page.locator('main time')).toHaveText(version)
     await page.getByRole('navigation', { name: 'Nesta página' }).getByRole('link', { name: 'App KeyToTwo', exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${route}#app$`))
     const section = page.locator('section').filter({ has: page.locator('h2#app') })
     await expect(section.getByRole('heading', { level: 3 })).toHaveText([...parts])
-    await expect(page.locator('main')).not.toContainText(/conferir|rascunho|Transferência internacional|limitação de responsabilidade/i)
+    await expect(page.locator('main')).not.toContainText(/conferir|rascunho|cláusulas-padrão/i)
     expect(await noOverflow(), `sem rolagem de lado em ${route}`).toBe(true)
   }
   await expect(page.locator('#app ~ ul').first()).toContainText('Conta: e-mail, senha (só cifrada, nunca em texto)')
   await expect(page.locator('main')).toContainText('No site e na loja, não pedimos dados pessoais sensíveis.')
+  await expect(page.locator('main')).toContainText('Transferência internacional: esses operadores guardam dados fora do Brasil, com as garantias do art. 33 da LGPD.')
 
   await page.locator('footer').getByRole('link', { name: 'Excluir conta do app' }).click()
   await expect(page).toHaveURL(/\/excluir-conta$/)
@@ -140,7 +142,8 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   const mail = 'mailto:contato@keytotwo.com.br?subject=Excluir%20minha%20conta'
   await expect(page.getByRole('link', { name: 'contato@keytotwo.com.br' })).toHaveAttribute('href', mail)
   await expect(page.getByRole('link', { name: 'Pedir a exclusão por e-mail' })).toHaveAttribute('href', mail)
-  await expect(page.locator('main')).not.toContainText(/conferir|15 dias/i)
+  await expect(page.locator('main')).toContainText('com o assunto "Excluir minha conta". Respondemos em até 15 dias.')
+  await expect(page.locator('main')).not.toContainText(/conferir/i)
   expect(await noOverflow(), 'sem rolagem de lado em /excluir-conta').toBe(true)
 })
 
