@@ -350,6 +350,13 @@ a.post-row-link:hover { background: var(--color-ink-wash); color: var(--color-de
 .follow-summary span { color: var(--color-ink-soft); font-size: var(--text-label); }
 .follow-section { scroll-margin-top: 16px; }
 .follow-row .plain-row-main { gap: 4px; }
+/* Lista do app (2026-12-01): o total em cima; em cada linha, o nome, o e-mail com o copiar e de quando e onde veio. */
+.waitlist-help { margin: -12px 0 20px; }
+.waitlist-summary { margin-bottom: 8px; font-size: var(--text-label); }
+.waitlist-summary strong { font-weight: 600; }
+.waitlist-row .plain-row-main { gap: 4px; }
+.waitlist-name { font-weight: 600; overflow-wrap: anywhere; }
+.waitlist-email { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow-wrap: anywhere; font-size: var(--text-label); }
 .follow-detail { font-size: var(--text-label); }
 .follow-hint { color: var(--color-ink-soft); font-size: var(--text-caption); }
 .follow-done { color: var(--color-deep-teal); font-size: var(--text-label); font-weight: 600; }

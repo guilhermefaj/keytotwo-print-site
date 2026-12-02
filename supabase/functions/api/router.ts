@@ -17,6 +17,7 @@ import { joinAppWaitlist } from './routes/waitlist.ts'
 import { internalUptime } from './routes/uptime.ts'
 import { library } from './routes/library.ts'
 import { adminOrder, adminOrders, adminReconcileOrder, adminRefundOrder } from './routes/orders.ts'
+import { adminAppWaitlist, adminAppWaitlistExport, adminAppWaitlistRemove } from './routes/waitlist-admin.ts'
 import { adminCreateDiscount, adminDiscounts, adminDiscountState, internalDiscountsTick } from './routes/discounts.ts'
 import { adminPartner, adminPartnerExport, adminPartnerPayout, adminPartners, adminSavePartner, referralVisit } from './routes/partners.ts'
 import { adminAddPackGame, adminCatalog, adminProductListPrice, adminProductPrice, adminProductStatus, adminRemovePackGame } from './routes/products.ts'
@@ -87,6 +88,9 @@ const routes: Route[] = [
   route('/admin/users/:id/delete', { POST: adminDeleteUser }),
   route('/admin/users/:id/admin', { POST: adminSetAdmin }),
   route('/admin/follow-up', { GET: adminFollowUp }),
+  route('/admin/app-waitlist', { GET: adminAppWaitlist }),
+  route('/admin/app-waitlist/export', { GET: adminAppWaitlistExport }),
+  route('/admin/app-waitlist/:id/remove', { POST: adminAppWaitlistRemove }),
   route('/admin/orders', { GET: adminOrders }),
   route('/admin/orders/:id', { GET: adminOrder }),
   route('/admin/orders/:id/refund', { POST: adminRefundOrder }),

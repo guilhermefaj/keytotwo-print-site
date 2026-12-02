@@ -155,6 +155,7 @@ Logs registram só o tipo do erro e o código. Nunca registram e-mail, token, co
 | `GET /admin/users` · `GET /admin/users/{id}` | `admin_list_users(uid, q, filter, offset)` · `admin_get_user(uid, target)` | Usuários (2026-10-23) |
 | `POST /admin/users/{id}/gifts` | `admin_gift_products(uid, target, product_codes, reason, notify, livemode)` → e-mail do presente | Usuários (2026-10-23) |
 | `POST /admin/users/{id}/admin` · `GET /admin/follow-up` | `admin_set_admin(uid, target, admin, reason)` · `admin_follow_up(uid)` | Usuários, equipe e acompanhamento (2026-10-23) |
+| `GET /admin/app-waitlist` · `GET /admin/app-waitlist/export` · `POST /admin/app-waitlist/{id}/remove` | `admin_app_waitlist(uid, q, offset)` · `admin_app_waitlist_export(uid)` · `admin_app_waitlist_remove(uid, id, reason)` | Usuários › Lista do app (2026-12-01) |
 | `POST …/entitlements/{entitlement}/revoke` · `POST …/orders/{order}/resend` · `POST …/newsletter/off` | `admin_revoke_entitlement` · `admin_resend_delivery` → e-mail · `admin_newsletter_off` | Usuários (2026-10-23) |
 | `POST /admin/users/{id}/block` · `POST …/unblock` | `admin_check_user_block` → Auth admin `PUT /auth/v1/admin/users/{id}` (`ban_duration`) → `admin_log_user_block` | Usuários (2026-10-23) |
 | `GET /admin/users/{id}/export` · `POST /admin/users/{id}/delete` | `admin_export_user` · `admin_delete_user` → Auth admin `DELETE /auth/v1/admin/users/{id}` | Usuários (2026-10-23) |
@@ -741,6 +742,12 @@ Todo e-mail do app sai, com `EMAIL_MODE=plunk` (desde 2026-10-31; antes, pela AP
 - `log` (padrão, e o único usado no local): nada sai para fora. O console registra só o tipo e o id da linha, sem e-mail nem token. Com `EMAIL_LOG_MAILPIT_URL`, uma cópia vai para o Mailpit local, para conferir o e-mail.
 - `plunk` (desde 2026-10-31): envio real pelo Plunk (`POST {PLUNK_API_URL}/v1/send`, `Authorization: Bearer <PLUNK_SECRET_KEY>`), com o mesmo HTML; o texto simples o Plunk tira do HTML. Não vai `subscribed`: contato novo entra no Plunk como não inscrito. Os headers da mensagem (o `List-Unsubscribe` do site) passam por cima dos do Plunk. O id guardado é o do e-mail no Plunk. `401`, `403`, `429` e `5xx` → `failed` (`plunk_http_<status>`); outro erro, ou resposta sem o id, → `rejected`. A mesma lista de teste do modo `brevo`.
 
+
+**No admin (Usuários › Lista do app, 2026-12-01):** sessão de admin com o segundo fator (6.14); o banco confere o admin em cada chamada.
+
+- `GET /admin/app-waitlist?q=&page=1` → `{ total, last_7_days, matching, offset, limit: 50, page, entries: [{ id, name, email, created_at, origin }] }`: o mais novo primeiro; `q` (até 200) procura no nome e no e-mail, sem diferença de maiúsculas; `total` e `last_7_days` são da lista toda, `matching` é o que bate com a busca. Busca ou página inválida → `400`.
+- `GET /admin/app-waitlist/export` → CSV (`lista-do-app-AAAA-MM-DD.csv`, ponto e vírgula, BOM, `no-store`): Nome, E-mail, Cadastro e Aceite (data e hora de São Paulo), Versão do aceite, Origem (link: fonte / mídia / campanha / conteúdo / termo) e Parceiro, do primeiro cadastro ao último. Célula que começa com `=`, `+`, `-`, `@`, tab ou retorno ganha um apóstrofo na frente (o nome vem do formulário público: não vira fórmula no Excel). Fica no histórico do admin (`app_waitlist_export`, com quantos cadastros saíram).
+- `POST /admin/app-waitlist/{id}/remove { reason }` → `{ removed: true }`: o cadastro é apagado de vez (o pedido para sair da Política de privacidade); o histórico (`app_waitlist_remove`) guarda o id e o motivo, sem nome nem e-mail. Motivo fora de 3 a 300 → `400`; id inválido ou cadastro que já saiu → `404 NOT_FOUND`.
 ### 8.1 `brevo-webhook` (removida em 2026-10-31)
 
 Os avisos de bounce e reclamação chegam pelo Amazon SES (8.3) e o descadastro feito no Plunk pela 8.4. As linhas antigas com a origem `brevo_webhook` seguem válidas no banco.

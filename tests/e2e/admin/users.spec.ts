@@ -232,7 +232,7 @@ test('abas: Acompanhamento com as quatro listas e o reenvio; Equipe com remover 
   const calls = await usersApi(page)
   await page.goto('/usuarios')
   const tabs = page.getByRole('navigation', { name: 'Usuários' })
-  await expect(tabs.getByRole('link')).toHaveText(['Contas', 'Acompanhamento', 'Equipe'])
+  await expect(tabs.getByRole('link')).toHaveText(['Contas', 'Acompanhamento', 'Lista do app', 'Equipe'])
   await expect(tabs.getByRole('link', { name: 'Contas' })).toHaveAttribute('aria-current', 'page')
 
   await tabs.getByRole('link', { name: 'Acompanhamento' }).click()

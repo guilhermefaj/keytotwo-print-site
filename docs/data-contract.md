@@ -1554,6 +1554,7 @@ public.join_app_waitlist(p_email text, p_name text, p_consent_version text, p_or
 - Restrições: nome aparado de 1 a 80; `origin` objeto de até 2 KB (só as marcas de campanha do link).
 - Tabela sem acesso para ninguém (nem `service_role`): a gravação é só pela função (`security definer`, `search_path=''`, EXECUTE só `service_role`); a leitura é pelo painel da Supabase.
 - Sem o celular e o tempo juntos desde 2026-12-01 (responsável: o formulário não pergunta mais; migrações 20261201120000 e 20261201120100, em dois passos para o formulário no ar não falhar na troca).
+- No admin (Usuários › Lista do app, migração 20261201180000): `admin_app_waitlist(p_user_id, p_query, p_offset)` (50 por página, a mais nova primeiro, busca no nome e no e-mail; `total`, `last_7_days`, `matching`), `admin_app_waitlist_export(p_user_id)` (a lista toda, com o aceite; histórico `app_waitlist_export` com a contagem) e `admin_app_waitlist_remove(p_user_id, p_id, p_reason)` (apaga o cadastro; histórico `app_waitlist_remove` com o id e o motivo, sem nome nem e-mail; `not_found` se já saiu). As três: `security definer`, `search_path=''`, EXECUTE só `service_role`, `forbidden` para quem não é admin confirmado.
 - Retenção (Política de privacidade › Lista de espera do app): até a pessoa pedir para sair ou 12 meses depois do lançamento do app. A limpeza ainda não é automática.
 
 ## 7. Arquivos do B2 (somente metadados)

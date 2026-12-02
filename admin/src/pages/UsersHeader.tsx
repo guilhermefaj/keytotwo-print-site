@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router'
 
-// Cabeçalho de Usuários (2026-10-23): o título e as abas Contas | Acompanhamento | Equipe. Cada aba é um endereço,
+// Cabeçalho de Usuários (2026-10-23): o título e as abas Contas | Acompanhamento | Lista do app (2026-12-01) | Equipe. Cada aba é um endereço,
 // então dá para voltar e compartilhar o link; a ficha de uma conta não tem abas (tem o link de volta).
 const tabs = [
   { to: '/usuarios', label: 'Contas', end: true },
   { to: '/usuarios/acompanhamento', label: 'Acompanhamento', end: false },
+  { to: '/usuarios/lista-do-app', label: 'Lista do app', end: false },
   { to: '/usuarios/equipe', label: 'Equipe', end: false },
 ]
 
