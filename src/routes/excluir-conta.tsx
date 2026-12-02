@@ -16,7 +16,7 @@ export default function ExcluirConta() {
       <p>{text.inApp}</p>
     </section>
     <section><h2 id="sem-o-app" tabIndex={-1}>Sem o app</h2>
-      <p>Mande um e-mail para <a className="inline-link" href={request}>{company.email}</a>, do mesmo endereço da conta, com o assunto "{text.subject}".</p>
+      <p>Mande um e-mail para <a className="inline-link" href={request}>{company.email}</a>, do mesmo endereço da conta, com o assunto "{text.subject}". {text.answer}</p>
       <p className="delete-request"><a className="button button-primary" href={request}><Icon component={IconMail} />Pedir a exclusão por e-mail</a></p>
     </section>
     <section><h2 id="apagado" tabIndex={-1}>O que é apagado</h2>
