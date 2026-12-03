@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { promoBanner } from '../../content/catalog-snapshot'
 import { privateRoutes } from '../../content/site'
@@ -20,15 +20,21 @@ export function PromoBar() {
   if (privateRoutes.some(route => pathname.startsWith(route))) return null
   // O convite aos gratuitos some na própria página; no pré-render o caminho chega com a barra no fim (/gratuitos/).
   if (opening) {
-    return <aside className="promo-bar" aria-label="Abertura da loja"><p>A loja abre em {openingLabel(opening)}. <Countdown to={opening} />{pathname.replace(/\/+$/, '') !== '/gratuitos' && <> Enquanto isso, <Link className="promo-link" to="/gratuitos">baixem os gratuitos</Link>.</>}</p></aside>
+    return <Bar label="Abertura da loja">A loja abre em {openingLabel(opening)}. <Countdown to={opening} />{pathname.replace(/\/+$/, '') !== '/gratuitos' && <> Enquanto isso, <Link className="promo-link" to="/gratuitos">baixem os gratuitos</Link>.</>}</Bar>
   }
   const code = <strong className="promo-code">{referral?.code ?? ''}</strong>
   if (referral?.name && referral.code && referral.percent_off) {
-    return <aside className="promo-bar" aria-label="Cupom de desconto"><p>Indicação de {referral.name}: {percent(referral.percent_off)} de desconto no pagamento, com o cupom {code}</p></aside>
+    return <Bar label="Cupom de desconto">Indicação de {referral.name}: {percent(referral.percent_off)} de desconto no pagamento, com o cupom {code}</Bar>
   }
   const banner = catalog.data && 'banner' in catalog.data ? catalog.data.banner ?? null : promoBanner
   if (!banner) return null
-  return <aside className="promo-bar" aria-label="Cupom de desconto"><p>{banner.text.split('{cupom}').map((part, index) => <span key={index}>{index > 0 && <strong className="promo-code">{banner.code}</strong>}{part}</span>)}</p></aside>
+  return <Bar label="Cupom de desconto">{banner.text.split('{cupom}').map((part, index) => <span key={index}>{index > 0 && <strong className="promo-code">{banner.code}</strong>}{part}</span>)}</Bar>
+}
+
+// data-nosnippet (2026-12-03): o Google pegava o texto da barrinha ("Primeira compra? Usem o cupom…") como descrição de
+// páginas nos resultados. Ele só respeita o atributo em div, span e section, por isso o div dentro do aside.
+function Bar({ label, children }: { label: string; children: ReactNode }) {
+  return <aside className="promo-bar" aria-label={label}><div data-nosnippet=""><p>{children}</p></div></aside>
 }
 
 const pad = (value: number) => String(value).padStart(2, '0')
