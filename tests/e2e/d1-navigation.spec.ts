@@ -63,6 +63,16 @@ test('desktop header: shared navigation, active page, transparent top and sticky
   await page.evaluate(() => document.fonts.ready)
   await capture(page, 'header-desktop-topo')
   expect(requested.some(url => url.includes('kito-caixa'))).toBe(false)
+  // A faixa preta do topo da hero fica atrás do cabeçalho: rolando um pouco, ele não some antes de ela sair da tela.
+  const band = await page.evaluate(() => { const hero = document.querySelector<HTMLElement>('.hero')!; return hero.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(hero).paddingTop) })
+  // Com a barrinha do cupom acima, a faixa termina depois dos 80 px em que o cabeçalho já podia sumir.
+  if (band > 82) {
+    await page.evaluate(async top => {
+      window.scrollTo({ top, behavior: 'instant' })
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }, Math.floor(band) - 2)
+    await expect(page.locator('header')).toHaveAttribute('data-hidden', 'false')
+  }
   await page.evaluate(() => window.scrollTo({ top: 800, behavior: 'instant' }))
   await expect(page.locator('header')).toHaveAttribute('data-scrolled', 'true')
   // Também no desktop o cabeçalho some ao rolar para baixo e volta ao rolar para cima.

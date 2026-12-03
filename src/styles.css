@@ -23,6 +23,11 @@ button:disabled { cursor: not-allowed; }
 a { color: inherit; }
 button, a, h1, h2, h3, p, li, dt, dd, summary { overflow-wrap: break-word; }
 img, svg { display: block; max-width: 100%; }
+/* Arrastar o mouse seleciona só texto (responsável, 2026-12-03): fotos, ilustrações, ícones e vídeos não ficam
+   marcados nem saem arrastados, e botões, menus, cabeçalho e a cena do Kito ficam fora da seleção. Títulos, textos,
+   preços, e-mails, CNPJ e o código do cupom continuam selecionáveis para copiar. */
+img, svg, video, picture, canvas { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+button, .button, summary, .hero-actions, .site-header-shell, .sheet-content nav, .site-footer nav, .hero-scene-region { -webkit-user-select: none; user-select: none; }
 img { height: auto; }
 ::selection { background: var(--color-highlight); color: var(--color-ink); }
 button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }

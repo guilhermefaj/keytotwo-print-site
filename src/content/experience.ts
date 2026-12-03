@@ -3,14 +3,15 @@
 export const experience = {
   // Portão 1 (2026-10-10): marca-texto em "encontro.", sem lista de ✓. Sem a etiqueta "KeyToTwo · jogos para casais"
   // acima do título (responsável, 2026-10-22).
-  // CTA "Ver os jogos" (Loja, decisão 2 do responsável) e link "Como funciona". A hero vende a marca, não o produto.
+  // CTA "Ver os jogos" (Loja, decisão 2 do responsável) e o link para o app (no lugar de "Como funciona", responsável
+  // 2026-12-03; no singular: quem navega costuma estar sozinho). A hero vende a marca, não o produto.
   // Sem "Ver a prévia": nenhuma página do PDF vai para o site (responsável, 2026-10-16).
   headline: ['A rotina pode esperar.', 'Vocês têm um encontro.'],
   highlight: 'encontro.',
   // Texto de apoio escolhido pelo responsável em 2026-10-24 (opção a): o que é, como chega e quando se joga.
   description: 'Jogos para casais em PDF: vocês compram, imprimem em casa e jogam na mesma noite.',
   cta: { label: 'Ver os jogos', href: '/loja' },
-  secondary: { label: 'Como funciona', href: '/#como-funciona' },
+  secondary: { label: 'Conheça o nosso app', href: '/app' },
   // Hero com foto (responsável, 2026-10-24: o site estava lúdico demais para a persona). As folhas das fotos não dão para
   // ler: nenhuma página do PDF vai para o site.
   // A foto da hero (responsável, 2026-10-24): olhando a mesma folha, na hero inteira, com a vinheta preta. As folhas

@@ -60,8 +60,13 @@ export function SiteHeader({ onMenuOpenChange }: { onMenuOpenChange?: (open: boo
     let previous = window.scrollY, frame = 0
     const update = () => {
       const y = Math.max(0, window.scrollY), delta = y - previous
+      // Na inicial, o topo da hero é uma faixa preta do tamanho do cabeçalho (.hero { padding-top }), escondida atrás
+      // dele. O cabeçalho só some depois que essa faixa sai da tela; antes, rolar um pouco mostrava uma barra preta no
+      // topo (responsável, 2026-12-03).
+      const hero = document.querySelector<HTMLElement>('.hero')
+      const band = hero ? hero.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(hero).paddingTop) : 0
       setScroll(current => {
-        const hidden = y < 80 ? false : Math.abs(delta) > 6 ? delta > 0 : current.hidden
+        const hidden = y < Math.max(80, band) ? false : Math.abs(delta) > 6 ? delta > 0 : current.hidden
         return current.scrolled === (y > 24) && current.hidden === hidden ? current : { scrolled: y > 24, hidden }
       })
       if (Math.abs(delta) > 6) previous = y
