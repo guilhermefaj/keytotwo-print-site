@@ -116,7 +116,8 @@ test.describe('conteúdo', () => {
   test('experiência, um CTA na hero e prova social explicitamente reservada', async ({ page }) => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
-    await expect(page.locator('.hero-copy a')).toHaveText(['Ver os jogos', 'Como funciona'])
+    await expect(page.locator('.hero-copy a')).toHaveText(['Ver os jogos', 'Conheçam o nosso app'])
+    await expect(page.locator('.hero-copy a').nth(1)).toHaveAttribute('href', '/app')
     await expect(page.locator('.hero-copy mark')).toHaveText('encontro.')
     await expect(page.locator('.hero-benefits')).toHaveCount(0)
     await expect(page.locator('.steps-list li')).toHaveCount(3)

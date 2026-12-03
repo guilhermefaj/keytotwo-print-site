@@ -35,7 +35,7 @@ export default function Home() {
         <section className="hero-copy" aria-labelledby="hero-title">
           <h1 id="hero-title">{experience.headline[0]}{' '}<span>{headlineRest}<mark>{experience.highlight}</mark></span></h1>
           <p className="hero-description">{experience.description}</p>
-          <div className="hero-actions"><Link className="button button-primary hero-cta" to={experience.cta.href}>{experience.cta.label}</Link><a className="inline-link hero-secondary" href={experience.secondary.href}>{experience.secondary.label}</a></div>
+          <div className="hero-actions"><Link className="button button-primary hero-cta" to={experience.cta.href}>{experience.cta.label}</Link><Link className="inline-link hero-secondary" to={experience.secondary.href}>{experience.secondary.label}</Link></div>
         </section>
       </div></div>
       <HeroScene obscured={menuOpen} />
