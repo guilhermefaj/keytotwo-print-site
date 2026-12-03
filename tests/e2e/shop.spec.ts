@@ -156,6 +156,9 @@ test('barrinha do cupom: acima do cabeçalho nas páginas públicas', async ({ p
   const bar = page.getByRole('complementary', { name: 'Cupom de desconto' })
   await expect(bar).toHaveText('Primeira compra? Usem o cupom PRIMEIRA10 no pagamento e ganhem 10% de desconto.')
   await expect(bar.locator('.promo-code')).toHaveText('PRIMEIRA10')
+  // Fora do trecho que o Google mostra na busca: o texto todo dentro de um div com data-nosnippet, também no HTML do build.
+  await expect(bar.locator(':scope > div[data-nosnippet] > p')).toHaveText('Primeira compra? Usem o cupom PRIMEIRA10 no pagamento e ganhem 10% de desconto.')
+  expect(await readFile('build/client/loja/index.html', 'utf8')).toMatch(/<aside class="promo-bar"[^>]*><div data-nosnippet=""><p>/)
   // Vem antes do cabeçalho na página e rola com ela (o cabeçalho é que gruda no topo).
   const [barBox, headerBox] = [await bar.boundingBox(), await page.locator('.site-header-shell').boundingBox()]
   expect(barBox!.y + barBox!.height).toBeLessThanOrEqual(headerBox!.y + 1)
