@@ -3,7 +3,7 @@ import { isRouteErrorResponse, Link, Links, Outlet, Scripts, ScrollRestoration, 
 import { SiteHeader } from './components/layout/SiteHeader'
 import { PromoBar } from './components/layout/PromoBar'
 import { SiteFooter } from './components/layout/SiteFooter'
-import { blogPostingJsonLd, homeJsonLd, pageSeo, productForPath, productJsonLd, serializeJsonLd, shareImage, shareImageSize } from './lib/seo'
+import { pageJsonLd, pageSeo, serializeJsonLd, shareImage, shareImageSize } from './lib/seo'
 import { siteConfig } from './lib/site-config'
 import type { BlogPostSummary } from './lib/blog'
 import { readBlogPosts } from './lib/blog.server'
@@ -39,7 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const post = (useMatches().find(match => match.id === 'routes/blog.post')?.loaderData as { post?: BlogPostSummary } | undefined)?.post
   const seo = pageSeo(pathname, post)
   const image = shareImage(pathname)
-  const product = productForPath(pathname)
+  const jsonLd = pageJsonLd(pathname, post)
   // Imagem do post ao compartilhar: a versão 1200×630 do build, ou a capa.
   const postImage = post?.shareImage ?? post?.cover
   return (
@@ -63,9 +63,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="twitter:title" content={seo.title} />
         <meta name="twitter:description" content={seo.description} />
         <meta name="twitter:image" content={postImage ? new URL(postImage, siteConfig.origin).href : image.url} />
-        {pathname === '/' && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd()) }} />}
-        {product && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd(product)) }} />}
-        {post && <><meta property="article:published_time" content={post.date} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(blogPostingJsonLd(post)) }} /></>}
+        {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />}
+        {post && <meta property="article:published_time" content={post.date} />}
         {pathname.startsWith('/blog') && <link rel="alternate" type="application/rss+xml" title="Blog KeyToTwo" href="/blog/rss.xml" />}
         <meta property="og:locale" content="pt_BR" />
         <meta property="og:site_name" content="KeyToTwo" />

@@ -280,7 +280,7 @@ test('o Kito é nítido, anima 3 vezes quando aparece e para; com "reduzir movim
   await scrollThrough(page)
   await expect.poll(async () => (await kitos(page)).map(kito => kito.iterations)).toEqual([3, 3, 3])
   const animated = await kitos(page)
-  expect(animated.map(kito => kito.file)).toEqual(['kito/motion/kito_wave_strip.png', 'kito/motion/kito_sparkle_strip.png', 'kito/motion/kito_megaphone_talk_strip.png'])
+  expect(animated.map(kito => kito.file)).toEqual(['kito/motion/kito_wave_strip.webp', 'kito/motion/kito_sparkle_strip.webp', 'kito/motion/kito_megaphone_talk_strip.webp'])
   expect(animated.every(kito => kito.rendering === 'pixelated' && kito.duration === 900)).toBe(true)
   // nunca o Kito de frente com olhos de coração (kito_heart): ele nem está no kit
   expect(await page.content()).not.toContain('kito_heart')
