@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises'
 import { parseBlogPost, readBlogPosts, summarizeBlogPost } from '../../src/lib/blog.server.ts'
 import { relatedPosts } from '../../src/lib/blog.ts'
 import { formatDate } from '../../src/lib/format.ts'
-import { blogPostingJsonLd, pageSeo, serializeJsonLd } from '../../src/lib/seo.ts'
+import { blogPostingJsonLd, pageJsonLd, pageSeo, serializeJsonLd } from '../../src/lib/seo.ts'
 
 function source(overrides = {}, body = '## Texto\n\nUm parágrafo para ler.\n\n> Uma citação.\n\n- Primeiro\n- Segundo') {
   const fields = { title: 'Título de teste', description: 'Resumo de teste', date: '2026-10-09', coverAlt: '', draft: true, ...overrides }
@@ -138,6 +138,12 @@ test('SEO do artigo usa canonical próprio, capa e JSON-LD escapado', () => {
   assert.match(json.image, /\/images\/blog\/capa.webp$/)
   assert.doesNotMatch(serializeJsonLd(json), /<\/script>/)
   assert.deepEqual(JSON.parse(serializeJsonLd(json)), json)
+  // Na página, o post vem com a trilha Início › Blog › post, terminando no canonical.
+  const page = pageJsonLd('/blog/seo', post)
+  assert.deepEqual(page['@graph'].map(node => node['@type']), ['BlogPosting', 'BreadcrumbList'])
+  assert.deepEqual(page['@graph'][1].itemListElement.map(item => item.name), ['Início', 'Blog', post.title])
+  assert.equal(page['@graph'][1].itemListElement.at(-1).item, seo.canonical)
+  assert.doesNotMatch(serializeJsonLd(page), /<\/script>/)
 })
 
 test('campos do Google: opcionais, valem mais que título e resumo no <title> e na descrição; JSON-LD mantém o título', () => {

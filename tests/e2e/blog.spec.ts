@@ -135,14 +135,18 @@ test('navega da lista ao post e volta com metadados próprios e foco visível', 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/blog/${slug}$`))
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
-  const json = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')
+  const [json, trail] = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@graph']
   expect(json['@type']).toBe('BlogPosting')
   expect(json.headline).toBe('Como publicar pelo painel do blog')
   expect(json.datePublished).toBe('2026-10-09')
   expect(json.author).toEqual({ '@type': 'Person', name: 'Equipe KeyToTwo', sameAs: ['https://www.instagram.com/keytotwo/'] })
+  expect(trail.itemListElement.map((item: { name: string }) => item.name)).toEqual(['Início', 'Blog', 'Como publicar pelo painel do blog'])
   await page.getByRole('link', { name: 'Voltar ao blog' }).first().click()
   await expect(page).toHaveTitle('Blog sobre vida a dois e passatempos para casais — KeyToTwo')
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0)
+  // de volta à lista, só a trilha Início › Blog, sem o post
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1)
+  const list = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}')['@graph']
+  expect(list.map((node: { '@type': string }) => node['@type'])).toEqual(['BreadcrumbList'])
 })
 
 test('slug inexistente mostra "Artigo não encontrado" com o link de volta ao blog', async ({ page }) => {

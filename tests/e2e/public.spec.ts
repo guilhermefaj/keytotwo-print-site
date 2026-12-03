@@ -2,6 +2,8 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { readdirSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures/test'
 import { publicPages } from '../../src/content/site'
+import { faq } from '../../src/content/faq'
+import { appFaq } from '../../src/content/app-waitlist'
 
 // Checks for the public sales pages, run against the prerendered build (build/client).
 // Stage-specific assertions follow the stage the build was made for (robots.txt tells which).
@@ -211,6 +213,47 @@ test.describe('stage', () => {
       // Toda página privada cai numa regra do robots (/pedido/ e /email/ valem pelo prefixo).
       const disallowed = [...robots.matchAll(/^Disallow: (\S+)$/gm)].map(match => match[1])
       for (const route of privateRoutes) expect(disallowed.some(rule => route.startsWith(rule)), route).toBe(true)
+      // Google e robôs de IA com nome, no mesmo grupo do * (um grupo só: as mesmas regras para todos).
+      const agents = robots.split(/\n(?=Allow:)/)[0].match(/^User-agent: (\S+)$/gm)?.map(line => line.slice(12)) ?? []
+      expect(agents).toEqual(expect.arrayContaining(['Googlebot', 'Google-Extended', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', '*']))
+      expect(robots.match(/^User-agent:/gm)?.length).toBe(agents.length)
+      expect(robots).not.toMatch(/^Disallow: \/\s*$/m)
+    }
+  })
+
+  // O HTML que o servidor entrega, sem rodar JS (o que robôs de busca e de IA leem primeiro).
+  test('páginas públicas no HTML do build: um h1, imagens com alt em WebP, JSON-LD e index só em live', async () => {
+    const live = await isLive()
+    for (const route of [...Object.keys(publicPages), ...blogRoutes]) {
+      const source = await builtFile(route === '/' ? 'index.html' : `${route.slice(1)}/index.html`)
+      expect(source.match(/<h1[\s>]/g)?.length, `h1 em ${route}`).toBe(1)
+      for (const tag of source.match(/<img\b[^>]*>/g) ?? []) {
+        expect(tag, `alt em ${route}`).toMatch(/\balt="/)
+        expect(tag.match(/\bsrc="([^"]*)"/)?.[1], `formato da imagem em ${route}`).toMatch(/\.(webp|svg)(\?|$)/)
+      }
+      const robotsMeta = source.match(/<meta name="robots" content="([^"]*)"/)?.[1]
+      if (live && !route.startsWith('/blog/')) expect(robotsMeta, `robots em ${route}`).toBe('index, follow, max-image-preview:large')
+      const canonical = source.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
+      const blocks = [...source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]))
+      expect(blocks, `um JSON-LD em ${route}`).toHaveLength(1)
+      type Question = { name: string; acceptedAnswer: { text: string } }
+      type Node = { '@type': string; sameAs?: string[]; mainEntity?: Question[]; itemListElement?: Array<{ item: string }> }
+      const nodes = blocks[0]['@graph'] as Node[]
+      const types = nodes.map(node => node['@type'])
+      if (route === '/') {
+        expect(types).toEqual(['OnlineStore', 'WebSite', 'FAQPage'])
+        expect(nodes[0].sameAs!.join(' ')).toMatch(/instagram\.com.*tiktok\.com/)
+        // as mesmas perguntas e respostas da seção "Antes de imprimir", visível na página
+        expect(nodes[2].mainEntity!.map(question => [question.name, question.acceptedAnswer.text])).toEqual(faq.map(item => [item.question, item.answer]))
+        continue
+      }
+      const trail = nodes.find(node => node['@type'] === 'BreadcrumbList')
+      expect(trail, `BreadcrumbList em ${route}`).toBeTruthy()
+      expect(trail!.itemListElement![0].item, `trilha começa no Início em ${route}`).toBe(new URL('/', canonical).href)
+      expect(trail!.itemListElement!.at(-1)!.item, `trilha termina na própria página em ${route}`).toBe(canonical)
+      if (route.startsWith('/loja/')) expect(types).toEqual(['Product', 'BreadcrumbList', 'OnlineStore'])
+      if (route.startsWith('/blog/')) expect(types).toEqual(['BlogPosting', 'BreadcrumbList'])
+      if (route === '/app') expect(nodes.find(node => node['@type'] === 'FAQPage')!.mainEntity!.map(question => question.name)).toEqual(appFaq.items.map(item => item.question))
     }
   })
 

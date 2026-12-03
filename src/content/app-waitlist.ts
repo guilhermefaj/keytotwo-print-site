@@ -3,14 +3,14 @@
 // uma ideia por linha. Em janeiro de 2027 a mesma página vira a de download do app.
 const media = (path: string) => `/media/app/${path}`
 
-// O Kito animado: a tira de 9 quadros do kit (kito/motion/*_strip.png, 100 ms por quadro), animada por CSS em
+// O Kito animado: a tira de 9 quadros do kit (kito/motion/*_strip.webp, convertidas do PNG do kit sem perda em 2026-12-03, 100 ms por quadro), animada por CSS em
 // src/app-waitlist.css (.kito-*), e a pose parada que entra no lugar com "reduzir movimento". O responsável não quis o
 // loop infinito (2026-11-30): ele anima 3 vezes quando aparece na tela e para na pose de descanso. O kit não tem pose
 // parada do brilho (kito_sparkle): no lugar dele entra a de comemorar, que é o que o texto da seção diz.
 export const appKito = {
-  wave: { id: 'wave', strip: media('kito/motion/kito_wave_strip.png'), still: media('kito/kito_waving.webp') },
-  sparkle: { id: 'sparkle', strip: media('kito/motion/kito_sparkle_strip.png'), still: media('kito/kito_celebrating.webp') },
-  megaphone: { id: 'megaphone', strip: media('kito/motion/kito_megaphone_talk_strip.png'), still: media('kito/kito_megaphone.webp') },
+  wave: { id: 'wave', strip: media('kito/motion/kito_wave_strip.webp'), still: media('kito/kito_waving.webp') },
+  sparkle: { id: 'sparkle', strip: media('kito/motion/kito_sparkle_strip.webp'), still: media('kito/kito_celebrating.webp') },
+  megaphone: { id: 'megaphone', strip: media('kito/motion/kito_megaphone_talk_strip.webp'), still: media('kito/kito_megaphone.webp') },
 } as const
 export type KitoArt = typeof appKito[keyof typeof appKito]
 
@@ -26,7 +26,7 @@ export const appHero = {
   // O botão do grupo leva ao aviso do formulário (#grupo): o convite só aparece depois do cadastro (README do kit).
   groupNote: 'O grupo no WhatsApp é liberado depois do cadastro.',
   screen: { src: media('screens/screen_home.webp'), alt: 'Tela Início do app KeyToTwo, com a pergunta do dia' },
-  star: media('kito/peach_star.png'),
+  star: media('kito/peach_star.webp'),
 }
 
 // Telas em movimento (README do kit, "Telas em movimento", 2026-11-30): cada print das seções "O que tem no app" e

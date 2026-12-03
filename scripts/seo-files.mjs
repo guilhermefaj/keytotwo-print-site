@@ -22,8 +22,12 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 // Fora da busca: entrada, compra, o Portal (privateRoutes), o link dos e-mails, as páginas de conta do app (/auth/), os
 // atalhos para o admin e o link direto dos gratuitos (nginx.conf).
 const blocked = ['/entrar', '/carrinho', '/pagamento', ...privateRoutes, '/pedido/', '/email/', '/auth/', '/admin', '/painel', '/baixar/', '/404']
+// Busca e assistentes de IA liberados, com nome (2026-12-03): o Google e o Bing, o Gemini (Google-Extended), o ChatGPT
+// (GPTBot, OAI-SearchBot, ChatGPT-User), o Claude (ClaudeBot, Claude-SearchBot, Claude-User), o Perplexity e a Apple.
+// Um grupo só (RFC 9309, várias linhas User-agent): quem tem nome aqui segue as mesmas regras do *, sem exceção.
+const namedBots = ['Googlebot', 'Google-Extended', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Applebot', 'Applebot-Extended']
 const robots = config.stage === 'live'
-  ? `User-agent: *\nAllow: /\n${blocked.map(route => `Disallow: ${route}\n`).join('')}Sitemap: ${config.origin}/sitemap.xml\n`
+  ? `${[...namedBots, '*'].map(bot => `User-agent: ${bot}\n`).join('')}Allow: /\n${blocked.map(route => `Disallow: ${route}\n`).join('')}Sitemap: ${config.origin}/sitemap.xml\n`
   : 'User-agent: *\nDisallow: /\n'
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>

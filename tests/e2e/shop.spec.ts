@@ -262,7 +262,7 @@ test('compartilhamento e dados estruturados: imagem 1200×630, cartão grande e 
   expect(home).toContain('<meta property="og:image:width" content="1200"/>')
   expect(home).toContain('<meta name="twitter:card" content="summary_large_image"/>')
   const [store] = jsonLd(home)[0]['@graph']
-  expect(jsonLd(home)[0]['@graph'].map((node: { '@type': string }) => node['@type'])).toEqual(['OnlineStore', 'WebSite'])
+  expect(jsonLd(home)[0]['@graph'].map((node: { '@type': string }) => node['@type'])).toEqual(['OnlineStore', 'WebSite', 'FAQPage'])
   expect([store.legalName, store.taxID, store.hasMerchantReturnPolicy.merchantReturnLink]).toEqual(['CHALK LABS CONSULTORIA EM TI LTDA', '66.782.936/0001-20', expect.stringMatching(/\/reembolsos$/)])
   const pack = await readFile('build/client/loja/colecao-fundadores/index.html', 'utf8')
   expect(pack).toMatch(/<meta property="og:image" content="[^"]+\/media\/og\/p001\.jpg"/)

@@ -103,9 +103,9 @@
 .kito.is-near { background-image: var(--kito-strip); }
 .kito.is-playing { animation: kito-frames 900ms steps(9, jump-none) 3 forwards; }
 .app-hero-kito.is-playing { animation: app-peek 700ms cubic-bezier(.2, .9, .3, 1.2) 250ms both, kito-frames 900ms steps(9, jump-none) 3 forwards; }
-.kito-wave { --kito-strip: url(/media/app/kito/motion/kito_wave_strip.png); --kito-still: url(/media/app/kito/kito_waving.webp); }
-.kito-sparkle { --kito-strip: url(/media/app/kito/motion/kito_sparkle_strip.png); --kito-still: url(/media/app/kito/kito_celebrating.webp); }
-.kito-megaphone { --kito-strip: url(/media/app/kito/motion/kito_megaphone_talk_strip.png); --kito-still: url(/media/app/kito/kito_megaphone.webp); }
+.kito-wave { --kito-strip: url(/media/app/kito/motion/kito_wave_strip.webp); --kito-still: url(/media/app/kito/kito_waving.webp); }
+.kito-sparkle { --kito-strip: url(/media/app/kito/motion/kito_sparkle_strip.webp); --kito-still: url(/media/app/kito/kito_celebrating.webp); }
+.kito-megaphone { --kito-strip: url(/media/app/kito/motion/kito_megaphone_talk_strip.webp); --kito-still: url(/media/app/kito/kito_megaphone.webp); }
 @media (hover: hover) { .kito { cursor: pointer; } }
 @keyframes kito-frames { from { background-position: 0 0; } to { background-position: 100% 0; } }
 @keyframes app-peek { from { transform: translateX(40%); } to { transform: none; } }
