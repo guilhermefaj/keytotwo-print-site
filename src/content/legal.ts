@@ -28,6 +28,8 @@ export const company = {
 // trechos marcados [conferir] ficaram de fora até o responsável confirmar: transferência internacional dos dados do
 // app, prazo de resposta da exclusão por e-mail e limitação de responsabilidade. A tabela de operadores virou lista
 // (cabe no celular). A página de exclusão da conta do app é /excluir-conta (routes/excluir-conta.tsx).
+// Privacidade 2026-12-04: a contagem de visitas própria, sem cookie (Visitas no admin, legítimo interesse), nos dados,
+// nas finalidades, nos prazos e em Cookies e armazenamento no navegador.
 // Privacidade 2026-12-02: o responsável confirmou os [conferir]; entram a transferência internacional do app e o prazo
 // de 15 dias da exclusão por e-mail, como nos rascunhos. A limitação de responsabilidade era só uma nota, sem texto:
 // os Termos não mudam (termos-2026-12-01).
@@ -211,8 +213,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-12-02',
-  versionLabel: 'Versão de 2 de dezembro de 2026',
+  version: '2026-12-04',
+  versionLabel: 'Versão de 4 de dezembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -231,6 +233,7 @@ const privacidade: LegalContent = {
         'Lista de espera do app: os dados de quem entra na lista, explicados na seção "Lista de espera do app", abaixo.',
         'Indicação: quando você chega pelo link de um parceiro ou de uma campanha e compra em até 30 dias, o pedido guarda qual foi o parceiro, a data da chegada, a página de entrada e as marcas de campanha do link (como utm_source).',
         'Registros de acesso: o serviço de login e a hospedagem registram endereço IP, data e hora dos acessos e dados do navegador.',
+        'Visitas ao site, sem cookie: as páginas abertas e a ordem entre elas, os botões e links clicados (o texto do botão e, num link para outro site, só o domínio), até onde você rola cada página, se começou e se terminou o formulário da lista de espera, de onde você chegou (o domínio do site anterior e as marcas de campanha do link) e o tipo de aparelho e de sistema. Não guardamos o seu endereço IP e não ligamos as visitas à sua conta nem ao seu e-mail.',
         'Navegação, só se você aceitar os cookies: páginas visitadas, de onde você chegou, tipo de aparelho e de navegador, cidade aproximada e ações como ver um jogo, colocar na sacola e comprar, medidas pelo Google Analytics sem o seu e-mail nem ligação com a sua conta.',
         'Pagamento: os dados do cartão ou do Pix (como número do cartão, nome e documento, quando pedidos) são informados direto à Stripe. A KeyToTwo não recebe nem guarda o número do cartão.',
       ],
@@ -247,6 +250,7 @@ const privacidade: LegalContent = {
         'Entender o uso da loja para melhorar o site e os jogos, com eventos ligados à conta: legítimo interesse (art. 7º, IX).',
         'Saber se os e-mails chegam, são abertos e quais links são clicados, para garantir a entrega e melhorar as mensagens: legítimo interesse (art. 7º, IX).',
         'Saber de onde vêm as compras e calcular a comissão dos parceiros que divulgam a loja, ligando o pedido ao link ou ao cupom do parceiro: legítimo interesse (art. 7º, IX).',
+        'Contar as visitas ao site sem cookie, para saber quais páginas funcionam, por onde as pessoas chegam e onde desistem: legítimo interesse (art. 7º, IX). Para separar uma pessoa da outra no mesmo dia, o servidor mistura o endereço IP e o navegador com um valor sorteado a cada dia e apagado no dia seguinte. O IP não é guardado, e o código que sai dessa mistura não reconhece você em outro dia. Se o seu navegador envia o sinal de privacidade global (GPC), a sua visita não é contada.',
         'Medir as visitas ao site com o Google Analytics, para saber o que funciona e de onde as pessoas chegam: consentimento (art. 7º, I), que você dá ou recusa no aviso de cookies e muda a qualquer momento em "Cookies", no rodapé.',
         'Enviar novidades, ofertas, lembrete da sacola e dicas depois da compra: consentimento (art. 7º, I), que você dá e retira em Minha conta ou pelo link de cada e-mail. Para escolher o que enviar, usamos o que está na sua conta, como se você já comprou e quais jogos tem; assim não oferecemos um jogo que você já tem.',
       ],
@@ -280,6 +284,7 @@ const privacidade: LegalContent = {
         'Lista de supressão: e-mails que voltaram, reclamaram de spam ou pediram descadastro continuam numa lista para não receberem novidades, mesmo depois da exclusão da conta. É ela que garante essa escolha.',
         'Eventos de uso e de download: enquanto a conta existir. Depois da exclusão, ficam sem ligação com você, só como estatística.',
         'Indicação: no navegador, 30 dias desde a chegada pelo link; no pedido, pelo mesmo prazo do pedido.',
+        'Visitas ao site: o detalhe de cada visita fica 62 dias; depois, ficam só os totais por dia e por página.',
         'Google Analytics: 14 meses, o prazo configurado na ferramenta. A sua escolha sobre os cookies fica guardada no navegador por 12 meses; depois, o aviso pergunta de novo.',
       ],
     ] },
@@ -312,6 +317,7 @@ const privacidade: LegalContent = {
     { title: 'Cookies e armazenamento no navegador', id: 'navegador', paragraphs: [
       'Cookies de análise (Google Analytics): só com o seu aceite no aviso de cookies. Eles contam as visitas e as ações na loja, sem ligação com a sua conta. Não usamos cookies de publicidade, e os sinais do Google para anúncios ficam desligados.',
       'Você muda a escolha a qualquer momento em "Cookies", no rodapé. Recusar não muda nada no uso do site e apaga os cookies do Google Analytics deste navegador.',
+      'A contagem de visitas do próprio site não usa cookie e não grava nada no seu navegador.',
       'Quando você entra na conta, o navegador guarda a sessão no armazenamento local (localStorage), para você continuar conectado. Ela é apagada quando você sai da conta. A sacola de quem ainda não entrou e a sua escolha sobre os cookies também ficam no armazenamento local do navegador.',
       'Quem chega pelo link de um parceiro ou de uma campanha tem a indicação guardada no armazenamento local por 30 dias: o apelido do parceiro, a data, a página de entrada e as marcas do link. Ela serve para o cupom do parceiro entrar sozinho no pagamento e para o pedido saber de onde você veio. A visita conta só como número, sem dado seu, e um link novo toma o lugar do anterior.',
       'Na página de pagamento, o formulário da Stripe é carregado e pode gravar cookies próprios, usados para segurança e prevenção de fraude. Ao entrar com o Google, você passa pela página do Google, que segue a política dele.',

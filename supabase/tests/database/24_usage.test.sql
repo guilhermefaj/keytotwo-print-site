@@ -44,7 +44,7 @@ select pg_temp.assert('admin_usage_metrics: as chamadas do mês e por tipo',
   (select j->>'outcome' = 'ok'
       and (j->'result'->>'calls_month')::int = (pg_temp.usage('antes')->>'month')::int + 5
       and (j->'result'->'by_area'->>'admin')::int >= 1 and (j->'result'->'by_area'->>'webhooks')::int >= 1
-      and (select array_agg(k order by k) from jsonb_object_keys(j->'result'->'by_area') k) = array['account', 'admin', 'public', 'schedule', 'webhooks']
+      and (select array_agg(k order by k) from jsonb_object_keys(j->'result'->'by_area') k) = array['account', 'admin', 'public', 'schedule', 'visits', 'webhooks']
      from pg_temp.res where k = 'm7'));
 select pg_temp.assert('admin_usage_metrics: um dia por dia do período, com hoje por último e as chamadas de hoje',
   (select jsonb_array_length(j->'result'->'daily') = 7

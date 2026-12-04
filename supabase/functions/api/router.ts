@@ -14,6 +14,7 @@ import { freeDownload, freeGames, freeLink } from './routes/free.ts'
 import { orderStatus } from './routes/order-status.ts'
 import { unsubscribe, unsubscribePage } from './routes/unsubscribe.ts'
 import { joinAppWaitlist } from './routes/waitlist.ts'
+import { adminVisitPage, adminVisits, collect } from './routes/visits.ts'
 import { internalUptime } from './routes/uptime.ts'
 import { library } from './routes/library.ts'
 import { adminOrder, adminOrders, adminReconcileOrder, adminRefundOrder } from './routes/orders.ts'
@@ -70,9 +71,12 @@ const routes: Route[] = [
   route('/referral/visit', { POST: referralVisit }),
   route('/app-waitlist', { POST: joinAppWaitlist }),
   route('/csp-report', { POST: cspReport }),
+  route('/collect', { POST: collect }),
   route('/internal/discounts/tick', { POST: internalDiscountsTick }),
   route('/internal/uptime', { POST: internalUptime }),
   route('/admin/metrics', { GET: adminMetrics }),
+  route('/admin/visits', { GET: adminVisits }),
+  route('/admin/visits/page', { GET: adminVisitPage }),
   route('/admin/blog/posts', { GET: adminBlogPosts, POST: adminCreateBlogPost }),
   route('/admin/blog/posts/:id', { GET: adminBlogPost, PUT: adminUpdateBlogPost, DELETE: adminDeleteBlogPost }),
   route('/admin/blog/images', { GET: adminBlogImages, POST: adminBlogImage, DELETE: adminDeleteBlogImage }),

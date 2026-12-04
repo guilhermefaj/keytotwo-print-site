@@ -11,9 +11,10 @@ import { buildSiteConfig } from './lib/site-build.server'
 import { AuthProvider } from './components/auth/AuthProvider'
 import { CookieNotice } from './components/layout/CookieNotice'
 import { ShopProvider } from './components/account/ShopProvider'
-import { useAuth } from './lib/auth-context'
+import { isAdmin, useAuth } from './lib/auth-context'
 import { api, ApiError } from './lib/api'
 import { captureReferral } from './lib/referral'
+import { measurePage, setVisitsBlocked, startVisits } from './lib/visits'
 import { authConfigured } from './lib/supabase'
 import NotFound from './routes/not-found'
 import { AppAuthShell } from './components/app/AppAuthShell'
@@ -103,6 +104,16 @@ function ReferralCapture() {
   return null
 }
 
+// Visitas do site (2026-12-04, lib/visits.ts): cada página aberta; a conta de admin não conta.
+function VisitTracker() {
+  const { pathname } = useLocation()
+  const { session, ready } = useAuth()
+  useEffect(() => { startVisits() }, [])
+  useEffect(() => { measurePage(pathname) }, [pathname])
+  useEffect(() => { if (ready) setVisitsBlocked(isAdmin(session)) }, [ready, session])
+  return null
+}
+
 function InteractiveMarker() {
   const { ready } = useAuth()
   useEffect(() => { if (ready) document.documentElement.dataset.interactive = 'true' }, [ready])
@@ -112,7 +123,7 @@ function InteractiveMarker() {
 // A moldura de toda página: cabeçalho, avisos e rodapé em volta do conteúdo (que recebe se o menu está aberto).
 function Shell({ children }: { children: (menuOpen: boolean) => ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  return <AuthProvider><ShopProvider><InteractiveMarker /><ReferralCapture />
+  return <AuthProvider><ShopProvider><InteractiveMarker /><ReferralCapture /><VisitTracker />
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     {siteConfig.stage === 'test' && <aside aria-label="Aviso de ambiente"><p className="stage-banner">Ambiente de teste — sem cobranças reais.</p></aside>}
     <CookieNotice />

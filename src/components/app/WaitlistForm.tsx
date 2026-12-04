@@ -4,6 +4,7 @@ import { appWaitlist } from '../../content/app-waitlist'
 import { Icon } from '../ui/Icon'
 import { api } from '../../lib/api'
 import { readReferral } from '../../lib/referral'
+import { measure } from '../../lib/visits'
 import { readWaitlist, waitlistHoneypot, waitlistOrigin, waitlistOriginKeys, type WaitlistField } from '../../../supabase/functions/_shared/waitlist-rules'
 
 // Formulário da lista de espera do app (keytotwo.com.br/app#lista, 2026-11-30). Confere os campos com as mesmas regras
@@ -58,7 +59,10 @@ export function WaitlistForm({ onDone }: { onDone?: () => void }) {
   const doneTitle = useRef<HTMLHeadingElement>(null)
   useEffect(() => { if (done) doneTitle.current?.focus() }, [done])
 
+  // Visitas (2026-12-04): a primeira mudança no formulário conta como "começou a preencher".
+  const touched = useRef(false)
   const set = <K extends keyof Values>(key: K, value: Values[K]) => {
+    if (!touched.current) { touched.current = true; measure('waitlist_start') }
     setValues(current => ({ ...current, [key]: value }))
     if (invalid === key) setInvalid(null)
     setFailed(false)
@@ -85,6 +89,7 @@ export function WaitlistForm({ onDone }: { onDone?: () => void }) {
         body: { ...read.entry, consent: true, origin: origin(), [waitlistHoneypot]: values[waitlistHoneypot] },
       })
       setDone({ communityUrl: result.community_url })
+      measure('waitlist_join')
       onDone?.()
     } catch {
       setFailed(true)

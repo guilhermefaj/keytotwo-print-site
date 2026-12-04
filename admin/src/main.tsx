@@ -13,6 +13,7 @@ import { FollowUpPage } from './pages/FollowUp'
 import { TeamPage } from './pages/Team'
 import { UsersPage } from './pages/Users'
 import { AppWaitlistPage } from './pages/AppWaitlist'
+import { VisitsPage } from './pages/Visits'
 import './admin.css'
 
 // Roteador de dados: o editor do blog pergunta antes de sair com mudanças sem salvar (useBlocker).
@@ -21,6 +22,7 @@ const router = createBrowserRouter([{
   element: <Layout />,
   children: [
     { index: true, element: <MetricsPage /> },
+    { path: 'visitas', element: <VisitsPage /> },
     { path: 'atencao', element: <AlertsPage /> },
     { path: 'blog', element: <BlogPage /> },
     { path: 'blog/novo', lazy: async () => ({ Component: (await import('./pages/BlogEditor')).BlogEditorRoute }) },

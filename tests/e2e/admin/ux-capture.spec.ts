@@ -590,11 +590,11 @@ const MARIANA_PATH = `/usuarios/${MARIANA.id}`
 const CAPTURES: Capture[] = [
   { name: 'entrar', path: '/', auth: 'none', ready: heading('Entrar no admin') },
   { name: 'mfa', path: '/', auth: 'aal1', ready: heading('Código do app autenticador') },
-  { name: 'metricas', path: '/', ready: both(heading('Métricas'), page => expect(page.getByRole('region', { name: 'Uso da infraestrutura' })).toBeVisible()) },
-  { name: 'metricas-30dias', path: '/', ready: both(heading('Métricas'), page => expect(page.getByRole('region', { name: 'Uso da infraestrutura' })).toBeVisible()),
+  { name: 'metricas', path: '/', ready: both(heading('Vendas'), page => expect(page.getByRole('region', { name: 'Uso da infraestrutura' })).toBeVisible()) },
+  { name: 'metricas-30dias', path: '/', ready: both(heading('Vendas'), page => expect(page.getByRole('region', { name: 'Uso da infraestrutura' })).toBeVisible()),
     act: async page => {
       await page.getByRole('button', { name: '30 dias' }).click()
-      await expect(page.getByRole('region', { name: 'Vendas' }).locator('.bars span')).toHaveCount(30)
+      await expect(page.getByRole('region', { name: 'Receita' }).locator('.bars span')).toHaveCount(30)
     } },
   { name: 'atencao', path: '/atencao', ready: both(heading('Atenção'), page => expect(page.getByRole('region', { name: 'Abertos 3' })).toBeVisible()) },
   { name: 'pedidos', path: '/pedidos', ready: both(heading('Pedidos e reembolsos'), page => expect(page.getByRole('list', { name: 'Pedidos' }).getByRole('listitem')).toHaveCount(ORDERS.length)) },
@@ -697,7 +697,7 @@ test('revisão de UX: Métricas com a abertura das vendas, os alertas em destaqu
   await expect(page.getByText(/^As vendas abrem em/)).toBeVisible()
   const callout = page.getByRole('region', { name: `${ALERTS.open.length} alertas precisam de atenção` })
   await expect(callout.getByRole('listitem').first()).toContainText('Contestação no pedido 0D4E9B71')
-  await expect(page.getByRole('region', { name: 'Vendas' }).locator('.card-delta').first()).toHaveText(/sobre os 7 dias antes$/)
+  await expect(page.getByRole('region', { name: 'Receita' }).locator('.card-delta').first()).toHaveText(/sobre os 7 dias antes$/)
   await expect(page.getByRole('region', { name: 'Mais vendidos' }).getByRole('link')).toHaveText(TOP_PRODUCTS.map(item => item.name))
   await expect(page.getByRole('region', { name: 'Últimos pedidos pagos' }).getByRole('listitem')).toHaveCount(5)
   const usage = page.getByRole('region', { name: 'Uso da infraestrutura' })
@@ -761,7 +761,7 @@ test('revisão de UX: no celular, o menu Seções abre as seções e fecha ao tr
   const toggle = page.getByRole('button', { name: /^Seções/ })
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await toggle.click()
-  await expect(nav.getByRole('link')).toHaveCount(7)
+  await expect(nav.getByRole('link')).toHaveCount(8)
   await nav.getByRole('link', { name: 'Pedidos e reembolsos' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Pedidos e reembolsos' })).toBeVisible()
   await expect(nav).toBeHidden()

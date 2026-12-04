@@ -11,7 +11,7 @@ COPY scripts/seo-files.mjs scripts/html-priorities.mjs scripts/check-release.mjs
 COPY src/ ./src/
 # As regras do post do blog, as mesmas da API e do admin (src/lib/blog.server.ts importa), e as da lista de espera do
 # app, as mesmas da API (src/components/app/WaitlistForm.tsx importa).
-COPY supabase/functions/_shared/blog-rules.ts supabase/functions/_shared/waitlist-rules.ts ./supabase/functions/_shared/
+COPY supabase/functions/_shared/blog-rules.ts supabase/functions/_shared/waitlist-rules.ts supabase/functions/_shared/visit-rules.ts ./supabase/functions/_shared/
 COPY content/ ./content/
 COPY public/ ./public/
 # Public build-time settings only; omitted values use site.config.json.

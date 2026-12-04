@@ -97,7 +97,7 @@ test('atenção: o que fazer e os links de cada alerta; os do sistema fecham soz
 test('atenção: sem alertas abertos, nada na barra lateral nem nas Métricas', async ({ page }) => {
   await alertsApi(page, [])
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Métricas' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendas' })).toBeVisible()
   await expect(page.getByRole('link', { name: /precisa/ })).toHaveCount(0)
   await page.getByRole('navigation', { name: 'Seções do admin' }).getByRole('link', { name: 'Atenção', exact: true }).click()
   await expect(page.getByText('Nada precisa de atenção agora.')).toBeVisible()
