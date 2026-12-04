@@ -509,3 +509,15 @@ a.post-row-link:hover { background: var(--color-ink-wash); color: var(--color-de
   .catalog-thumb-frame { width: 72px; height: 40px; }
   .product-cover { width: 100%; }
 }
+
+/* Visitas (2026-12-04): a página escolhida na tabela, o detalhe em duas colunas e o seletor de página. */
+.visits-page-button { min-height: 32px; padding: 0; text-align: left; white-space: normal; }
+.visits-path { display: block; color: var(--color-ink-soft); font-size: var(--text-caption); font-weight: 400; }
+.visits-picker { max-width: 420px; min-width: 0; margin-bottom: 16px; }
+.visits-picker select { width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--color-ink-rule); border-radius: var(--radius-sm); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-body); font-weight: 400; }
+.visits-picker select:focus-visible { border-color: var(--color-deep-teal); outline-offset: 2px; }
+.visits-detail h3 { margin: 24px 0 12px; font-size: var(--text-title-sm); }
+.visits-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px 32px; }
+.visits-columns .table-wrap { min-width: 0; }
+.visits-after { margin-top: 16px; }
+#visitas-pagina:focus { outline: none; }

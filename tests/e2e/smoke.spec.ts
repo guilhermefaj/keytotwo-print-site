@@ -119,7 +119,7 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   for (const [route, version, parts] of [
     ['/termos', 'Versão de 1º de dezembro de 2026', ['1. O serviço', '2. Sua conta e o casal', '3. O Kito com IA', '4. Assinatura (Pro e Duo)', '5. O que você publica', '6. Disponibilidade e mudanças', '7. Encerramento', '8. Lei e foro']],
-    ['/privacidade', 'Versão de 2 de dezembro de 2026', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
+    ['/privacidade', 'Versão de 4 de dezembro de 2026', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
   ] as const) {
     await page.goto(route)
     await expect(page.locator('main time')).toHaveText(version)

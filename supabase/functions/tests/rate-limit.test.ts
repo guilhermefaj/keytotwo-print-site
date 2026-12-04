@@ -14,6 +14,7 @@ contractTest('limite: cada rota cai na regra certa e admin e agendamentos ficam 
   for (const path of ['/checkout', '/checkout/terms']) assertEquals(ruleFor(path)?.name, 'checkout')
   for (const path of ['/account/delete', '/csp-report', '/referral/visit', '/email/unsubscribe']) assertEquals(ruleFor(path)?.name, 'form')
   assertEquals(ruleFor('/app-waitlist')?.name, 'waitlist')
+  assertEquals(ruleFor('/collect')?.name, 'collect')
   for (const path of ['/catalog', '/free-games', '/account', '/rota-que-nao-existe']) assertEquals(ruleFor(path)?.name, 'general')
 })
 

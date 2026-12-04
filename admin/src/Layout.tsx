@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconArticle, IconBox, IconChartBar, IconChevronDown, IconDiscount, IconExternalLink, IconLogout, IconReceipt2, IconSearch, IconUsers } from '@tabler/icons-react'
+import { IconAlertTriangle, IconArticle, IconBox, IconChartBar, IconChevronDown, IconDiscount, IconExternalLink, IconLogout, IconReceipt2, IconRoute, IconSearch, IconUsers } from '@tabler/icons-react'
 import { useState, type FormEvent } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAlerts } from './alerts'
@@ -7,9 +7,10 @@ import { useSession } from './session'
 import { siteUrl } from './supabase'
 
 // As seções do admin: o resumo e o que precisa de atenção, as operações da loja e, por último, o conteúdo (revisão de
-// usabilidade, 2026-10-24).
+// usabilidade, 2026-10-24). As Métricas viraram Vendas e Visitas em 2026-12-04 (responsável: separar compras de visitas).
 const sections = [
-  { to: '/', label: 'Métricas', icon: IconChartBar },
+  { to: '/', label: 'Vendas', icon: IconChartBar },
+  { to: '/visitas', label: 'Visitas', icon: IconRoute },
   { to: '/atencao', label: 'Atenção', icon: IconAlertTriangle },
   { to: '/pedidos', label: 'Pedidos e reembolsos', icon: IconReceipt2 },
   { to: '/catalogo', label: 'Catálogo', icon: IconBox },

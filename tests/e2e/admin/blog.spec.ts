@@ -401,7 +401,7 @@ test('sair com mudanças pergunta antes; excluir pede confirmação e volta à l
   await page.goto('/blog/a')
   await page.getByLabel('Título', { exact: true }).fill('Mudei')
   await expect(page.getByText('Mudanças sem salvar')).toBeVisible()
-  await page.getByRole('navigation', { name: 'Seções do admin' }).getByRole('link', { name: 'Métricas' }).click()
+  await page.getByRole('navigation', { name: 'Seções do admin' }).getByRole('link', { name: 'Vendas' }).click()
   const prompt = page.getByRole('alertdialog', { name: /Sair sem salvar/ })
   await expect(prompt).toBeVisible()
   await prompt.getByRole('button', { name: 'Continuar editando' }).click()

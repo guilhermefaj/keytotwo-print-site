@@ -9,7 +9,8 @@ import { SalesOpening } from '../SalesOpening'
 import { orderStatusLabel } from '../users'
 
 // Métricas (GET /admin/metrics, migração 20261021120000): vendas, funil, contas e downloads em 7 ou 30 dias.
-// Veio do /painel da loja (2026-10-21) sem mudar o conteúdo.
+// Veio do /painel da loja (2026-10-21) sem mudar o conteúdo. Desde 2026-12-04 a página se chama Vendas (as visitas
+// ficam em Visitas) e a primeira seção, Receita.
 type Metrics = {
   days: number
   since: string
@@ -34,7 +35,7 @@ type Metrics = {
   previous?: { orders: number; revenue: number; accounts: number }
 }
 
-type UsageArea = 'public' | 'account' | 'admin' | 'webhooks' | 'schedule'
+type UsageArea = 'public' | 'account' | 'admin' | 'webhooks' | 'schedule' | 'visits'
 type Usage = {
   month_start: string
   calls_month: number
@@ -53,6 +54,8 @@ const AREAS: [UsageArea, string][] = [
   ['admin', 'Admin'],
   ['webhooks', 'Avisos da Stripe e dos e-mails'],
   ['schedule', 'Agenda do banco'],
+  // Visitas do site (2026-12-04): a contagem própria (POST /collect); a API antiga não manda o tipo.
+  ['visits', 'Contagem de visitas'],
 ]
 const megabytes = (bytes: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024)
 const thousands = (value: number) => `${count(value / 1000)} mil`
@@ -70,8 +73,8 @@ export function MetricsPage() {
   const alerts = useAlertsContext()
   const openAlerts = byUrgency((alerts.data ?? alerts.previous)?.open ?? [])
   return <>
-    <title>Métricas — Admin KeyToTwo</title>
-    <header className="page-heading"><h1>Métricas</h1><p>Como a loja está indo: vendas, contas, funil e downloads.</p></header>
+    <title>Vendas — Admin KeyToTwo</title>
+    <header className="page-heading"><h1>Vendas</h1><p>Como a loja está indo: receita, pedidos, funil de compra, contas e downloads.</p></header>
     <SalesOpening />
     {/* Revisão de UX (2026-10-31): os alertas abertos em destaque, com o título e o prazo, em vez de uma linha neutra. */}
     {openAlerts.length > 0 && <section className="alert-callout" aria-labelledby="metricas-alertas">
@@ -96,9 +99,9 @@ export function MetricsPage() {
 function Change({ now, before, days }: { now: number; before?: number; days: number }) {
   if (before === undefined) return null
   const span = `os ${days} dias antes`
-  if (before === 0) return <dd className="card-delta">{now > 0 ? `Nos ${days} dias antes: nada` : `Igual a ${span}`}</dd>
+  if (before === 0) return <dd className="card-delta">{now > 0 ? `Nos ${days} dias antes: nada` : `Igual aos ${days} dias antes`}</dd>
   const change = Math.round((now - before) / before * 100)
-  if (change === 0) return <dd className="card-delta">Igual a {span}</dd>
+  if (change === 0) return <dd className="card-delta">Igual aos {days} dias antes</dd>
   return <dd className={`card-delta ${change > 0 ? 'card-delta-up' : 'card-delta-down'}`}>{change > 0 ? '+' : '−'}{Math.abs(change)}% sobre {span}</dd>
 }
 
@@ -113,7 +116,7 @@ function Dashboard({ data }: { data: Metrics }) {
   ]
   return <>
     <section className="section" aria-labelledby="metricas-vendas">
-      <h2 id="metricas-vendas">Vendas</h2>
+      <h2 id="metricas-vendas">Receita</h2>
       <dl className="cards">
         <div><dt>Receita</dt><dd>{money(sales.revenue, sales.currency)}</dd><Change now={sales.revenue} before={previous?.revenue} days={data.days} /></div>
         <div><dt>Pedidos pagos</dt><dd>{count(sales.orders)}</dd><Change now={sales.orders} before={previous?.orders} days={data.days} /></div>

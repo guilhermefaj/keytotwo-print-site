@@ -20,6 +20,27 @@ function metrics(days: number) {
     previous: { orders: 1, revenue: 990, accounts: 1 } }
 }
 
+// Visitas do site (2026-12-04): o período e o detalhe de uma página. VISITS_CAPTURE=1 grava as telas em
+// .maestri/design-review/visitas/ para a revisão visual.
+const visitsCapture = process.env.VISITS_CAPTURE === '1'
+function visits(days: number) {
+  const daily = Array.from({ length: days }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 4 - (days - 1) + i)).toISOString().slice(0, 10), visits: i === days - 1 ? 12 : i % 3, visitors: i === days - 1 ? 10 : i % 3, pageviews: i === days - 1 ? 30 : i % 3 }))
+  return { days, since: daily[0].date, until: daily.at(-1)!.date, now: 2, daily,
+    summary: { visits: 40, visitors: 31, pageviews: 96, single_page: 18, avg_seconds: 95 }, previous: { visits: 20, visitors: 31, pageviews: 0 },
+    pages: [{ path: '/', pageviews: 50, visitors: 30, entries: 25, exits: 10 }, { path: '/app', pageviews: 30, visitors: 20, entries: 12, exits: 14 }, { path: '/loja/rabisque-e-adivinhe', pageviews: 16, visitors: 9, entries: 3, exits: 6 }],
+    sources: [{ source: 'instagram', visits: 22, joins: 5 }, { source: 'direto', visits: 12, joins: 1 }, { source: 'blog.amigo.com', visits: 6, joins: 0 }],
+    campaigns: [{ utm_source: 'instagram', utm_medium: 'bio', utm_campaign: null, partner: null, visits: 10, joins: 3 }, { utm_source: null, utm_medium: null, utm_campaign: null, partner: 'ana-souza', visits: 2, joins: 0 }],
+    devices: { mobile: 30, desktop: 10 }, os: { ios: 18, android: 12, windows: 10 },
+    paths: [{ steps: ['/', '/app'], visits: 9 }, { steps: ['/', '/loja/rabisque-e-adivinhe', '/carrinho'], visits: 1 }],
+    waitlist: { viewed: 30, started: 12, joined: 6, list: 7 } }
+}
+function visitPage(path: string) {
+  return { path, pageviews: 30, visits: 28,
+    from: [{ path: null, source: 'instagram', count: 12 }, { path: '/', source: null, count: 9 }], to: [{ path: null, count: 14 }, { path: '/loja', count: 4 }],
+    clicks: [{ target: 'Entrar na lista de espera', dest: '/app#lista', clicks: 15, visits: 13 }, { target: 'Entrar no grupo do WhatsApp', dest: 'chat.whatsapp.com', clicks: 4, visits: 4 }],
+    depth: path === '/app' ? { measured: 20, d25: 18, d50: 12, d75: 8, d100: 5 } : { measured: 0, d25: 0, d50: 0, d75: 0, d100: 0 } }
+}
+
 // Auth e API simulados. `stored`: a sessão que já está no navegador; `factors`: os fatores do usuário no Auth.
 async function fixture(page: Page, { stored, who = user() }: { stored?: ReturnType<typeof session>; who?: ReturnType<typeof user> } = {}) {
   const calls: { method: string; path: string; body: unknown; auth?: string }[] = []
@@ -54,6 +75,8 @@ async function fixture(page: Page, { stored, who = user() }: { stored?: ReturnTy
     if (url.pathname.endsWith('/admin/alerts')) return route.fulfill({ json: { open: [], resolved: [] } })
     if (url.pathname.endsWith('/admin/orders')) return route.fulfill({ json: { total: 1, offset: 0, limit: 50, page: 1, orders: [{ id: 'pedido-1', ref: 'A1B2C3D4', kind: 'purchase', status: 'paid', email: 'casal@example.com', created_at: '2026-10-23T12:00:00Z', items: ['Coleção KeyToTwo: Fundadores'], promotion_code: null, amount_total: 1980, currency: 'brl' }] } })
     if (url.pathname.endsWith('/catalog')) return route.fulfill({ json: { products: [], banner: null, sales_open_at: null } })
+    if (url.pathname.endsWith('/admin/visits/page')) return route.fulfill({ json: visitPage(url.searchParams.get('path') ?? '/') })
+    if (url.pathname.endsWith('/admin/visits')) return route.fulfill({ json: visits(Number(url.searchParams.get('days'))) })
     return route.fulfill({ json: metrics(Number(url.searchParams.get('days'))) })
   })
   return calls
@@ -111,7 +134,7 @@ test('primeiro acesso de admin: cadastra o app autenticador pelo QR code e entra
   await axe(page)
   await page.getByLabel('Código de 6 números').fill('123456')
   await page.getByRole('button', { name: 'Confirmar e entrar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Métricas' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendas' })).toBeVisible()
   expect(calls.filter(call => call.method === 'POST' && call.path === '/factors')).toHaveLength(1)
   // A tela aparece antes da resposta: espera a chamada das métricas.
   await expect.poll(() => calls.find(call => call.path.startsWith('api/admin/metrics'))?.path).toBe('api/admin/metrics?days=7')
@@ -128,7 +151,7 @@ test('sessão nova de admin: código errado mostra o erro, o certo abre o admin'
   await expect(page.getByRole('alert')).toHaveText('Código incorreto ou vencido. Use o código que está no app agora.')
   await page.getByLabel('Código de 6 números').fill('123456')
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Métricas' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendas' })).toBeVisible()
   expect(calls.some(call => call.method === 'POST' && call.path === '/factors')).toBe(false)
 })
 
@@ -140,7 +163,7 @@ test('código do app confirmado há mais de 12 horas: o admin pede de novo antes
   expect(calls.some(call => call.path.startsWith('api'))).toBe(false)
   await page.getByLabel('Código de 6 números').fill('123456')
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Métricas' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendas' })).toBeVisible()
 })
 
 test('a API diz que o código venceu: o admin pede de novo', async ({ page }) => {
@@ -151,8 +174,67 @@ test('a API diz que o código venceu: o admin pede de novo', async ({ page }) =>
   await page.unroute('**/functions/v1/api/admin/metrics**')
   await page.getByLabel('Código de 6 números').fill('123456')
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Métricas' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendas' })).toBeVisible()
   expect(calls.some(call => /^\/factors\/[^/]+\/verify$/.test(call.path))).toBe(true)
+})
+
+test('visitas: à parte das vendas, com o resumo, o funil do app, as páginas, o detalhe de uma página, os caminhos, as origens e os aparelhos', async ({ page }) => {
+  const calls = await fixture(page, { stored: session('aal2') })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Seções do admin' })
+  await expect(page.getByRole('heading', { level: 1, name: 'Vendas' })).toBeVisible()
+  await nav.getByRole('link', { name: 'Visitas' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Visitas' })).toBeVisible()
+  await expect(page).toHaveTitle('Visitas — Admin KeyToTwo')
+  await expect(nav.getByRole('link', { name: 'Visitas' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('.range')).toContainText('2 visitas agora')
+  const summary = page.getByRole('region', { name: 'Resumo' })
+  await expect(summary.locator('.cards > div > dd:first-of-type')).toHaveText(['40', '31', '96', '45%', '1 min 35 s'])
+  await expect(summary.locator('.card-delta')).toHaveText(['+100% sobre os 7 dias antes', 'Igual aos 7 dias antes', 'Nos 7 dias antes: nada'])
+  await expect(summary.locator('.bars span')).toHaveCount(7)
+  const waitlist = page.getByRole('region', { name: 'Lista de espera do app' })
+  await expect(waitlist.locator('.funnel strong')).toHaveText(['30', '12', '6'])
+  await expect(waitlist.locator('.funnel-share')).toHaveText(['40% de quem abriu', '20% de quem abriu'])
+  await expect(waitlist.getByText(/a lista ganhou 7 cadastros/)).toBeVisible()
+  await expect(waitlist.getByRole('link', { name: 'Ver a lista' })).toHaveAttribute('href', '/usuarios/lista-do-app')
+  const pages = page.getByRole('table', { name: 'Páginas mais abertas' })
+  await expect(pages.locator('tbody th button')).toHaveText(['Início', 'App KeyToTwo', 'Loja › rabisque-e-adivinhe'])
+
+  // O detalhe começa pelo app; escolher outra página na tabela troca e leva até ele.
+  const detail = page.getByRole('region', { name: 'Página em detalhe' })
+  await expect(detail.getByLabel('Página', { exact: true })).toHaveValue('/app')
+  await expect(detail.getByRole('list', { name: 'De onde vêm' }).locator('.ranking-name')).toHaveText(['Chegaram de fora: Instagram', 'Início'])
+  await expect(detail.getByRole('list', { name: 'Para onde vão' }).locator('.ranking-name')).toHaveText(['Saíram do site', 'Loja'])
+  await expect(detail.getByRole('table', { name: 'Cliques na página' })).toContainText(/Entrar na lista de espera\s*App KeyToTwo › #lista\s*15\s*13/)
+  await expect(detail.getByRole('table', { name: 'Cliques na página' })).toContainText(/Entrar no grupo do WhatsApp\s*chat\.whatsapp\.com\s*4/)
+  await expect(detail.getByRole('list', { name: 'Até onde rolam' }).locator('.ranking-value')).toHaveText(['90% · 18 de 20 aberturas', '60% · 12 de 20 aberturas', '40% · 8 de 20 aberturas', '25% · 5 de 20 aberturas'])
+  await axe(page)
+  await pages.getByRole('button', { name: 'Início' }).click()
+  await expect(detail.getByLabel('Página', { exact: true })).toHaveValue('/')
+  await expect(page.getByRole('heading', { name: 'Página em detalhe' })).toBeFocused()
+  await expect(detail.getByText('Ainda sem rolagem medida nesta página.')).toBeVisible()
+  expect(calls.filter(call => call.path.startsWith('api/admin/visits/page')).map(call => call.path)).toEqual(['api/admin/visits/page?days=7&path=%2Fapp', 'api/admin/visits/page?days=7&path=%2F'])
+
+  await expect(page.getByRole('region', { name: 'Caminhos mais comuns' }).locator('.ranking-name')).toHaveText(['Início → App KeyToTwo', 'Início → Loja › rabisque-e-adivinhe → Sacola'])
+  await expect(page.getByRole('region', { name: 'Caminhos mais comuns' }).locator('.ranking-value')).toHaveText(['9 visitas', '1 visita'])
+  const sources = page.getByRole('region', { name: 'Origens' })
+  await expect(sources.getByRole('table', { name: 'Visitas por origem' }).locator('tbody th')).toHaveText(['Instagram', 'Direto ou sem origem', 'blog.amigo.com'])
+  await expect(sources.getByRole('table', { name: 'Visitas por campanha' }).locator('tbody th')).toHaveText(['instagram · bio', 'Parceiro: ana-souza'])
+  const devices = page.getByRole('region', { name: 'Aparelhos' })
+  await expect(devices.getByRole('table', { name: 'Visitas por aparelho' })).toContainText(/Celular\s*30\s*75%/)
+  await expect(devices.getByRole('table', { name: 'Visitas por sistema' }).locator('tbody th')).toHaveText(['iPhone e iPad', 'Android', 'Windows'])
+
+  await page.getByRole('button', { name: '30 dias' }).click()
+  await expect(summary.locator('.bars span')).toHaveCount(30)
+  if (visitsCapture) await page.screenshot({ path: '.maestri/design-review/visitas/visitas-1440.png', fullPage: true })
+  expect(calls.filter(call => call.path.startsWith('api/admin/visits?')).map(call => call.path)).toEqual(['api/admin/visits?days=7', 'api/admin/visits?days=30'])
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    if (visitsCapture) await page.screenshot({ path: `.maestri/design-review/visitas/visitas-${width}.png`, fullPage: true })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  }
+  await axe(page)
 })
 
 test('métricas: barra lateral com as seções, 7 e 30 dias, celular sem rolagem lateral; sair volta ao início', async ({ page }) => {
@@ -161,10 +243,10 @@ test('métricas: barra lateral com as seções, 7 e 30 dias, celular sem rolagem
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Seções do admin' })
   // Desde a Fase 3 (2026-10-24) todas as seções existem: sem o grupo "Em breve".
-  await expect(nav.getByRole('link')).toHaveText(['Métricas', 'Atenção', 'Pedidos e reembolsos', 'Catálogo', 'Cupons e parceiros', 'Usuários', 'Blog'])
-  await expect(nav.getByRole('link', { name: 'Métricas' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('region', { name: 'Vendas' }).locator('.cards dd:not(.card-delta)')).toHaveText(['R$ 19,80', '2', 'R$ 9,90'])
-  await expect(page.getByRole('region', { name: 'Vendas' }).locator('.bars span')).toHaveCount(7)
+  await expect(nav.getByRole('link')).toHaveText(['Vendas', 'Visitas', 'Atenção', 'Pedidos e reembolsos', 'Catálogo', 'Cupons e parceiros', 'Usuários', 'Blog'])
+  await expect(nav.getByRole('link', { name: 'Vendas' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('region', { name: 'Receita' }).locator('.cards dd:not(.card-delta)')).toHaveText(['R$ 19,80', '2', 'R$ 9,90'])
+  await expect(page.getByRole('region', { name: 'Receita' }).locator('.bars span')).toHaveCount(7)
   await expect(page.locator('.funnel-share')).toHaveText(['60% da sacola', '20% da sacola'])
   const marketing = page.getByRole('region', { name: 'Cupons e parceiros' })
   await expect(marketing.getByRole('table', { name: 'Vendas por cupom' })).toContainText(/ANA10\s*1\s*R\$\s8,91\s*R\$\s0,99/)
@@ -173,7 +255,7 @@ test('métricas: barra lateral com as seções, 7 e 30 dias, celular sem rolagem
   // Revisão de UX (2026-10-31): os mais vendidos e os últimos pedidos pagos, com o link para a ficha.
   await expect(page.getByRole('region', { name: 'Mais vendidos' }).getByRole('link')).toHaveText(['Coleção KeyToTwo: Fundadores', 'Rabisque e Adivinhe'])
   await expect(page.getByRole('region', { name: 'Últimos pedidos pagos' }).getByRole('link', { name: 'Pedido A1B2C3D4' })).toHaveAttribute('href', '/pedidos/pedido-1')
-  await expect(page.getByRole('region', { name: 'Vendas' }).locator('.card-delta').first()).toHaveText('+100% sobre os 7 dias antes')
+  await expect(page.getByRole('region', { name: 'Receita' }).locator('.card-delta').first()).toHaveText('+100% sobre os 7 dias antes')
   await axe(page)
   // Uso da infraestrutura (2026-10-25): o mês contra o plano grátis, por dia e por tipo; 80% ou mais avisa.
   const usage = page.getByRole('region', { name: 'Uso da infraestrutura' })
@@ -183,7 +265,7 @@ test('métricas: barra lateral com as seções, 7 e 30 dias, celular sem rolagem
   await expect(usage.getByRole('table', { name: 'Chamadas neste mês, por tipo' })).toContainText(/Admin\s*2\.345/)
   await expect(usage.getByText('Hora mais movimentada nas últimas 24 horas: 1.234 chamadas, às 14h.')).toBeVisible()
   await page.getByRole('button', { name: '30 dias' }).click()
-  await expect(page.getByRole('region', { name: 'Vendas' }).locator('.bars span')).toHaveCount(30)
+  await expect(page.getByRole('region', { name: 'Receita' }).locator('.bars span')).toHaveCount(30)
   await expect(usage.locator('.bars span')).toHaveCount(30)
   expect(calls.filter(call => call.path.startsWith('api/admin/metrics')).map(call => call.path)).toEqual(['api/admin/metrics?days=7', 'api/admin/metrics?days=30'])
   // os alertas da barra lateral: uma busca só, não uma por troca de período

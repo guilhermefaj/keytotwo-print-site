@@ -13,6 +13,8 @@ const CHECKOUT: Rule = { name: 'checkout', limit: 20, windowMs: MINUTE }
 const FORM: Rule = { name: 'form', limit: 40, windowMs: MINUTE }
 // Lista de espera do app (2026-11-30): cada envio é um cadastro novo, então o limite é mais curto que o dos formulários.
 const WAITLIST: Rule = { name: 'waitlist', limit: 20, windowMs: 10 * MINUTE }
+// Visitas do site (2026-12-04): cada visita manda poucos lotes; o limite freia quem tenta encher o banco.
+const COLLECT: Rule = { name: 'collect', limit: 60, windowMs: MINUTE }
 const GENERAL: Rule = { name: 'general', limit: 300, windowMs: MINUTE }
 
 // Admin e agendamentos têm autenticação própria e não podem ser barrados por engano.
@@ -21,6 +23,7 @@ export function ruleFor(path: string): Rule | null {
   if (/^\/(free\/|free-download$|download-url$|d\/)/.test(path)) return DOWNLOAD
   if (/^\/checkout(\/|$)/.test(path)) return CHECKOUT
   if (path === '/app-waitlist') return WAITLIST
+  if (path === '/collect') return COLLECT
   if (/^\/(account\/|csp-report$|referral\/visit$|email\/unsubscribe$)/.test(path)) return FORM
   return GENERAL
 }

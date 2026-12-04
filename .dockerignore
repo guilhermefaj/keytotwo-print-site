@@ -25,6 +25,8 @@ supabase
 !supabase/functions/_shared/blog-rules.ts
 # As regras da lista de espera do app: o formulário de /app e a api (POST /app-waitlist) usam o mesmo arquivo.
 !supabase/functions/_shared/waitlist-rules.ts
+# As regras das visitas: o script do site (src/lib/visits.ts) e a api (POST /collect) usam o mesmo arquivo.
+!supabase/functions/_shared/visit-rules.ts
 **/.env
 **/.env.*
 **/*.pem
