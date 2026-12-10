@@ -119,7 +119,7 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   for (const [route, version, parts] of [
     ['/termos', 'Versão de 1º de dezembro de 2026', ['1. O serviço', '2. Sua conta e o casal', '3. O Kito com IA', '4. Assinatura (Pro e Duo)', '5. O que você publica', '6. Disponibilidade e mudanças', '7. Encerramento', '8. Lei e foro']],
-    ['/privacidade', 'Versão de 4 de dezembro de 2026', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
+    ['/privacidade', 'Versão de 10 de dezembro de 2026', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
   ] as const) {
     await page.goto(route)
     await expect(page.locator('main time')).toHaveText(version)
@@ -131,6 +131,9 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
     expect(await noOverflow(), `sem rolagem de lado em ${route}`).toBe(true)
   }
   await expect(page.locator('#app ~ ul').first()).toContainText('Conta: e-mail, senha (só cifrada, nunca em texto)')
+  // Kit 1.1.0 do app (2026-12-10): o check-in da semana virou check-up da semana, como na página /app.
+  await expect(page.locator('#app ~ ul').first()).toContainText('lista de desejos, check-ups da semana, pedidos')
+  await expect(page.locator('main')).not.toContainText(/check-ins?\b/i)
   await expect(page.locator('main')).toContainText('No site e na loja, não pedimos dados pessoais sensíveis.')
   await expect(page.locator('main')).toContainText('Transferência internacional: esses operadores guardam dados fora do Brasil, com as garantias do art. 33 da LGPD.')
 

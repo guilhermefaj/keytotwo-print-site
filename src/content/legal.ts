@@ -33,6 +33,8 @@ export const company = {
 // Privacidade 2026-12-02: o responsável confirmou os [conferir]; entram a transferência internacional do app e o prazo
 // de 15 dias da exclusão por e-mail, como nos rascunhos. A limitação de responsabilidade era só uma nota, sem texto:
 // os Termos não mudam (termos-2026-12-01).
+// Privacidade 2026-12-10: no app, os check-ins da semana viraram check-ups da semana (kit 1.1.0 do app, mesmo nome
+// da página /app; responsável). Só o nome muda, os dados são os mesmos.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -213,8 +215,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-12-04',
-  versionLabel: 'Versão de 4 de dezembro de 2026',
+  version: '2026-12-10',
+  versionLabel: 'Versão de 10 de dezembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -336,7 +338,7 @@ const privacidade: LegalContent = {
         'Conta: e-mail, senha (só cifrada, nunca em texto), datas de criação e de último acesso.',
         'Perfil: nome, apelido, data de nascimento, gênero (com a opção "Prefiro não informar"), como conheceu o app e foto de perfil (opcional).',
         'Casal: a ligação entre as duas contas, a data de início, o tipo e a moradia da relação.',
-        'O que vocês criam: respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ins da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
+        'O que vocês criam: respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ups da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
         'Conversas com o Kito (IA): o que você escreve em "Entender o que sinto", "Antes de falar", "Conversa difícil" e o que entra na "Carta do Kito".',
         'Aparelho: identificador para notificações (token do Firebase), plataforma e preferências de aviso.',
         'Assinatura: plano, período, datas de início, renovação e fim, e se há falha de cobrança. Não recebemos dados do cartão: o pagamento é feito na App Store ou no Google Play.',
