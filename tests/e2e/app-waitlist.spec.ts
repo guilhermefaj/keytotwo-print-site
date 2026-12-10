@@ -9,6 +9,8 @@ const capture = process.env.APP_WAITLIST_CAPTURE === '1'
 const shots = '.maestri/design-review/app-lista'
 const INVITE = 'https://chat.whatsapp.com/ConviteDeTeste123'
 const withApi = () => readFileSync('build/client/index.html', 'utf8').includes('Ambiente de teste')
+// Kit 1.1.0 (2026-12-10): o vídeo e o pôster trocados levam ?v= (src/content/app-waitlist.ts); o screen_note não mudou.
+const kit = (name: string) => name === 'note' ? '' : '?v=20261210'
 
 async function noHorizontalScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
@@ -47,10 +49,10 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   // E tem mais: logo depois de "O que tem no app", 7 cartões com os prints carregados sob demanda
   expect(await page.locator('main > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby')))).toEqual(['app-titulo', 'app-casas', 'app-mais', 'app-figurinhas', 'app-kito', 'app-lista', 'app-perguntas'])
   const cards = page.locator('#mais-cartoes > li')
-  await expect(cards.locator('h3')).toHaveText(['Sobre o seu par', 'Lista de desejos', 'Notas', 'Check-in da semana', 'Relatório do amor', 'Conquistas', 'Pontos e chaves'])
+  await expect(cards.locator('h3')).toHaveText(['Sobre o seu par', 'Lista de desejos', 'Notas', 'Check-up da semana', 'Retrospectiva do mês', 'Conquistas', 'Pontos e chaves'])
   await expect(cards.locator('.app-more-tag')).toHaveText(['Conhecer o par', 'Conhecer o par', 'Conhecer o par', 'A rotina de vocês', 'A rotina de vocês', 'Jogar junto', 'Jogar junto'])
   expect(await cards.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('src')))).toEqual(
-    ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => `/media/app/clips/screen_${name}.mp4`))
+    ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => `/media/app/clips/screen_${name}.mp4${kit(name)}`))
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
 })
 
@@ -98,12 +100,12 @@ async function posters(page: Page, selector: string) {
 // O que cada vídeo está fazendo, na ordem da página (as quatro casas e os sete cartões do carrossel).
 const clipState = (page: Page) => page.locator('.app-shot video').evaluateAll(videos => (videos as HTMLVideoElement[]).map(video => ({ playing: !video.paused, start: video.currentTime === 0 })))
 const playingNow = async (page: Page) => (await clipState(page)).flatMap((clip, index) => clip.playing ? [index] : [])
-const clipFiles = (urls: string[]) => [...new Set(urls.map(url => url.split('/').pop()))].sort()
+const clipFiles = (urls: string[]) => [...new Set(urls.map(url => url.split('/').pop()!.split('?')[0]))].sort()
 const liveCards = (page: Page) => page.locator('.is-live').evaluateAll(cards => cards.map(card => card.querySelector('h3')!.textContent))
 // Os vídeos que começaram a tocar (o evento play, anotado desde o carregamento da página).
 const trackPlays = (page: Page) => page.addInitScript(() => document.addEventListener('play', event => {
   const plays = (window as unknown as { plays?: string[] }).plays ??= []
-  plays.push((event.target as HTMLVideoElement).src.split('/').pop()!)
+  plays.push((event.target as HTMLVideoElement).src.split('/').pop()!.split('?')[0])
 }, true))
 const played = (page: Page) => page.evaluate(() => [...new Set((window as unknown as { plays?: string[] }).plays ?? [])].sort())
 // Leva o vídeo para perto do fim: quando acaba, a vez passa para a próxima tela à vista (ou ele repete).
@@ -133,14 +135,14 @@ test('as telas em movimento: 11 vídeos com o print de pôster, sem som, sem con
     clip: video.getAttribute('src')!.split('/').pop(), poster: video.getAttribute('poster')!.split('/').pop(), size: [video.width, video.height],
     muted: video.muted, inline: video.playsInline, loop: video.loop, preload: video.getAttribute('preload'), controls: video.controls, autoplay: video.autoplay,
   })))).toEqual(['home', 'journey', 'talks', 'moments', 'about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => ({
-    clip: `screen_${name}.mp4`, poster: `screen_${name}.webp`, size: [540, 1174], muted: true, inline: true, loop: false, preload: started.includes(`screen_${name}.mp4`) ? 'auto' : 'none', controls: false, autoplay: false,
+    clip: `screen_${name}.mp4${kit(name)}`, poster: `screen_${name}.webp${kit(name)}`, size: [540, 1174], muted: true, inline: true, loop: false, preload: started.includes(`screen_${name}.mp4`) ? 'auto' : 'none', controls: false, autoplay: false,
   })))
   expect(await videos.evaluateAll(list => list.map(video => video.getAttribute('aria-label')))).toEqual([
-    'Luana responde a pergunta do dia e vê a resposta do Guilherme', 'O casal vira as cartas da semana e escolhe um encontro',
-    'O Kito transforma uma frase dura num pedido em CNV', 'A linha do tempo com os momentos do casal',
-    'Sobre o Guilherme: medidas, gostos, o que não curte e alergias', 'Luana risca um presente da lista de desejos do Guilherme',
-    'Uma lista do casal: itens marcados e um item novo', 'Check-in da semana: notas de 1 a 5 e uma gratidão',
-    'Relatório do amor: os cartões do mês do casal', 'O álbum de figurinhas de conquistas', 'Pegar figurinhas e ver os pontos de conexão subirem',
+    'Luana responde a pergunta do dia e vê a resposta do Guilherme', 'Luana vira as cartas da semana e vota num encontro',
+    'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme', 'A linha do tempo com os momentos do casal',
+    'Sobre o Guilherme: medidas, gostos, o que não curte e alergias', 'Luana risca um presente da lista do Guilherme, sem ele saber',
+    'Uma lista do casal: itens marcados e um item novo', 'Check-up da semana: notas de 1 a 5 e uma gratidão',
+    'Retrospectiva do mês: os cartões do mês do casal', 'O álbum de figurinhas de conquistas', 'Os pontos de conexão do casal e de onde veio cada um',
   ])
   // só baixou o vídeo que chegou a tocar
   expect(clipFiles(clips).every(file => started.includes(file!))).toBe(true)
@@ -301,8 +303,8 @@ test('o Kito é nítido, anima 3 vezes quando aparece e para; com "reduzir movim
   expect(await page.locator('.is-waiting').count()).toBe(0)
 })
 
-test('360 px e desktop sem rolagem lateral, e o campo isca fora da tela', async ({ page }) => {
-  for (const width of [360, 1440]) {
+test('360 e 375 px e desktop sem rolagem lateral, e o campo isca fora da tela', async ({ page }) => {
+  for (const width of [360, 375, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/app')
     await noHorizontalScroll(page)
@@ -367,7 +369,7 @@ test('E tem mais no desktop: chips e setas pelo teclado, o chip acende conforme 
   await chip(page, 'A rotina de vocês').focus()
   await page.keyboard.press('Enter')
   await current(page, 'A rotina de vocês')
-  await expect.poll(async () => Math.abs(await startOf('Check-in da semana') - start)).toBeLessThanOrEqual(1)
+  await expect.poll(async () => Math.abs(await startOf('Check-up da semana') - start)).toBeLessThanOrEqual(1)
   await expect(previous).toHaveAttribute('aria-disabled', 'false')
 
   // o último tema: o primeiro cartão dele não chega ao início, o trilho para no fim e o chip acende

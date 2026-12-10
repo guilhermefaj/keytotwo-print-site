@@ -2,6 +2,11 @@
 // site/waitlist/ do repositório keytotwo-app (README e preview.html), com os mesmos nomes em /media/app. Textos curtos,
 // uma ideia por linha. Em janeiro de 2027 a mesma página vira a de download do app.
 const media = (path: string) => `/media/app/${path}`
+// Kit 1.1.0 do app (prints e vídeos de 2026-12-10, keytotwo-app daf8c50): os arquivos têm os mesmos nomes de antes e
+// /media fica 1 hora em cache (nginx.conf), então o ?v= faz o navegador buscar o vídeo e o pôster novos juntos, sem o
+// vídeo novo começar no pôster antigo. O screen_note não mudou e segue sem versão. Kit novo: trocar a data aqui.
+const kit = (file: string) => file === 'screen_note' ? '' : '?v=20261210'
+const screen = (file: string) => media(`screens/${file}.webp${kit(file)}`)
 
 // O Kito animado: a tira de 9 quadros do kit (kito/motion/*_strip.webp, convertidas do PNG do kit sem perda em 2026-12-03, 100 ms por quadro), animada por CSS em
 // src/app-waitlist.css (.kito-*), e a pose parada que entra no lugar com "reduzir movimento". O responsável não quis o
@@ -25,7 +30,7 @@ export const appHero = {
   note: 'Avisamos por e-mail quando o app sair.',
   // O botão do grupo leva ao aviso do formulário (#grupo): o convite só aparece depois do cadastro (README do kit).
   groupNote: 'O grupo no WhatsApp é liberado depois do cadastro.',
-  screen: { src: media('screens/screen_home.webp'), alt: 'Tela Início do app KeyToTwo, com a pergunta do dia' },
+  screen: { src: screen('screen_home'), alt: 'Tela Início do app KeyToTwo, com a pergunta do dia' },
   star: media('kito/peach_star.webp'),
 }
 
@@ -33,17 +38,17 @@ export const appHero = {
 // "E tem mais" tem um vídeo curto (clips/, mesmo nome) com a funcionalidade acontecendo; o print é o primeiro quadro
 // (o pôster). `label` diz o que acontece no vídeo (textos do preview.html do kit). A tela aparece inteira, num iPhone
 // (src/components/app/AppShot.tsx).
-const clip = (file: string) => media(`clips/${file}.mp4`)
+const clip = (file: string) => media(`clips/${file}.mp4${kit(file)}`)
 
 export const appFeatures = {
   eyebrow: 'O que tem no app',
   title: 'Um pouco por dia, a dois.',
   text: 'Quatro casas, cada uma com um jeito de cuidar da relação.',
   items: [
-    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: media('screens/screen_home.webp'), clip: clip('screen_home'), label: 'Luana responde a pergunta do dia e vê a resposta do Guilherme' },
-    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Ideias de encontro em etapas, com figurinha a cada um vivido.', src: media('screens/screen_journey.webp'), clip: clip('screen_journey'), label: 'O casal vira as cartas da semana e escolhe um encontro' },
-    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'O Kito ajuda a dizer o que você sente e a fazer pedidos claros.', src: media('screens/screen_talks.webp'), clip: clip('screen_talks'), label: 'O Kito transforma uma frase dura num pedido em CNV' },
-    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: media('screens/screen_moments.webp'), clip: clip('screen_moments'), label: 'A linha do tempo com os momentos do casal' },
+    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: screen('screen_home'), clip: clip('screen_home'), label: 'Luana responde a pergunta do dia e vê a resposta do Guilherme' },
+    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Toda semana, cartas com encontros. Vocês escolhem e vivem juntos.', src: screen('screen_journey'), clip: clip('screen_journey'), label: 'Luana vira as cartas da semana e vota num encontro' },
+    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'Conte ao Kito o que pesa. Ele ajuda a dizer isso ao seu par.', src: screen('screen_talks'), clip: clip('screen_talks'), label: 'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme' },
+    { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: screen('screen_moments'), clip: clip('screen_moments'), label: 'A linha do tempo com os momentos do casal' },
   ],
 } as const
 
@@ -65,13 +70,13 @@ export const appMore = {
   next: 'Próximo cartão',
   items: ([
     { theme: 'par', title: 'Sobre o seu par', text: 'Medidas, gostos, o que não curte e alergias. Acerte no presente e na cozinha.', file: 'screen_about', label: 'Sobre o Guilherme: medidas, gostos, o que não curte e alergias' },
-    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar.', file: 'screen_wishlist', label: 'Luana risca um presente da lista de desejos do Guilherme' },
+    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar. Riscar é segredo.', file: 'screen_wishlist', label: 'Luana risca um presente da lista do Guilherme, sem ele saber' },
     { theme: 'par', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', label: 'Uma lista do casal: itens marcados e um item novo' },
-    { theme: 'rotina', title: 'Check-in da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', label: 'Check-in da semana: notas de 1 a 5 e uma gratidão' },
-    { theme: 'rotina', title: 'Relatório do amor', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', label: 'Relatório do amor: os cartões do mês do casal' },
+    { theme: 'rotina', title: 'Check-up da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', label: 'Check-up da semana: notas de 1 a 5 e uma gratidão' },
+    { theme: 'rotina', title: 'Retrospectiva do mês', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', label: 'Retrospectiva do mês: os cartões do mês do casal' },
     { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', label: 'O álbum de figurinhas de conquistas' },
-    { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', label: 'Pegar figurinhas e ver os pontos de conexão subirem' },
-  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; label: string }[]).map(item => ({ ...item, src: media(`screens/${item.file}.webp`), clip: clip(item.file) })),
+    { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', label: 'Os pontos de conexão do casal e de onde veio cada um' },
+  ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; label: string }[]).map(item => ({ ...item, src: screen(item.file), clip: clip(item.file) })),
 }
 
 // Cada figurinha num quadrado na cor pastel da categoria (--ktt-cat-*); o prefixo do arquivo diz a categoria. São
