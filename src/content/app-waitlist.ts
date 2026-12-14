@@ -29,7 +29,19 @@ export const appDownload = {
     { os: 'ios', label: 'Baixar no iPhone', href: 'https://testflight.apple.com/join/rVUXVQfQ' },
     { os: 'android', label: 'Baixar no Android', href: 'https://play.google.com/store/apps/details?id=br.com.keytotwo.app' },
   ],
-  note: 'Grátis para baixar. No iPhone, instale antes o TestFlight, o app de testes da Apple.',
+  note: 'Grátis para baixar.',
+  // O TestFlight é um app à parte, que a pessoa instala antes, e a página do convite dele é em inglês: o passo a passo
+  // fica logo abaixo dos botões do topo (responsável, 2026-12-14). No Android reconhecido, some: lá é só a Play Store.
+  iphone: {
+    // Onde o passo a passo não aparece (o cartão do fim), uma linha só, com o link.
+    short: ['No iPhone, instale antes o ', 'TestFlight', ', o app de testes da Apple.'],
+    title: 'No iPhone, são 3 passos',
+    steps: [
+      { text: 'Instale o TestFlight, o app de testes da Apple.', link: { label: 'Abrir o TestFlight na App Store', href: 'https://apps.apple.com/br/app/testflight/id899247664' } },
+      { text: 'Volte aqui e toque em Baixar no iPhone.' },
+      { text: 'No TestFlight, toque em Aceitar e em Instalar.' },
+    ],
+  },
   // No lugar do antigo "Use antes de todo mundo.", os dois botões de novo.
   again: { title: 'Baixe o app.' },
 } as const
@@ -160,7 +172,7 @@ export const appFaq = {
   items: [
     { question: 'Já posso usar?', answer: 'Sim. O app está em beta aberto, no iPhone e no Android, no Brasil.' },
     { question: 'O que é o beta?', answer: 'O app já funciona, mas ainda estamos melhorando. Se algo travar, conte para a gente.' },
-    { question: 'Como instalo no iPhone?', answer: 'Instale o TestFlight, da Apple. Depois toque em Baixar no iPhone e em Aceitar.' },
+    { question: 'Como instalo no iPhone?', answer: 'Instale o TestFlight, o app de testes da Apple. Volte aqui e toque em Baixar no iPhone. No TestFlight, toque em Aceitar e em Instalar.' },
     { question: 'Como funciona a dois?', answer: 'Cada um usa no seu celular. Vocês se conectam com um código.' },
     { question: 'Quanto custa?', answer: 'Baixar é grátis. Há um plano Pro opcional, com mais recursos.' },
   ],

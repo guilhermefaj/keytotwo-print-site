@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { IconDownload } from '@tabler/icons-react'
+import { IconBrandAppstore, IconBrandGooglePlay } from '@tabler/icons-react'
 import { appDownload } from '../../content/app-waitlist'
 import { Icon } from '../ui/Icon'
 
@@ -19,14 +19,26 @@ export function DeviceMark() {
 
 // Os dois botões de baixar o app (beta aberto, 2026-12-14): links comuns, que funcionam sem JavaScript e no navegador
 // de dentro do WhatsApp e do Instagram. Cada clique entra nas Visitas (src/lib/visits.ts) com o rótulo do botão e o
-// lugar dele na página, sem dado pessoal.
-export function AppDownload({ place }: { place: string }) {
+// lugar dele na página, sem dado pessoal. O símbolo de cada loja (responsável, 2026-12-14) é o ícone do Tabler, e não o
+// selo oficial, que é só de app publicado na App Store. `steps` mostra como instalar no iPhone, em 3 passos.
+const storeIcon = { ios: IconBrandAppstore, android: IconBrandGooglePlay }
+export function AppDownload({ place, steps = false }: { place: string; steps?: boolean }) {
+  const { iphone } = appDownload
   return <div className="app-download">
     <div className="app-download-buttons">
       {appDownload.options.map(option => <a key={option.os} className={`ktt-button app-download-${option.os}`} href={option.href} data-medir={`${option.label} (${place})`}>
-        <Icon component={IconDownload} size={20} stroke={2.25} />{option.label}
+        <Icon component={storeIcon[option.os]} size={24} stroke={2} />{option.label}
       </a>)}
     </div>
-    <p className="app-note">{appDownload.note}</p>
+    <p className="app-note">{appDownload.note}{!steps && <span className="app-iphone-only"> {iphone.short[0]}<a href={iphone.steps[0].link.href} data-medir={`${iphone.steps[0].link.label} (${place})`}>{iphone.short[1]}</a>{iphone.short[2]}</span>}</p>
+    {steps && <div className="app-install">
+      <h2>{iphone.title}</h2>
+      <ol>
+        {iphone.steps.map((step, index) => <li key={step.text}>
+          <span className="app-step-number" aria-hidden="true">{index + 1}</span>
+          <p>{step.text}{'link' in step && <> <a href={step.link.href} data-medir={`${step.link.label} (${place})`}>{step.link.label}</a></>}</p>
+        </li>)}
+      </ol>
+    </div>}
   </div>
 }

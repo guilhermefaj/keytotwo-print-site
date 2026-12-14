@@ -51,7 +51,7 @@ export default function AppPage() {
           <p className="app-badge">{appHero.badge}</p>
           <h1 id="app-titulo">{appHero.title} <mark>{appHero.highlight}</mark></h1>
           <p className="app-lead">{appHero.lead}</p>
-          <AppDownload place="topo" />
+          <AppDownload place="topo" steps />
           <p className="app-note"><a href="#grupo">{appHero.group}</a>: {appHero.groupNote}</p>
         </div>
         {/* O Kito espia por trás do iPhone: a moldura escura nunca fica atrás dele. */}

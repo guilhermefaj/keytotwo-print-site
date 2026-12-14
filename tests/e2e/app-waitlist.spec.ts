@@ -35,7 +35,7 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   expect(await (await page.request.get('/app')).text()).not.toMatch(/janeiro de 2027|lista de espera/i)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O app que cuida da relação, um dia de cada vez.')
   await expect(page.locator('h1 mark')).toHaveText('um dia de cada vez.')
-  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Recebeu um convite?', 'Baixe o app.', 'Prefere esperar o lançamento?']) {
+  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'No iPhone, são 3 passos', 'Recebeu um convite?', 'Baixe o app.', 'Prefere esperar o lançamento?']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
   for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Já posso usar?', 'O que é o beta?', 'Como instalo no iPhone?', 'Como funciona a dois?', 'Quanto custa?']) {
@@ -87,7 +87,16 @@ for (const [os, width, height, first] of [['ios', 375, 553, 'Baixar no iPhone'],
       const other = os === 'ios' ? 'android' : 'ios'
       expect(await background(page, os)).toBe('rgb(16, 44, 53)')
       expect(await background(page, other)).toBe('rgb(255, 255, 255)')
-      // o aviso de cookies espera enquanto os botões estão na tela, e entra quando a pessoa passa deles
+      // cada botão com o símbolo da loja dele; o passo a passo do iPhone vem logo abaixo, e no Android não aparece
+      await expect(page.locator('.app-hero .app-download-ios svg.tabler-icon-brand-appstore')).toBeVisible()
+      await expect(page.locator('.app-hero .app-download-android svg.tabler-icon-brand-google-play')).toBeVisible()
+      const install = page.locator('.app-hero .app-install')
+      if (os === 'ios') {
+        await expect(install.locator('li p')).toHaveText(['Instale o TestFlight, o app de testes da Apple. Abrir o TestFlight na App Store', 'Volte aqui e toque em Baixar no iPhone.', 'No TestFlight, toque em Aceitar e em Instalar.'])
+        await expect(install.getByRole('link', { name: 'Abrir o TestFlight na App Store' })).toHaveAttribute('href', 'https://apps.apple.com/br/app/testflight/id899247664')
+      } else await expect(install).toBeHidden()
+      await expect(page.locator('.app-cta .app-iphone-only')).toBeVisible({ visible: os === 'ios' })
+      // o aviso de cookies espera enquanto os botões e os passos estão na tela, e entra quando a pessoa passa deles
       if (withApi()) {
         await page.waitForTimeout(600)
         await expect(page.locator('.cookie-notice')).toHaveCount(0)
@@ -112,6 +121,7 @@ test('baixar no computador: os dois botões com o mesmo peso e links comuns sem 
     expect(await links.evaluateAll(list => list.map(link => link.getAttribute('target')))).toEqual([null, null])
   }
   expect(await background(page, 'ios')).toBe(await background(page, 'android'))
+  await expect(page.locator('.app-cta .app-note')).toHaveText('Grátis para baixar. No iPhone, instale antes o TestFlight, o app de testes da Apple.')
   // cada botão conta separado nas Visitas, com o lugar dele na página
   expect(await page.locator('.app-download-buttons a').evaluateAll(list => list.map(link => link.getAttribute('data-medir')))).toEqual(['Baixar no iPhone (topo)', 'Baixar no Android (topo)', 'Baixar no iPhone (fim)', 'Baixar no Android (fim)'])
   const plain = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 640 } })

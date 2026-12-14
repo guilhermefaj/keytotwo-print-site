@@ -24,7 +24,7 @@ function useWaitForDownload() {
       for (const entry of entries) seen.set(entry.target, entry.isIntersecting)
       update()
     })
-    for (const block of document.querySelectorAll('.app-download-buttons')) observer.observe(block)
+    for (const block of document.querySelectorAll('.app-download')) observer.observe(block)
     narrow.addEventListener('change', update)
     return () => { observer.disconnect(); narrow.removeEventListener('change', update) }
   }, [onApp])
