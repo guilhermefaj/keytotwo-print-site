@@ -3,7 +3,8 @@ import { supportEmail } from './help.ts'
 // Termos, Política de reembolso e Política de privacidade (responsável, 2026-10-19). Fatos conferidos no código:
 // tabelas do banco (docs/data-contract.md), funções (docs/api-contract.md) e o que o navegador guarda.
 // Um bloco string é um parágrafo; uma lista de strings vira uma lista com marcadores. Uma seção pode ter partes, cada
-// uma com o próprio subtítulo (a seção App KeyToTwo, 2026-12-01).
+// uma com o próprio subtítulo (a seção App KeyToTwo, 2026-12-01). Dentro do texto, **negrito** e [link](/caminho), como
+// nos arquivos do app (2026-12-14): nos Termos, o negrito é o destaque que a lei pede (CDC, art. 54, § 4º).
 export type LegalBlock = string | readonly string[]
 type LegalPart = { title: string; paragraphs: readonly LegalBlock[] }
 type LegalSection = { title: string; id: string; paragraphs: readonly LegalBlock[]; parts?: readonly LegalPart[] }
@@ -35,14 +36,16 @@ export const company = {
 // os Termos não mudam (termos-2026-12-01).
 // Privacidade 2026-12-10: no app, os check-ins da semana viraram check-ups da semana (kit 1.1.0 do app, mesmo nome
 // da página /app; responsável). Só o nome muda, os dados são os mesmos.
+// Termos e Privacidade 2026-12-14: a seção App KeyToTwo inteira e, na Privacidade, Alterações desta política, copiadas
+// sem mudança de keytotwo-app/docs/legal (termos_app.md e privacidade_app.md, commit 6a2a9be; responsável). O app grava
+// o aceite deste texto: para mudar uma palavra, muda primeiro lá. A Política de reembolso não mudou e fica com a data dela.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
 // exclusão em Minha conta (bloqueada com pagamento em andamento ou contestação aberta; pedidos anonimizados), links do
 // e-mail de 30 dias (DELIVERY_TTL_SECONDS), arquivo novo no lugar do anterior (files.status) e contestação suspendendo
 // e devolvendo o acesso (orders.status disputed/paid/dispute_lost).
-const termsDate = '2026-12-01'
-const termsLabel = 'Versão de 1º de dezembro de 2026'
+const termsDate = '2026-12-14'
 
 /** Versão aceita no pagamento. O servidor confere a mesma (TERMS_VERSION); mudou o texto, muda a versão. */
 export const termsVersion = `termos-${termsDate}`
@@ -53,7 +56,7 @@ export const refundNotice = 'Produto digital: o acesso é liberado assim que o p
 const termos: LegalContent = {
   title: 'Termos de uso',
   version: termsDate,
-  versionLabel: termsLabel,
+  versionLabel: 'Versão de 14 de dezembro de 2026',
   intro: 'Estes termos valem para o site keytotwo.com.br, para a conta e para os jogos KeyToTwo, pagos e gratuitos. Ao criar uma conta, liberar um jogo gratuito ou fazer uma compra, você declara que leu e aceita estes termos, a Política de reembolso e a Política de privacidade. O app KeyToTwo tem regras próprias, na seção App KeyToTwo.',
   sections: [
     { title: 'Quem fornece', id: 'fornecedor', paragraphs: [
@@ -139,40 +142,122 @@ const termos: LegalContent = {
       'Estes termos seguem a lei brasileira, em especial o Código de Defesa do Consumidor (Lei nº 8.078/1990) e o Marco Civil da Internet (Lei nº 12.965/2014).',
       `Antes de qualquer medida, fale com o atendimento em ${company.email}: a maioria dos problemas se resolve por e-mail. Se houver disputa judicial, ela pode ser proposta no foro do domicílio do consumidor.`,
     ] },
-    { title: 'App KeyToTwo', id: 'app', paragraphs: [], parts: [
+    { title: 'App KeyToTwo', id: 'app', paragraphs: [
+      'Estas regras valem para o app. As regras dos jogos e da loja estão nas seções acima. Onde as duas falarem da mesma coisa, no app vale esta seção.',
+    ], parts: [
       { title: '1. O serviço', paragraphs: [
-        `O KeyToTwo é um app para casais, oferecido pela ${company.legalName} (CNPJ ${company.cnpj}). Para usar, é preciso ter 18 anos ou mais e criar uma conta com e-mail e senha.`,
+        'O KeyToTwo é um app de lazer e convivência para casais, oferecido pela CHALK LABS CONSULTORIA EM TI LTDA (CNPJ 66.782.936/0001-20). Atendimento: contato@keytotwo.com.br.',
+        'Para usar, é preciso ter 18 anos ou mais e informar a data de nascimento verdadeira. Se soubermos que uma conta é de menor de idade, ela será encerrada.',
       ] },
-      { title: '2. Sua conta e o casal', paragraphs: [[
-        'Você cuida da sua senha e do que é feito com a sua conta.',
-        'O espaço do casal é dividido entre duas contas: o que um cria, o outro vê (exceto o que o app diz ser só seu, como "Entender o que sinto").',
-        'Se o casal se encerrar, o espaço fica como descrito na Política de privacidade.',
-      ]] },
-      { title: '3. O Kito com IA', paragraphs: [[
-        'As respostas do Kito são geradas por inteligência artificial e podem errar. Elas não são aconselhamento psicológico, médico ou jurídico, nem terapia de casal.',
-        'Em risco ou emergência, procure ajuda: CVV 188, Polícia 190, Central de Atendimento à Mulher 180.',
-        'Não use o Kito para conteúdo ilegal, para ferir outra pessoa ou para tentar fazê-lo agir fora das regras. Você pode marcar uma resposta como ofensiva ou inadequada no próprio app.',
-      ]] },
-      { title: '4. Assinatura (Pro e Duo)', paragraphs: [[
-        'O Pro é por pessoa; o Duo dá o Pro às duas contas do casal.',
-        'A cobrança é feita pela App Store ou pelo Google Play, na conta da loja de quem assina.',
-        'A assinatura renova sozinha ao fim de cada período (mensal ou anual), pelo preço mostrado na loja, a menos que seja cancelada até 24 horas antes da renovação, nos ajustes da conta da loja.',
-        'O teste grátis, quando oferecido, vale uma vez; se não for cancelado antes do fim, vira assinatura paga. O app avisa 2 dias antes.',
-        'Reembolsos seguem as regras da Apple ou do Google.',
-        'Se quem assina o Duo sair do casal, o par mantém o Pro por 30 dias.',
-        'Excluir a conta não cancela a assinatura.',
-      ]] },
-      { title: '5. O que você publica', paragraphs: [
-        'O conteúdo que você cria é seu. Você nos dá a licença necessária para guardá-lo e mostrá-lo a você e ao seu par, só para o app funcionar. Não envie conteúdo ilegal, de terceiros sem autorização ou que exponha outra pessoa.',
+      { title: '2. Sua conta', paragraphs: [
+        [
+          'A conta é pessoal. Cuide da sua senha e do seu aparelho: você responde pelo que for feito com a sua conta, salvo se o uso indevido vier de uma falha nossa.',
+          'Informe dados verdadeiros e não crie conta em nome de outra pessoa.',
+          'Se perceber um acesso que não é seu, troque a senha e avise o atendimento.',
+        ],
       ] },
-      { title: '6. Disponibilidade e mudanças', paragraphs: [
-        'Podemos mudar ou encerrar funcionalidades, avisando com antecedência quando a mudança afetar a assinatura. Estes termos podem mudar; a versão vale a partir da data indicada.',
+      { title: '3. O espaço do casal', paragraphs: [
+        [
+          'O espaço é dividido entre duas contas. O que uma pessoa cria nele, a outra vê, menos o que o app diz ser só seu, como a conversa com o Kito.',
+          'As duas pessoas podem mudar ou apagar memórias, fotos e notas do casal.',
+          'Convide só quem tem uma relação com você e concorda em participar.',
+          '**Não controlamos o que o seu par faz com o que vê no app, como tirar uma captura de tela ou contar a outra pessoa.**',
+          '**Não somos parte da relação de vocês.** Não decidimos quem tem razão nem com quem fica uma lembrança, e não entregamos a uma pessoa o conteúdo privado da outra, salvo por ordem judicial ou obrigação legal.',
+          'Se uma das contas for excluída, o que é do casal fica com quem continuou, como explica a [Política de privacidade](/privacidade#app).',
+        ],
       ] },
-      { title: '7. Encerramento', paragraphs: [
-        'Você pode excluir a conta quando quiser. Podemos suspender contas que violem estes termos.',
+      { title: '4. O Kito e a inteligência artificial', paragraphs: [
+        [
+          'O Kito é um personagem. As respostas dele são geradas por inteligência artificial, podem conter erros e podem não servir para o seu caso.',
+          '**O Kito não é psicólogo, médico nem advogado. O que ele diz não é diagnóstico, terapia nem aconselhamento profissional. As decisões sobre a sua vida e a sua relação são suas.**',
+          '**O Kito não é um serviço de emergência, e ninguém acompanha as conversas em tempo real.** Em risco, procure ajuda: CVV 188, SAMU 192, Polícia 190, Central de Atendimento à Mulher 180.',
+          'O uso tem limites por dia, por semana ou por mês, conforme o plano. No uso grátis, há também um limite diário para todas as pessoas juntas. O app avisa quando um limite é atingido.',
+          'A empresa que fornece a inteligência artificial pode mudar, como explica a Política de privacidade.',
+          'Se uma resposta for ofensiva ou inadequada, avise no app, quando houver essa opção, ou pelo atendimento.',
+        ],
       ] },
-      { title: '8. Lei e foro', paragraphs: [
-        'Lei brasileira; foro do domicílio do consumidor.',
+      { title: '5. Planos e assinatura', paragraphs: [
+        [
+          'O app tem uma parte grátis e recursos pagos. O **Pro** é de uma pessoa. O **Pro a dois** (antes, Duo) dá o Pro às duas contas enquanto o casal estiver ativo no app.',
+          'Quem cobra é a App Store ou o Google Play, na conta da loja de quem assina. O preço, o período e o que está incluído aparecem antes da compra.',
+          '**A assinatura renova sozinha ao fim de cada período, mensal ou anual, até você cancelar.** O cancelamento é feito na loja: na App Store, até 24 horas antes da renovação; no Google Play, antes da data da renovação. Você continua com o Pro até o fim do período pago.',
+          '**O teste grátis, quando houver, vale uma vez e vira assinatura paga se você não cancelar antes do fim.** O app manda um lembrete perto do fim, mas ele pode não chegar, por exemplo se você estiver sem internet. Vale a data mostrada pela loja.',
+          '**Excluir a conta ou apagar o app não cancela a assinatura.** Cancele na loja.',
+          'O pagamento fica com a loja, e é ela que recebe e analisa o pedido de reembolso. Se precisar de ajuda, fale com o atendimento. Isso não tira os seus direitos, como o de arrependimento em 7 dias (Código de Defesa do Consumidor, art. 49).',
+          'Se o preço mudar, a loja avisa antes e, quando for preciso, pede o seu aceite. O preço novo não vale para o período já pago.',
+          'Se quem assina o Pro a dois sair do casal ou excluir a conta, o par mantém o Pro por 30 dias.',
+        ],
+      ] },
+      { title: '6. Pontos, chaves e conquistas', paragraphs: [
+        'Pontos, chaves, figurinhas e conquistas fazem parte da brincadeira. **Eles não valem dinheiro, não podem ser vendidos nem trocados fora do app e não são devolvidos quando a conta é excluída.** Podemos ajustar as regras deles, corrigir erros e desfazer ganhos obtidos por falha ou fraude.',
+      ] },
+      { title: '7. O que você cria', paragraphs: [
+        [
+          'O que você escreve e envia continua sendo seu.',
+          'Você nos autoriza, sem custo, a guardar, copiar, adaptar o formato e mostrar esse conteúdo a você e ao seu par, e a passá-lo aos fornecedores do app, só para o app funcionar e enquanto ele precisar estar guardado. Não usamos o seu conteúdo em propaganda nem o vendemos.',
+          'Você garante que pode usar o que envia. Se uma foto mostra outra pessoa, peça a autorização dela.',
+          'Se você nos mandar uma sugestão sobre o app, podemos usá-la sem pagamento e sem dizer que veio de você.',
+        ],
+      ] },
+      { title: '8. O que não é permitido', paragraphs: [
+        [
+          'Enviar conteúdo ilegal, ameaças, ofensas, discriminação ou qualquer conteúdo sexual com menores de idade.',
+          'Enviar imagem íntima de alguém sem autorização.',
+          'Usar o app para vigiar, pressionar, perseguir ou ameaçar o par ou outra pessoa.',
+          'Tentar fazer o Kito agir fora das regras, revelar as instruções dele ou gerar conteúdo proibido.',
+          'Entrar na conta de outra pessoa, burlar limites ou pagamentos, sobrecarregar o serviço ou usar robôs para coletar dados.',
+          'Copiar, vender ou alugar o app ou partes dele, ou desmontar o código, salvo quando a lei permitir.',
+          'Usar as perguntas, os baralhos, as ideias, os textos ou as ilustrações para criar outro produto ou treinar sistemas de inteligência artificial.',
+        ],
+        'O uso é pessoal. Para uso comercial ou profissional, peça autorização por escrito.',
+        '**Conteúdo contra você.** Se alguém enviou uma imagem íntima sua sem autorização, ou usa o app contra você, escreva para contato@keytotwo.com.br com o assunto "Conteúdo contra mim" e diga o que é e onde está. Analisamos e, quando for o caso, removemos o conteúdo e tomamos as medidas da seção 10.',
+      ] },
+      { title: '9. A nossa marca', paragraphs: [
+        'O app, o nome KeyToTwo, o personagem Kito, as perguntas, os baralhos, os textos, as ilustrações e o código pertencem à Chalk Labs ou são usados com autorização. Você recebe uma licença pessoal, limitada e intransferível para usar o app enquanto estes termos valerem. Compartilhar telas do app nas suas redes, sem fim comercial e sem expor outra pessoa, é permitido.',
+      ] },
+      { title: '10. Suspensão e encerramento', paragraphs: [
+        [
+          'Você pode parar de usar e excluir a conta quando quiser, em Meu perfil › Excluir conta.',
+          'A partir da versão 1.2.0 do app, você também pode sair do casal sem excluir a conta, em Perfil do casal › Sair do casal. Não precisa do acordo do seu par e não tem volta: o espaço do casal fica só com ele, para ver.',
+          'Se houver indício de violação destes termos, fraude ou risco a alguém, podemos remover o conteúdo, limitar recursos, suspender ou encerrar a conta. A medida será proporcional ao caso.',
+          'Avisamos o motivo por e-mail, e você pode responder pelo atendimento. Em caso grave, ou quando o aviso puder causar dano ou atrapalhar uma apuração, agimos antes e avisamos depois, se a lei permitir.',
+          '**Se a conta for encerrada por uma violação comprovada, não há devolução do período já pago, salvo quando a lei ou a loja garantir. Para parar as próximas cobranças, cancele a assinatura na loja.**',
+        ],
+      ] },
+      { title: '11. Funcionamento e mudanças no app', paragraphs: [
+        [
+          'Cuidamos para o app funcionar bem, mas ele pode ficar fora do ar por manutenção, falha ou problema de fornecedores, como internet, hospedagem, inteligência artificial e lojas. Voltamos assim que possível.',
+          '**Guarde uma cópia das fotos e dos textos importantes para você. O app não é um serviço de backup.**',
+          'Podemos melhorar, trocar ou encerrar recursos, e algumas versões antigas podem deixar de funcionar. Se uma mudança retirar algo essencial do plano que você já pagou, avisaremos antes, e você poderá cancelar. Quando couber devolução do período não usado, ela será feita conforme a lei e as regras da loja.',
+          'Se o app for encerrado, avisaremos com pelo menos 30 dias de antecedência, salvo se a lei, a segurança ou a loja exigir um prazo menor.',
+        ],
+      ] },
+      { title: '12. Até onde vai a nossa responsabilidade', paragraphs: [
+        'Respondemos pelos danos que causarmos, na forma da lei. Com essa base:',
+        [
+          '**O app é uma ajuda para a convivência. Não prometemos nenhum resultado na sua relação.**',
+          '**Não respondemos por decisões tomadas a partir do app, nem por brigas, separações ou combinados entre vocês, quando o dano não vier de um defeito do app.**',
+          '**Não respondemos por dano causado só por você ou por outra pessoa, como o conteúdo que o par enviou ou o uso de uma senha que você compartilhou** (Código de Defesa do Consumidor, art. 14, § 3º).',
+          '**Não respondemos por problemas do seu aparelho, da sua internet ou das lojas, nem por eventos fora do nosso controle que não façam parte do risco do serviço.**',
+          '**Como o uso é só pessoal, não respondemos por prejuízo de negócio ou de uso comercial.**',
+          'As ideias de encontro são sugestões. Confira antes preço, horário, segurança e restrições de saúde ou de alimentação.',
+        ],
+        'Nada nestes termos tira direitos que a lei garante ao consumidor.',
+        'Quem usar o app de forma ilegal ou contra estes termos responde pelos danos que causar a outras pessoas e à Chalk Labs, na forma da lei.',
+      ] },
+      { title: '13. App Store e Google Play', paragraphs: [
+        'Estes termos são entre você e a Chalk Labs, não com a Apple nem com o Google. O suporte, o conteúdo e as reclamações sobre o app são responsabilidade nossa, dentro destes termos e da lei. Você também precisa seguir as regras da loja em que baixou o app. No iPhone, vale junto o contrato de licença padrão da Apple; se os dois discordarem, vale o que for mais favorável a você, quando a lei brasileira assim determinar.',
+      ] },
+      { title: '14. Mudanças nestes termos', paragraphs: [
+        'Podemos atualizar estes termos. A versão e a data ficam no topo da página. Se a mudança afetar os seus direitos ou a sua assinatura, avisaremos antes, por e-mail ou no app. Se você não concordar, pode cancelar a assinatura e excluir a conta. A mudança não vale para trás.',
+      ] },
+      { title: '15. Regras gerais', paragraphs: [
+        [
+          'Se uma parte destes termos for considerada inválida, o resto continua valendo.',
+          'Se deixarmos de cobrar uma regra em um caso, isso não significa que abrimos mão dela.',
+          'Se o KeyToTwo passar para outra empresa, ela assume estes termos e a Política de privacidade, e você será avisado.',
+          'Vale a lei brasileira. Antes de ir à Justiça, fale com o atendimento: quase tudo se resolve por e-mail. Se não resolver, a ação pode ser proposta no foro do seu domicílio.',
+        ],
       ] },
     ] },
   ],
@@ -180,8 +265,8 @@ const termos: LegalContent = {
 
 const reembolso: LegalContent = {
   title: 'Política de reembolso',
-  version: termsDate,
-  versionLabel: termsLabel,
+  version: '2026-12-01',
+  versionLabel: 'Versão de 1º de dezembro de 2026',
   intro: 'Os jogos KeyToTwo são arquivos digitais liberados logo depois da confirmação do pagamento. Esta política explica quando há reembolso e o que fazer se algo der errado. Ela faz parte dos Termos de uso.',
   sections: [
     { title: 'Entrega imediata e reembolso', id: 'regra', paragraphs: [
@@ -215,8 +300,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-12-10',
-  versionLabel: 'Versão de 10 de dezembro de 2026',
+  version: '2026-12-14',
+  versionLabel: 'Versão de 14 de dezembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -334,61 +419,117 @@ const privacidade: LegalContent = {
     { title: 'App KeyToTwo', id: 'app', paragraphs: [
       'O app KeyToTwo é um espaço privado para um casal: perguntas do dia, encontros, memórias com fotos, notas, lista de desejos e conversas com a ajuda do Kito. Esta seção explica os dados que o app trata, além do que já está descrito para o site.',
     ], parts: [
-      { title: 'Quais dados o app trata', paragraphs: [[
-        'Conta: e-mail, senha (só cifrada, nunca em texto), datas de criação e de último acesso.',
-        'Perfil: nome, apelido, data de nascimento, gênero (com a opção "Prefiro não informar"), como conheceu o app e foto de perfil (opcional).',
-        'Casal: a ligação entre as duas contas, a data de início, o tipo e a moradia da relação.',
-        'O que vocês criam: respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ups da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
-        'Conversas com o Kito (IA): o que você escreve em "Entender o que sinto", "Antes de falar", "Conversa difícil" e o que entra na "Carta do Kito".',
-        'Aparelho: identificador para notificações (token do Firebase), plataforma e preferências de aviso.',
-        'Assinatura: plano, período, datas de início, renovação e fim, e se há falha de cobrança. Não recebemos dados do cartão: o pagamento é feito na App Store ou no Google Play.',
-      ]] },
+      { title: 'Quais dados o app trata', paragraphs: [
+        [
+          '**Conta:** e-mail, senha (só cifrada, nunca em texto), datas de criação e de último acesso. Se você entra com o Google ou a Apple, também o nome e, no Google, a foto que eles compartilham.',
+          '**Perfil:** nome, apelido, data de nascimento, gênero (com a opção "Prefiro não informar"), como conheceu o app e foto de perfil (opcional).',
+          '**Casal:** a ligação entre as duas contas, a data de início, o tipo e a moradia da relação.',
+          '**O que vocês criam:** respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ups da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
+          '**Conversas com o Kito (IA):** o que você escreve na conversa com o Kito e na "Conversa difícil", as respostas dele e as "Descobertas do Kito" (antes, "Carta do Kito").',
+          '**O que o Kito lembra** (só no Pro, a partir da versão 1.2.0): trechos curtos que o Kito escreve a partir do que você conta a ele. Veja "O que o Kito lembra", abaixo.',
+          '**Sua opinião sobre o Kito:** se você diz que uma resposta ajudou ou não, guardamos o voto. Se não ajudou, também o motivo, o comentário que você escrever e, só se você marcar, a resposta do Kito.',
+          '**Aparelho:** identificador para notificações, plataforma e preferências de aviso.',
+          '**Registros de acesso:** endereço IP, data e hora de quando você entra na conta e dados técnicos do aparelho.',
+          '**Uso do app:** a versão instalada, quanto tempo por dia o app fica aberto na tela, quais ofertas do Pro você viu e quantas vezes usou o Kito.',
+          '**Falhas do app** (a partir da versão 1.2.0): quando o app fecha sozinho ou dá erro, um relatório técnico com o tipo do erro, o ponto do código, a tela aberta, o modelo do aparelho, a versão do sistema e do app e um identificador da instalação. O app não põe nele o que vocês escrevem, as fotos, o nome nem o e-mail.',
+          '**Assinatura:** plano, período, datas de início, renovação e fim, e se há falha de cobrança. Não recebemos dados do cartão: o pagamento é feito na App Store ou no Google Play.',
+        ],
+      ] },
+      { title: 'A inteligência artificial do Kito', paragraphs: [
+        'O Kito usa a inteligência artificial de uma empresa especializada. **Hoje, é a Anthropic**, dos Estados Unidos. Nada vai para ela antes de você aceitar no app.',
+        '**O que vai para a IA:**',
+        [
+          'Na conversa com o Kito, em "Antes de falar" e na "Conversa difícil": o que você escreve, as mensagens anteriores daquela conversa, o gênero das duas pessoas (para o Kito escrever certo) e, no Pro, o que o Kito lembra.',
+          'Nas "Descobertas do Kito", que pedem o aceite das duas pessoas: respostas já reveladas, comentários, encontros, memórias escritas, agradecimentos e pedidos aceitos do mês, a média do casal no check-up (sem "Vida íntima") e um resumo das edições anteriores.',
+        ],
+        '**O que não vai:** seu e-mail, suas fotos e a identificação da sua conta. O seu nome e o do seu par são trocados por uma marca antes do envio. Outros nomes e detalhes que você escrever no texto vão como você escreveu.',
+        '**O que a Anthropic faz com isso:** pelas regras dela para empresas, ela não usa esses textos para treinar modelos e os apaga em até 30 dias. Há uma exceção: um texto que os sistemas dela marcam como violação das regras de uso pode ficar guardado por até 2 anos (e o registro dessa marcação, por até 7), ou pelo prazo que a lei exigir.',
+        '**A empresa de IA pode mudar.** Podemos trocar a Anthropic por outra, ou usar mais de uma, para melhorar o Kito ou manter o serviço no ar. Se isso acontecer:',
+        [
+          'escolheremos uma empresa que, pelas regras contratadas, não use os seus textos para treinar modelos e tenha prazo para apagá-los;',
+          'antes de qualquer texto seu ir para ela, esta página dirá quem é, em que país fica e qual é o prazo;',
+          'o app avisará você e pedirá um novo aceite. Se você não aceitar, o Kito com IA para, e o resto do app continua funcionando.',
+        ],
+        'As respostas do Kito são geradas por IA e podem errar. Elas não substituem terapia nem atendimento médico. Evite escrever dados que o Kito não precisa saber, como documentos, senhas, endereços e o nome completo de outras pessoas.',
+      ] },
+      { title: 'O que o Kito lembra', paragraphs: [
+        'No Pro, a partir da versão 1.2.0, o Kito guarda trechos curtos do que você conta, para você não precisar explicar tudo de novo: sobre você, sobre o seu par (só pelo que você contou), sobre vocês dois, o que ajuda e assuntos em aberto. Os trechos são escritos pela IA e podem juntar o que você disse em momentos diferentes.',
+        [
+          '**Só você vê**, em "O que eu lembro". O seu par não vê nem é avisado.',
+          '**Você manda:** pode apagar um trecho, apagar todos ou desligar a lembrança, e continuar conversando com o Kito.',
+          '**O que ele é instruído a não guardar:** violência, risco à vida, detalhes da vida sexual, diagnóstico, remédio, traição, senha, endereço e documento. Se algo assim aparecer na lista, você pode apagar na hora.',
+        ],
+      ] },
       { title: 'Dados sensíveis', paragraphs: [
-        'Algumas conversas podem tocar em saúde emocional ou vida sexual do casal, que a LGPD trata como dados sensíveis (art. 11). Eles só são tratados porque você escreve e envia, com o seu consentimento específico dado no app antes de usar o Kito com IA, e você pode retirá-lo a qualquer momento nas telas do Kito, em "Seus dados e a IA" › "Retirar meu aceite". Sem o consentimento, o resto do app continua funcionando.',
+        'Alguns assuntos do app podem tocar em saúde, vida sexual ou religião, que a LGPD trata como dados sensíveis (art. 11).',
+        [
+          '**Conversas com o Kito e o que ele lembra:** só são tratados porque você escreve e envia, com o seu consentimento específico, dado no app antes de usar o Kito com IA. Você pode retirá-lo quando quiser em "Seus dados e a IA" › "Retirar meu aceite". Ao retirar, o que o Kito lembra é apagado.',
+          '**"Descobertas do Kito":** têm um aceite próprio, das duas pessoas, que cada uma retira na tela delas.',
+          '**Check-up da semana:** o item "Vida íntima" só entra se as duas pessoas aceitarem, e não vai para a IA. O item "Fé" só entra se um de vocês ligar. Vocês podem desligar os dois quando quiserem.',
+        ],
+        'Sem esses consentimentos, o resto do app continua funcionando.',
       ] },
       { title: 'Para que usamos', paragraphs: [
         [
-          'Fazer o app funcionar para vocês dois (execução de contrato, LGPD art. 7º, V).',
-          'Mandar avisos que você pode desligar em Meu perfil › Notificações (consentimento e legítimo interesse).',
-          'Gerar as respostas do Kito com IA (consentimento, art. 11, I).',
-          'Cobrar e liberar a assinatura (execução de contrato).',
+          'Fazer o app funcionar para vocês dois: execução do contrato (LGPD, art. 7º, V).',
+          'Mandar avisos, que você pode desligar em Meu perfil › Notificações: consentimento e legítimo interesse (art. 7º, I e IX).',
+          'Gerar as respostas do Kito com IA e lembrar do que você contou: consentimento (art. 11, I).',
+          'Cobrar e liberar a assinatura: execução do contrato (art. 7º, V).',
+          'Entender como o app é usado e melhorar o app e o Kito: legítimo interesse (art. 7º, IX). Nessa análise, podemos usar ferramentas de IA, que recebem o primeiro nome e números de uso (como dias e minutos de uso e quantas ações), nunca o que vocês escrevem nem as fotos.',
+          'Descobrir e corrigir falhas: legítimo interesse (art. 7º, IX).',
           'Segurança, prevenção de abuso e cumprimento de obrigação legal (art. 7º, II e IX).',
+          'Defender direitos em processo judicial, administrativo ou arbitral (art. 7º, VI, e art. 11, II, "d").',
         ],
         'Não vendemos dados, não mostramos anúncios e não usamos os dados para rastrear você em outros apps ou sites.',
       ] },
       { title: 'Com quem compartilhamos', paragraphs: [
-        'Só com os operadores necessários para o app funcionar, sob contrato:',
+        'Só com os fornecedores necessários para o app funcionar:',
         [
-          'Supabase: banco de dados, login e funções do servidor. Onde: Brasil (São Paulo).',
-          'Backblaze B2: guardar as fotos (privadas, abertas só por link assinado e temporário). Onde: EUA.',
-          'Anthropic: gerar as respostas do Kito com IA (só quando você usa e consentiu). Onde: EUA.',
-          'Google Firebase: entregar as notificações. Onde: EUA.',
-          'RevenueCat, Apple e Google: assinatura e pagamento. Onde: EUA.',
-          'Plunk e Amazon SES: e-mails de cadastro e de senha. Onde: EUA.',
+          '**Supabase:** banco de dados, login e funções do servidor. Onde: Brasil (São Paulo).',
+          '**Backblaze B2:** guardar as fotos (privadas, abertas só por link assinado e temporário). Onde: EUA.',
+          '**Anthropic** (a empresa de IA de hoje): gerar as respostas do Kito e escolher o que ele lembra, só se você aceitou; e nos ajudar a analisar os números de uso. Onde: os dados ficam guardados nos EUA e podem ser processados em outros países.',
+          '**Google Firebase:** entregar as notificações e receber os relatórios de falhas. Onde: EUA e outros países onde o Google tem servidores. No iPhone, a entrega das notificações também passa pela Apple.',
+          '**RevenueCat, Apple e Google:** assinatura e pagamento. Onde: EUA.',
+          '**Amazon SES:** e-mails de cadastro e de senha. Onde: EUA.',
         ],
-        'A Anthropic apaga o que recebe em até 30 dias e não usa esses dados para treinar modelos. Fora a IA, o que o app manda a esses operadores é o mínimo para cada serviço.',
-        'Transferência internacional: esses operadores guardam dados fora do Brasil, com as garantias do art. 33 da LGPD.',
-        'Seu par: o que você cria no espaço do casal (memórias, fotos, encontros, notas, respostas reveladas) é visto pelas duas contas. "Entender o que sinto" é só seu.',
+        '**Transferência internacional:** com exceção do Supabase, esses fornecedores tratam dados fora do Brasil, conforme o art. 33 da LGPD, só para a finalidade indicada na lista e pelos prazos da seção seguinte. A Chalk Labs escolhe os fornecedores e responde a você; cada um cuida da segurança do serviço que presta. Usamos conexão cifrada, acesso restrito e só os dados necessários. Para saber mais, escreva para contato@keytotwo.com.br.',
+        '**Autoridades:** podemos entregar dados quando a lei ou uma ordem judicial exigir, ou para defender direitos.',
+        '**Seu par:** o que você cria no espaço do casal (memórias, fotos, encontros, notas, respostas reveladas) é visto pelas duas contas. A conversa com o Kito e o que ele lembra são só seus. Na "Conversa difícil", o seu par vê o cartão que você aprovar e o que você escrever para ele, não o que você escreveu ao Kito. Não controlamos o que o seu par faz com o que vê, como uma captura de tela.',
+        '**Outras pessoas:** se você enviar a foto ou falar de alguém, tenha a autorização dessa pessoa quando ela for necessária. Quem aparece no app e quer a retirada pode escrever para contato@keytotwo.com.br.',
       ] },
-      { title: 'Por quanto tempo guardamos', paragraphs: [[
-        'Enquanto a conta existir.',
-        '"Entender o que sinto": apagada ao começar uma conversa nova, depois de 30 dias sem uso, ao mudar de casal e com a conta.',
-        '"Conversa difícil": os lados e os cartões só enquanto a conversa está aberta.',
-        'Notificações dentro do app: 90 dias.',
-        'Registros de cobrança: pelo prazo exigido por lei.',
-      ]] },
+      { title: 'Por quanto tempo guardamos', paragraphs: [
+        [
+          '**Conta, perfil, o que vocês criam e uso do app:** enquanto a conta existir.',
+          '**Conversa com o Kito:** até você começar uma conversa nova, ficar 30 dias sem usar, mudar ou encerrar o casal ou excluir a conta.',
+          '**O que o Kito lembra:** até você apagar, retirar o aceite da IA, mudar ou encerrar o casal ou excluir a conta. Começar uma conversa nova não apaga. Com a lembrança desligada ou sem o Pro, o Kito para de usar e de guardar, e os trechos ficam na lista para você ver e apagar.',
+          '**"Conversa difícil":** o que cada um escreveu e os cartões, só enquanto a conversa está aberta. Depois, ficam o tema, as datas, as avaliações e os combinados que vocês salvaram na nota do casal.',
+          '**"Descobertas do Kito":** enquanto o casal estiver ativo no app.',
+          '**Sua opinião sobre o Kito:** enquanto a conta existir.',
+          '**Notificações dentro do app:** 7 dias depois de vistas; as não vistas, 30 dias.',
+          '**Relatórios de falhas:** 90 dias; depois disso, o Google começa a apagá-los.',
+          '**Registros de acesso:** o IP e os dados do aparelho, enquanto você estiver conectado naquele aparelho; as datas de entrada, enquanto forem necessárias para a segurança. Os dois, pelo prazo que a lei exigir.',
+          '**Registros de cobrança:** pelo prazo exigido por lei.',
+          '**Exceção:** mesmo depois da exclusão, podemos guardar o mínimo necessário para cumprir a lei ou nos defender em um processo, e só por esse tempo (LGPD, art. 16, I, e art. 7º, VI).',
+        ],
+      ] },
+      { title: 'Sair do casal', paragraphs: [
+        'Em Perfil do casal › Sair do casal, sem excluir a conta (a partir da versão 1.2.0 do app). As memórias, fotos, encontros e notas do casal ficam só com o seu par, inclusive as fotos que você enviou, e o seu primeiro nome ou apelido continua aparecendo para ele. São apagados as suas respostas, os check-ups, os pedidos entre vocês, as suas conquistas, as suas conversas com o Kito, o que ele lembra, a sua foto de perfil e as fotos dos seus desejos. A sua conta e o que é só seu continuam. O seu par não recebe notificação, mas vê que você saiu quando abre o app.',
+      ] },
       { title: 'Excluir a conta', paragraphs: [
-        'Pelo app, em Meu perfil › Excluir conta, ou pela página keytotwo.com.br/excluir-conta. São apagados a sua conta, o seu perfil, a sua foto e as suas respostas. Se o seu par continuar no app, as memórias, fotos e encontros do casal ficam com ele, inclusive as fotos que você enviou. Se não houver par, o espaço do casal inteiro é apagado. Excluir a conta não cancela a assinatura: cancele nos ajustes da App Store ou do Google Play.',
+        'Pelo app, em Meu perfil › Excluir conta, ou pela página keytotwo.com.br/excluir-conta. São apagados a sua conta, o seu perfil, a sua foto, as suas respostas, as suas conversas com o Kito e o que ele lembra. Se o seu par continuar no app, as memórias, fotos e encontros do casal ficam com ele, inclusive as fotos que você enviou, e o seu primeiro nome ou apelido continua aparecendo para ele. Se não houver par, o espaço do casal inteiro é apagado. Excluir a conta não cancela a assinatura: cancele nos ajustes da App Store ou do Google Play.',
+      ] },
+      { title: 'Segurança', paragraphs: [
+        'Vale o que está na seção Segurança, acima. Cuidamos dos seus dados, mas nenhum sistema é totalmente seguro. Proteja a sua senha e o seu aparelho: quem os usa pode ver o que está no app.',
       ] },
       { title: 'Idade', paragraphs: [
-        'O app é para maiores de 18 anos.',
+        'O app é para maiores de 18 anos. Pedimos a data de nascimento para conferir. Se soubermos que uma conta é de menor de idade, ela será encerrada.',
       ] },
       { title: 'Seus direitos', paragraphs: [
-        `Os mesmos da seção Seus direitos, acima (acesso, correção, portabilidade, exclusão, revogação do consentimento e informação sobre compartilhamento), pelo ${company.email}.`,
+        'Os mesmos da seção Seus direitos, acima (acesso, correção, portabilidade, exclusão, revogação do consentimento e informação sobre compartilhamento), pelo contato@keytotwo.com.br. Podemos confirmar a sua identidade antes de atender. Não entregamos a você o que é só do seu par, e um pedido pode ser recusado quando a lei permitir; nesse caso, explicamos o motivo.',
       ] },
     ] },
     { title: 'Alterações desta política', id: 'alteracoes', paragraphs: [
-      'Esta política tem versão e data, indicadas no topo da página. Se ela mudar de forma relevante, avisaremos no site e, quando for o caso, por e-mail.',
+      'Esta política tem versão e data, indicadas no topo da página. Se ela mudar de forma relevante, avisaremos no site e, quando for o caso, por e-mail ou no app. Quando a mudança afetar algo que depende do seu consentimento, como a empresa que fornece a IA do Kito, o app pedirá um novo aceite antes.',
     ] },
     { title: 'Contato', id: 'contato', paragraphs: [
       `Dúvidas e pedidos sobre dados pessoais: ${company.email}.`,

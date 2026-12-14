@@ -3,11 +3,20 @@ import { Link } from 'react-router'
 import type { LegalBlock, LegalContent } from '../../content/legal'
 import { BackLink } from '../ui/BackLink'
 
+// **negrito** e [link](/caminho) dentro do texto; o resto sai como está.
+function Inline({ text }: { text: string }) {
+  return text.split(/(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))/).map((piece, index) => {
+    const link = piece.match(/^\[(.+)\]\((.+)\)$/)
+    if (link) return <Link key={index} className="inline-link" to={link[2]}>{link[1]}</Link>
+    return piece.startsWith('**') ? <strong key={index}>{piece.slice(2, -2)}</strong> : piece
+  })
+}
+
 // Um bloco string é um parágrafo; uma lista de strings, uma lista com marcadores.
 function Blocks({ blocks }: { blocks: readonly LegalBlock[] }) {
   return blocks.map(block => typeof block === 'string'
-    ? <p key={block}>{block}</p>
-    : <ul key={block.join('|')} className="legal-list">{block.map(item => <li key={item}>{item}</li>)}</ul>)
+    ? <p key={block}><Inline text={block} /></p>
+    : <ul key={block.join('|')} className="legal-list">{block.map(item => <li key={item}><Inline text={item} /></li>)}</ul>)
 }
 
 // Texto jurídico versionado: versão e data no topo, índice das seções e, no fim, os outros documentos.
