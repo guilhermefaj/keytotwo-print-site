@@ -40,7 +40,8 @@ export function productForPath(pathname: string): Product | undefined {
 }
 export function shareImage(pathname: string) {
   const path = pathname.replace(/\/+$/, '') || '/'
-  if (path === '/app') return { url: new URL('/media/app/og_image.png', siteConfig.origin).href, alt: 'O app que cuida da relação, um dia de cada vez: lista de espera do app KeyToTwo, que chega em janeiro de 2027' }
+  // O ?v= faz o WhatsApp e as redes buscarem a imagem nova (beta aberto, 2026-12-14), não a guardada da lista de espera.
+  if (path === '/app') return { url: new URL('/media/app/og_image.png?v=20261214', siteConfig.origin).href, alt: 'O app que cuida da relação, um dia de cada vez: beta aberto do app KeyToTwo, no iPhone e no Android' }
   const product = productForPath(path)
   const code = product ? product.code.toLowerCase() : path === '/gratuitos' ? 'g001' : 'p001'
   return {

@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from './fixtures/test'
+import { cookieChoiceKey, expect, test, type Page } from './fixtures/test'
 
-// keytotwo.com.br/app (2026-11-30): a página do app KeyToTwo e a lista de espera. A api é simulada aqui; o contrato do
+// keytotwo.com.br/app (2026-11-30): a página do app KeyToTwo, em beta aberto desde 2026-12-14 (os botões de baixar e os
+// passos de quem recebeu o convite), e o aviso do lançamento no fim. A api é simulada aqui; o contrato do
 // POST /app-waitlist está em supabase/functions/tests/waitlist-routes.test.ts e o banco em 30_lista_espera_app.
 // APP_WAITLIST_CAPTURE=1 grava as telas em .maestri/design-review/app-lista/ para a revisão visual.
 const capture = process.env.APP_WAITLIST_CAPTURE === '1'
@@ -24,22 +25,28 @@ async function fillValid(page: Page) {
 
 test('a página tem os textos do kit, o título, a descrição e a imagem de compartilhamento', async ({ page }) => {
   await page.goto('/app')
-  await expect(page).toHaveTitle('App KeyToTwo: lista de espera | KeyToTwo')
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^O app que cuida da relação, um dia de cada vez\./)
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/media\/app\/og_image\.png$/)
+  await expect(page).toHaveTitle('App KeyToTwo para casais: beta aberto | KeyToTwo')
+  const description = 'O app que cuida da relação, um dia de cada vez. Perguntas, encontros e conversas para casais. Baixe o beta aberto no iPhone e no Android.'
+  for (const meta of ['meta[name="description"]', 'meta[property="og:description"]']) await expect(page.locator(meta)).toHaveAttribute('content', description)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/media\/app\/og_image\.png\?v=20261214$/)
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /beta aberto/)
+  await expect(page.locator('.app-badge')).toHaveText('Beta aberto')
+  // nada do tempo da lista de espera sobrou, nem no código-fonte (a política continua com a seção dela)
+  expect(await (await page.request.get('/app')).text()).not.toMatch(/janeiro de 2027|lista de espera/i)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O app que cuida da relação, um dia de cada vez.')
   await expect(page.locator('h1 mark')).toHaveText('um dia de cada vez.')
-  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Use antes de todo mundo.']) {
+  for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'Recebeu um convite?', 'Baixe o app.', 'Prefere esperar o lançamento?']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
-  for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Quando chega?', 'Como funciona a dois?', 'Quanto custa?']) {
+  for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Já posso usar?', 'O que é o beta?', 'Como instalo no iPhone?', 'Como funciona a dois?', 'Quanto custa?']) {
     await expect(page.getByRole('heading', { level: 3, name })).toBeVisible()
   }
-  // os dois botões do topo levam ao formulário: o grupo só vem depois do cadastro, e o link dele nunca está na página.
-  // O do grupo leva ao aviso #grupo, que diz isso; o topo também avisa.
-  await expect(page.getByRole('link', { name: 'Entrar na lista de espera' }).first()).toHaveAttribute('href', '#lista')
+  await expect(page.locator('.app-steps li')).toHaveText(['1Baixe o app no seu celular.', '2Crie a sua conta.', '3Digite o código que o seu par mandou.'])
+  await expect(page.locator('.app-feature .app-tag')).toHaveText(['Início', 'Encontros', 'Cuidar', 'Nós'])
+  await expect(page.getByText('Toda semana, ideias de encontro. Vocês escolhem e vivem juntos.')).toBeVisible()
+  // o grupo só vem depois do cadastro, e o link dele nunca está na página: o do topo leva ao aviso #grupo, que diz isso
   await expect(page.getByRole('link', { name: 'Grupo no WhatsApp' })).toHaveAttribute('href', '#grupo')
-  await expect(page.getByText('O grupo no WhatsApp é liberado depois do cadastro.')).toBeVisible()
+  await expect(page.locator('.app-hero')).toContainText('Grupo no WhatsApp: liberado depois do cadastro, no fim da página.')
   await expect(page.locator('#lista #grupo')).toContainText('Acesso ao grupo no WhatsApp')
   await expect(page.locator('#lista #grupo')).toContainText('Liberado assim que você entrar na lista.')
   expect(await page.content()).not.toContain('chat.whatsapp.com')
@@ -47,13 +54,72 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   await expect(page.locator('.desktop-nav').getByRole('link', { name: 'App', exact: true })).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('.app-stickers li')).toHaveCount(8)
   // E tem mais: logo depois de "O que tem no app", 7 cartões com os prints carregados sob demanda
-  expect(await page.locator('main > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby')))).toEqual(['app-titulo', 'app-casas', 'app-mais', 'app-figurinhas', 'app-kito', 'app-lista', 'app-perguntas'])
+  expect(await page.locator('main > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby')))).toEqual(['app-titulo', 'app-convite', 'app-casas', 'app-mais', 'app-figurinhas', 'app-kito', 'app-baixar', 'app-perguntas', 'app-lista'])
   const cards = page.locator('#mais-cartoes > li')
   await expect(cards.locator('h3')).toHaveText(['Sobre o seu par', 'Lista de desejos', 'Notas', 'Check-up da semana', 'Retrospectiva do mês', 'Conquistas', 'Pontos e chaves'])
   await expect(cards.locator('.app-more-tag')).toHaveText(['Conhecer o par', 'Conhecer o par', 'Conhecer o par', 'A rotina de vocês', 'A rotina de vocês', 'Jogar junto', 'Jogar junto'])
   expect(await cards.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('src')))).toEqual(
     ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => `/media/app/clips/screen_${name}.mp4${kit(name)}`))
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
+})
+
+// Beta aberto (2026-12-14): quem chega pelo convite do par instala na hora, no celular.
+const testFlight = 'https://testflight.apple.com/join/rVUXVQfQ'
+const playStore = 'https://play.google.com/store/apps/details?id=br.com.keytotwo.app'
+const agents = {
+  ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  android: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+}
+const background = (page: Page, os: 'ios' | 'android') => page.locator(`.app-hero .app-download-${os}`).evaluate(button => getComputedStyle(button).backgroundColor)
+
+for (const [os, width, height, first] of [['ios', 375, 553, 'Baixar no iPhone'], ['android', 360, 640, 'Baixar no Android']] as const) {
+  test.describe(`baixar no celular: ${os}`, () => {
+    test.use({ viewport: { width, height }, isMobile: true, hasTouch: true, userAgent: agents[os] })
+    test('o botão do sistema da pessoa vem primeiro e em destaque, os dois aparecem sem rolar e o aviso de cookies não cobre', async ({ page }) => {
+      // primeira visita: sem a escolha que os testes já trazem feita
+      await page.addInitScript(key => localStorage.removeItem(key), cookieChoiceKey)
+      await page.goto('/app')
+      const buttons = page.locator('.app-hero .app-download-buttons a')
+      await expect(buttons).toHaveCount(2)
+      const boxes = await buttons.evaluateAll(links => links.map(link => ({ text: link.textContent!.trim(), top: link.getBoundingClientRect().top, bottom: link.getBoundingClientRect().bottom })))
+      expect(boxes.sort((a, b) => a.top - b.top)[0].text).toBe(first)
+      expect(Math.max(...boxes.map(box => box.bottom))).toBeLessThanOrEqual(height)
+      const other = os === 'ios' ? 'android' : 'ios'
+      expect(await background(page, os)).toBe('rgb(16, 44, 53)')
+      expect(await background(page, other)).toBe('rgb(255, 255, 255)')
+      // o aviso de cookies espera enquanto os botões estão na tela, e entra quando a pessoa passa deles
+      if (withApi()) {
+        await page.waitForTimeout(600)
+        await expect(page.locator('.cookie-notice')).toHaveCount(0)
+        await page.locator('#app-convite').evaluate(title => title.scrollIntoView({ block: 'start' }))
+        await expect(page.locator('.cookie-notice')).toBeVisible()
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await expect(page.locator('.cookie-notice')).toHaveCount(0)
+      }
+      await noHorizontalScroll(page)
+    })
+  })
+}
+
+test('baixar no computador: os dois botões com o mesmo peso e links comuns sem JavaScript', async ({ page, browser, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/app')
+  for (const place of ['.app-hero', '.app-cta']) {
+    const links = page.locator(`${place} .app-download-buttons a`)
+    await expect(links).toHaveText(['Baixar no iPhone', 'Baixar no Android'])
+    expect(await links.evaluateAll(list => list.map(link => link.getAttribute('href')))).toEqual([testFlight, playStore])
+    // sem abrir outra aba: o navegador de dentro do WhatsApp e do Instagram segue o link comum
+    expect(await links.evaluateAll(list => list.map(link => link.getAttribute('target')))).toEqual([null, null])
+  }
+  expect(await background(page, 'ios')).toBe(await background(page, 'android'))
+  // cada botão conta separado nas Visitas, com o lugar dele na página
+  expect(await page.locator('.app-download-buttons a').evaluateAll(list => list.map(link => link.getAttribute('data-medir')))).toEqual(['Baixar no iPhone (topo)', 'Baixar no Android (topo)', 'Baixar no iPhone (fim)', 'Baixar no Android (fim)'])
+  const plain = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 640 } })
+  const still = await plain.newPage()
+  await still.goto(`${baseURL}/app`)
+  await expect(still.locator('.app-hero').getByRole('link', { name: 'Baixar no iPhone' })).toHaveAttribute('href', testFlight)
+  await expect(still.locator('.app-hero').getByRole('link', { name: 'Baixar no Android' })).toBeInViewport({ ratio: 1 })
+  await plain.close()
 })
 
 // As telas aparecem inteiras, num iPhone (AppShot): o vídeo cobre a tela do celular. Nas quatro casas, o celular fica
@@ -170,10 +236,11 @@ test('no computador, as telas à vista tocam sozinhas, uma de cada vez e se reve
   expect(await page.locator('.app-feature-conversas .app-phone').evaluate(phone => (phone as HTMLElement).style.getPropertyValue('--tilt-y'))).not.toBe('')
   await finish(page, 2)
   await expect.poll(() => page.locator('.app-feature-conversas video').evaluate(video => (video as HTMLVideoElement).currentTime)).toBeLessThan(2)
-  expect(await playingNow(page)).toEqual([2])
+  // (entre o fim e o recomeço o navegador pausa o vídeo por um instante: espera em vez de conferir um instante só)
+  await expect.poll(() => playingNow(page)).toEqual([2])
   // o mouse sai: a tela termina o vídeo e o revezamento segue para a próxima
   await page.mouse.move(8, 8)
-  expect(await playingNow(page)).toEqual([2])
+  await expect.poll(() => playingNow(page)).toEqual([2])
   await finish(page, 2)
   await expect.poll(() => playingNow(page)).toEqual([3])
   // o carrossel à vista (as casas saem): o primeiro cartão toca sozinho
@@ -280,8 +347,11 @@ const kitos = (page: Page) => page.locator('.kito').evaluateAll(elements => elem
 test('o Kito é nítido, anima 3 vezes quando aparece e para; com "reduzir movimento", fica na pose parada', async ({ page }) => {
   await page.goto('/app')
   await scrollThrough(page)
-  await expect.poll(async () => (await kitos(page)).map(kito => kito.iterations)).toEqual([3, 3, 3])
-  const animated = await kitos(page)
+  await expect.poll(async () => (await kitos(page)).map(kito => kito.iterations)).toEqual([3, 3, 3, null])
+  // o do aviso do lançamento é só a pose parada (o kit não tem tira dele)
+  const [waiting, ...rest] = (await kitos(page)).reverse()
+  expect(waiting).toMatchObject({ file: 'kito/kito_thinking.webp', rendering: 'pixelated' })
+  const animated = rest.reverse()
   expect(animated.map(kito => kito.file)).toEqual(['kito/motion/kito_wave_strip.webp', 'kito/motion/kito_sparkle_strip.webp', 'kito/motion/kito_megaphone_talk_strip.webp'])
   expect(animated.every(kito => kito.rendering === 'pixelated' && kito.duration === 900)).toBe(true)
   // nunca o Kito de frente com olhos de coração (kito_heart): ele nem está no kit
@@ -298,7 +368,7 @@ test('o Kito é nítido, anima 3 vezes quando aparece e para; com "reduzir movim
   await page.reload()
   await scrollThrough(page)
   const still = await kitos(page)
-  expect(still.map(kito => kito.file)).toEqual(['kito/kito_waving.webp', 'kito/kito_celebrating.webp', 'kito/kito_megaphone.webp'])
+  expect(still.map(kito => kito.file)).toEqual(['kito/kito_waving.webp', 'kito/kito_celebrating.webp', 'kito/kito_megaphone.webp', 'kito/kito_thinking.webp'])
   expect(still.every(kito => kito.iterations === null && kito.rendering === 'pixelated')).toBe(true)
   expect(await page.locator('.is-waiting').count()).toBe(0)
 })
@@ -453,7 +523,7 @@ test('o formulário confere os campos antes de enviar, com as mensagens do kit',
   await page.route('**/functions/v1/api/app-waitlist', route => { posts++; return route.fulfill({ json: { community_url: INVITE } }) })
   await page.setViewportSize({ width: 360, height: 760 })
   await page.goto('/app')
-  const submit = page.locator('#lista').getByRole('button', { name: 'Entrar na lista de espera' })
+  const submit = page.locator('#lista').getByRole('button', { name: 'Quero ser avisado do lançamento' })
 
   await submit.click()
   await expect(page.getByText('Escreva seu nome.')).toBeVisible()
@@ -488,7 +558,7 @@ test('envio: grava pela api com a origem do link e mostra a confirmação com o 
   await page.goto('/app?utm_source=instagram&utm_medium=bio&utm_campaign=lista')
   await fillValid(page)
   if (capture) await page.locator('#lista').screenshot({ path: `${shots}/formulario-360.png` })
-  const submit = page.locator('#lista').getByRole('button', { name: 'Entrar na lista de espera' })
+  const submit = page.locator('#lista').getByRole('button', { name: 'Quero ser avisado do lançamento' })
   await submit.click()
   await expect(page.locator('#lista').getByRole('button', { name: 'Enviando…' })).toBeDisabled()
   await expect(page.getByRole('heading', { name: 'Você está na lista!' })).toBeFocused()
@@ -533,7 +603,7 @@ test('envio que falha mostra o aviso do kit e deixa tentar de novo; sem o convit
     : route.fulfill({ json: { community_url: null } }))
   await page.goto('/app')
   await fillValid(page)
-  const submit = page.locator('#lista').getByRole('button', { name: 'Entrar na lista de espera' })
+  const submit = page.locator('#lista').getByRole('button', { name: 'Quero ser avisado do lançamento' })
   await submit.click()
   await expect(page.getByRole('alert').filter({ hasText: 'Não deu para entrar na lista agora. Tente de novo em instantes.' })).toBeVisible()
   await expect(submit).toBeEnabled()

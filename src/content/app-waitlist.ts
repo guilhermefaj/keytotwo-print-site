@@ -1,6 +1,7 @@
-// Página do app KeyToTwo e lista de espera (keytotwo.com.br/app, responsável, 2026-11-30). Textos e arquivos do kit
-// site/waitlist/ do repositório keytotwo-app (README e preview.html), com os mesmos nomes em /media/app. Textos curtos,
-// uma ideia por linha. Em janeiro de 2027 a mesma página vira a de download do app.
+// Página do app KeyToTwo (keytotwo.com.br/app, responsável, 2026-11-30). Textos e arquivos do kit site/waitlist/ do
+// repositório keytotwo-app (README e preview.html), com os mesmos nomes em /media/app. Textos curtos, uma ideia por
+// linha. Desde 2026-12-14 o app está em beta aberto: a página é a de baixar o app e o destino do convite que uma pessoa
+// manda ao par; a lista de espera virou o aviso do lançamento, no fim da página.
 const media = (path: string) => `/media/app/${path}`
 // Kit 1.1.0 do app (prints e vídeos de 2026-12-10, keytotwo-app daf8c50): os arquivos têm os mesmos nomes de antes e
 // /media fica 1 hora em cache (nginx.conf), então o ?v= faz o navegador buscar o vídeo e o pôster novos juntos, sem o
@@ -16,22 +17,39 @@ export const appKito = {
   wave: { id: 'wave', strip: media('kito/motion/kito_wave_strip.webp'), still: media('kito/kito_waving.webp') },
   sparkle: { id: 'sparkle', strip: media('kito/motion/kito_sparkle_strip.webp'), still: media('kito/kito_celebrating.webp') },
   megaphone: { id: 'megaphone', strip: media('kito/motion/kito_megaphone_talk_strip.webp'), still: media('kito/kito_megaphone.webp') },
+  // Sem tira no kit: só a pose parada, que pula com o toque e com o cadastro (formulário do lançamento, 2026-12-14).
+  thinking: { id: 'thinking', strip: media('kito/kito_thinking.webp'), still: media('kito/kito_thinking.webp') },
 } as const
 export type KitoArt = typeof appKito[keyof typeof appKito]
 
+// Beta aberto (responsável, 2026-12-14): no iPhone, pelo TestFlight (o app ainda não está na App Store, então nada de
+// selo oficial); no Android, pelo teste aberto da Play Store. `medir` é o rótulo do clique nas Visitas (src/lib/visits.ts).
+export const appDownload = {
+  options: [
+    { os: 'ios', label: 'Baixar no iPhone', href: 'https://testflight.apple.com/join/rVUXVQfQ' },
+    { os: 'android', label: 'Baixar no Android', href: 'https://play.google.com/store/apps/details?id=br.com.keytotwo.app' },
+  ],
+  note: 'Grátis para baixar. No iPhone, instale antes o TestFlight, o app de testes da Apple.',
+  // No lugar do antigo "Use antes de todo mundo.", os dois botões de novo.
+  again: { title: 'Baixe o app.' },
+} as const
+
 export const appHero = {
-  badge: 'Chega em janeiro de 2027',
+  badge: 'Beta aberto',
   title: 'O app que cuida da relação,',
   highlight: 'um dia de cada vez.',
   lead: 'Perguntas, encontros e conversas para vocês dois, com o Kito ajudando no caminho.',
-  primary: 'Entrar na lista de espera',
-  // O grupo só vem depois do cadastro (README do kit): este botão também leva ao formulário.
+  // O link do grupo leva ao aviso do formulário (#grupo), no fim da página: o convite só aparece depois do cadastro.
   group: 'Grupo no WhatsApp',
-  note: 'Avisamos por e-mail quando o app sair.',
-  // O botão do grupo leva ao aviso do formulário (#grupo): o convite só aparece depois do cadastro (README do kit).
-  groupNote: 'O grupo no WhatsApp é liberado depois do cadastro.',
+  groupNote: 'liberado depois do cadastro, no fim da página.',
   screen: { src: screen('screen_home'), alt: 'Tela Início do app KeyToTwo, com a pergunta do dia' },
   star: media('kito/peach_star.webp'),
+}
+
+// Quem chega pelo convite do par (responsável, 2026-12-14).
+export const appInvite = {
+  title: 'Recebeu um convite?',
+  steps: ['Baixe o app no seu celular.', 'Crie a sua conta.', 'Digite o código que o seu par mandou.'],
 }
 
 // Telas em movimento (README do kit, "Telas em movimento", 2026-11-30): cada print das seções "O que tem no app" e
@@ -46,8 +64,8 @@ export const appFeatures = {
   text: 'Quatro casas, cada uma com um jeito de cuidar da relação.',
   items: [
     { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: screen('screen_home'), clip: clip('screen_home'), label: 'Luana responde a pergunta do dia e vê a resposta do Guilherme' },
-    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Toda semana, cartas com encontros. Vocês escolhem e vivem juntos.', src: screen('screen_journey'), clip: clip('screen_journey'), label: 'Luana vira as cartas da semana e vota num encontro' },
-    { id: 'conversas', tag: 'Conversas', title: 'Falar sem virar briga', text: 'Conte ao Kito o que pesa. Ele ajuda a dizer isso ao seu par.', src: screen('screen_talks'), clip: clip('screen_talks'), label: 'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme' },
+    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Toda semana, ideias de encontro. Vocês escolhem e vivem juntos.', src: screen('screen_journey'), clip: clip('screen_journey'), label: 'Luana vira as cartas da semana e vota num encontro' },
+    { id: 'conversas', tag: 'Cuidar', title: 'Falar sem virar briga', text: 'Conte ao Kito o que pesa. Ele ajuda a dizer isso ao seu par.', src: screen('screen_talks'), clip: clip('screen_talks'), label: 'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme' },
     { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: screen('screen_moments'), clip: clip('screen_moments'), label: 'A linha do tempo com os momentos do casal' },
   ],
 } as const
@@ -105,14 +123,14 @@ export const appKitoBand = {
 }
 
 export const appWaitlist = {
-  // Sem gênero (responsável, 2026-12-01; antes, "Seja dos primeiros a usar.").
-  title: 'Use antes de todo mundo.',
-  text: 'Entre na lista e receba o aviso do lançamento.',
+  // Deixou de ser a ação principal com o beta aberto (responsável, 2026-12-14; antes, "Use antes de todo mundo.").
+  title: 'Prefere esperar o lançamento?',
+  text: 'Deixe seu e-mail e avisamos quando o app sair do beta.',
   name: { label: 'Seu nome', placeholder: 'Ex.: Ana' },
   email: { label: 'Seu e-mail', placeholder: 'voce@email.com' },
   // Mudou este texto, muda waitlistConsentVersion (supabase/functions/_shared/waitlist-rules.ts).
   consent: 'Aceito receber por e-mail o aviso de lançamento e novidades do KeyToTwo.',
-  submit: 'Entrar na lista de espera',
+  submit: 'Quero ser avisado do lançamento',
   submitting: 'Enviando…',
   note: 'Só usamos seu e-mail para isso.',
   privacy: { label: 'Privacidade', href: '/privacidade#lista-de-espera' },
@@ -140,7 +158,9 @@ export const appWaitlist = {
 export const appFaq = {
   title: 'Perguntas',
   items: [
-    { question: 'Quando chega?', answer: 'Em janeiro de 2027. Agora estamos em testes e melhorias.' },
+    { question: 'Já posso usar?', answer: 'Sim. O app está em beta aberto, no iPhone e no Android, no Brasil.' },
+    { question: 'O que é o beta?', answer: 'O app já funciona, mas ainda estamos melhorando. Se algo travar, conte para a gente.' },
+    { question: 'Como instalo no iPhone?', answer: 'Instale o TestFlight, da Apple. Depois toque em Baixar no iPhone e em Aceitar.' },
     { question: 'Como funciona a dois?', answer: 'Cada um usa no seu celular. Vocês se conectam com um código.' },
     { question: 'Quanto custa?', answer: 'Baixar é grátis. Há um plano Pro opcional, com mais recursos.' },
   ],
