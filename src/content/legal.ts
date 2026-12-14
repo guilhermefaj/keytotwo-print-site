@@ -42,7 +42,8 @@ export const company = {
 // você escreve vai para ela antes de você aceitar no app" (o arquivo dizia "Nada vai para ela…", mas a análise de uso leva o
 // primeiro nome e números de uso). A Política de reembolso não mudou e fica com a data dela.
 // Privacidade 2026-12-14, segunda mudança do dia: "Perfil" (gênero opcional, sem a pergunta de como conheceu o app) e
-// "Sobre mim", do cadastro novo da 1.2.0 (privacidade_app.md, commit 88e6c46). Os Termos não mudam.
+// "Sobre mim", do cadastro novo da 1.2.0, com as alergias em "Dados sensíveis" (privacidade_app.md, commit 6270abb).
+// Os Termos não mudam.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -471,6 +472,7 @@ const privacidade: LegalContent = {
           '**Conversas com o Kito e o que ele lembra:** só são tratados porque você escreve e envia, com o seu consentimento específico, dado no app antes de usar o Kito com IA. Você pode retirá-lo quando quiser em "Seus dados e a IA" › "Retirar meu aceite". Ao retirar, o que o Kito lembra é apagado.',
           '**"Descobertas do Kito":** têm um aceite próprio, das duas pessoas, que cada uma retira na tela delas.',
           '**Check-up da semana:** o item "Vida íntima" só entra se as duas pessoas aceitarem, e não vai para a IA. O item "Fé" só entra se um de vocês ligar. Vocês podem desligar os dois quando quiserem.',
+          '**Alergias e cuidados, em "Sobre mim":** só existem se você escrever. Só você e seu par veem, não vão para a IA, e você pode apagar quando quiser.',
         ],
         'Sem esses consentimentos, o resto do app continua funcionando.',
       ] },
