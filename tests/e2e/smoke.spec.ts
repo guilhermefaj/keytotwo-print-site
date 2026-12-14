@@ -114,12 +114,13 @@ test('textos jurídicos: versão no topo, índice das seções e identificação
 // Privacidade, nos mesmos endereços que o app abre, e a página pública de exclusão da conta, lidos no celular (360 px).
 // Os trechos [conferir] dos rascunhos entraram em 2026-12-02, depois da confirmação do responsável (a limitação de
 // responsabilidade era só uma nota, sem texto). Nenhuma nota de rascunho vai para a página.
+// Em 2026-12-14, a seção inteira passou a ser a cópia dos textos do app para a 1.2.0, com os negritos e o link.
 test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a conta', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
-  for (const [route, version, parts] of [
-    ['/termos', 'Versão de 1º de dezembro de 2026', ['1. O serviço', '2. Sua conta e o casal', '3. O Kito com IA', '4. Assinatura (Pro e Duo)', '5. O que você publica', '6. Disponibilidade e mudanças', '7. Encerramento', '8. Lei e foro']],
-    ['/privacidade', 'Versão de 10 de dezembro de 2026', ['Quais dados o app trata', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Excluir a conta', 'Idade', 'Seus direitos']],
+  for (const [route, version, strong, parts] of [
+    ['/termos', 'Versão de 14 de dezembro de 2026', 18, ['1. O serviço', '2. Sua conta', '3. O espaço do casal', '4. O Kito e a inteligência artificial', '5. Planos e assinatura', '6. Pontos, chaves e conquistas', '7. O que você cria', '8. O que não é permitido', '9. A nossa marca', '10. Suspensão e encerramento', '11. Funcionamento e mudanças no app', '12. Até onde vai a nossa responsabilidade', '13. App Store e Google Play', '14. Mudanças nestes termos', '15. Regras gerais']],
+    ['/privacidade', 'Versão de 14 de dezembro de 2026', 44, ['Quais dados o app trata', 'A inteligência artificial do Kito', 'O que o Kito lembra', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Sair do casal', 'Excluir a conta', 'Segurança', 'Idade', 'Seus direitos']],
   ] as const) {
     await page.goto(route)
     await expect(page.locator('main time')).toHaveText(version)
@@ -127,15 +128,25 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
     await expect(page).toHaveURL(new RegExp(`${route}#app$`))
     const section = page.locator('section').filter({ has: page.locator('h2#app') })
     await expect(section.getByRole('heading', { level: 3 })).toHaveText([...parts])
-    await expect(page.locator('main')).not.toContainText(/conferir|rascunho|cláusulas-padrão/i)
+    // Nem nota interna nem marcação do arquivo (**, #, [texto](endereço)) na página. "conferir" agora faz parte do texto.
+    await expect(page.locator('main')).not.toContainText(/rascunho|notas? interna|para quem cuida do site|REVISAO_LEGAL|\*\*|#|\]\(/i)
+    await expect(section.locator('strong'), `negritos em ${route}`).toHaveCount(strong)
     expect(await noOverflow(), `sem rolagem de lado em ${route}`).toBe(true)
   }
   await expect(page.locator('#app ~ ul').first()).toContainText('Conta: e-mail, senha (só cifrada, nunca em texto)')
+  await expect(page.locator('main')).toContainText('Nada do que você escreve vai para ela antes de você aceitar no app.')
+  await expect(page.locator('#alteracoes + p')).toContainText('o app pedirá um novo aceite antes.')
+  // A Política de reembolso não mudou: a data dela não acompanha a dos Termos.
+  await page.goto('/reembolsos')
+  await expect(page.locator('main time')).toHaveText('Versão de 1º de dezembro de 2026')
+  await page.goto('/termos')
+  await page.locator('main section').getByRole('link', { name: 'Política de privacidade', exact: true }).click()
+  await expect(page).toHaveURL(/\/privacidade#app$/)
   // Kit 1.1.0 do app (2026-12-10): o check-in da semana virou check-up da semana, como na página /app.
   await expect(page.locator('#app ~ ul').first()).toContainText('lista de desejos, check-ups da semana, pedidos')
   await expect(page.locator('main')).not.toContainText(/check-ins?\b/i)
   await expect(page.locator('main')).toContainText('No site e na loja, não pedimos dados pessoais sensíveis.')
-  await expect(page.locator('main')).toContainText('Transferência internacional: esses operadores guardam dados fora do Brasil, com as garantias do art. 33 da LGPD.')
+  await expect(page.locator('main')).toContainText('Transferência internacional: com exceção do Supabase, esses fornecedores tratam dados fora do Brasil, conforme o art. 33 da LGPD')
 
   await page.locator('footer').getByRole('link', { name: 'Excluir conta do app' }).click()
   await expect(page).toHaveURL(/\/excluir-conta$/)
