@@ -37,8 +37,10 @@ export const company = {
 // Privacidade 2026-12-10: no app, os check-ins da semana viraram check-ups da semana (kit 1.1.0 do app, mesmo nome
 // da página /app; responsável). Só o nome muda, os dados são os mesmos.
 // Termos e Privacidade 2026-12-14: a seção App KeyToTwo inteira e, na Privacidade, Alterações desta política, copiadas
-// sem mudança de keytotwo-app/docs/legal (termos_app.md e privacidade_app.md, commit 6a2a9be; responsável). O app grava
-// o aceite deste texto: para mudar uma palavra, muda primeiro lá. A Política de reembolso não mudou e fica com a data dela.
+// de keytotwo-app/docs/legal (termos_app.md e privacidade_app.md, commit 6a2a9be; responsável). O app grava
+// o aceite deste texto: para mudar uma palavra, muda primeiro lá. Única diferença, pedida pelo responsável: "Nada do que
+// você escreve vai para ela antes de você aceitar no app" (o arquivo dizia "Nada vai para ela…", mas a análise de uso leva o
+// primeiro nome e números de uso). A Política de reembolso não mudou e fica com a data dela.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -436,7 +438,7 @@ const privacidade: LegalContent = {
         ],
       ] },
       { title: 'A inteligência artificial do Kito', paragraphs: [
-        'O Kito usa a inteligência artificial de uma empresa especializada. **Hoje, é a Anthropic**, dos Estados Unidos. Nada vai para ela antes de você aceitar no app.',
+        'O Kito usa a inteligência artificial de uma empresa especializada. **Hoje, é a Anthropic**, dos Estados Unidos. Nada do que você escreve vai para ela antes de você aceitar no app.',
         '**O que vai para a IA:**',
         [
           'Na conversa com o Kito, em "Antes de falar" e na "Conversa difícil": o que você escreve, as mensagens anteriores daquela conversa, o gênero das duas pessoas (para o Kito escrever certo) e, no Pro, o que o Kito lembra.',

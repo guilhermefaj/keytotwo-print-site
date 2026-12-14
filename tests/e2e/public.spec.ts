@@ -105,7 +105,9 @@ test.describe('conteúdo', () => {
         expect(text, `valor monetário em ${route}`).not.toMatch(/\b\d+[.,]\d{2}\b/)
       }
       expect(text, `promoção/parcelamento em ${route}`).not.toMatch(/por apenas|desconto|promo[çc][ãa]o|parcel|\d+\s?x\s?de/i)
-      expect(text, `depoimento/avaliação em ${route}`).not.toMatch(/depoimento|avalia[çc][õo]es|estrelas|★|⭐/i)
+      // Na Privacidade, "avaliações" são as da "Conversa difícil" do app, guardadas com os combinados (2026-12-14): só essa frase.
+      const reviews = text.replace('as avaliações e os combinados que vocês salvaram', '')
+      expect(reviews, `depoimento/avaliação em ${route}`).not.toMatch(/depoimento|avalia[çc][õo]es|estrelas|★|⭐/i)
       expect(text, `número de clientes em ${route}`).not.toMatch(/\d[\d.]*\+?\s*(clientes|casais|compradores|vendas|downloads)/i)
       // Produto com preço só na página do produto (preço aprovado, SEO 2026-10-22); avaliação nunca, sem relatos reais.
       if (!route.startsWith('/loja/')) expect(html, `JSON-LD de produto em ${route}`).not.toMatch(/"@type"\s*:\s*"(Product|Offer)"/)

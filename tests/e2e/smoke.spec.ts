@@ -134,6 +134,7 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
     expect(await noOverflow(), `sem rolagem de lado em ${route}`).toBe(true)
   }
   await expect(page.locator('#app ~ ul').first()).toContainText('Conta: e-mail, senha (só cifrada, nunca em texto)')
+  await expect(page.locator('main')).toContainText('Nada do que você escreve vai para ela antes de você aceitar no app.')
   await expect(page.locator('#alteracoes + p')).toContainText('o app pedirá um novo aceite antes.')
   // A Política de reembolso não mudou: a data dela não acompanha a dos Termos.
   await page.goto('/reembolsos')
