@@ -120,7 +120,7 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   for (const [route, version, strong, parts] of [
     ['/termos', 'Versão de 14 de dezembro de 2026', 18, ['1. O serviço', '2. Sua conta', '3. O espaço do casal', '4. O Kito e a inteligência artificial', '5. Planos e assinatura', '6. Pontos, chaves e conquistas', '7. O que você cria', '8. O que não é permitido', '9. A nossa marca', '10. Suspensão e encerramento', '11. Funcionamento e mudanças no app', '12. Até onde vai a nossa responsabilidade', '13. App Store e Google Play', '14. Mudanças nestes termos', '15. Regras gerais']],
-    ['/privacidade', 'Versão de 14 de dezembro de 2026', 44, ['Quais dados o app trata', 'A inteligência artificial do Kito', 'O que o Kito lembra', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Sair do casal', 'Excluir a conta', 'Segurança', 'Idade', 'Seus direitos']],
+    ['/privacidade', 'Versão de 14 de dezembro de 2026', 45, ['Quais dados o app trata', 'A inteligência artificial do Kito', 'O que o Kito lembra', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Sair do casal', 'Excluir a conta', 'Segurança', 'Idade', 'Seus direitos']],
   ] as const) {
     await page.goto(route)
     await expect(page.locator('main time')).toHaveText(version)
@@ -135,6 +135,9 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   }
   await expect(page.locator('#app ~ ul').first()).toContainText('Conta: e-mail, senha (só cifrada, nunca em texto)')
   await expect(page.locator('main')).toContainText('Nada do que você escreve vai para ela antes de você aceitar no app.')
+  // Cadastro novo da 1.2.0 (2026-12-14): gênero opcional e o que a pessoa conta de si.
+  await expect(page.locator('#app ~ ul').first()).toContainText('e, se você quiser, apelido, gênero e foto de perfil.')
+  await expect(page.locator('#app ~ ul').first()).toContainText('Sobre mim (tudo opcional): medidas, gostos, o que você não gosta, alergias e cuidados')
   await expect(page.locator('#alteracoes + p')).toContainText('o app pedirá um novo aceite antes.')
   // A Política de reembolso não mudou: a data dela não acompanha a dos Termos.
   await page.goto('/reembolsos')

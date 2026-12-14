@@ -41,6 +41,8 @@ export const company = {
 // o aceite deste texto: para mudar uma palavra, muda primeiro lá. Única diferença, pedida pelo responsável: "Nada do que
 // você escreve vai para ela antes de você aceitar no app" (o arquivo dizia "Nada vai para ela…", mas a análise de uso leva o
 // primeiro nome e números de uso). A Política de reembolso não mudou e fica com a data dela.
+// Privacidade 2026-12-14, segunda mudança do dia: "Perfil" (gênero opcional, sem a pergunta de como conheceu o app) e
+// "Sobre mim", do cadastro novo da 1.2.0 (privacidade_app.md, commit 88e6c46). Os Termos não mudam.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -424,7 +426,8 @@ const privacidade: LegalContent = {
       { title: 'Quais dados o app trata', paragraphs: [
         [
           '**Conta:** e-mail, senha (só cifrada, nunca em texto), datas de criação e de último acesso. Se você entra com o Google ou a Apple, também o nome e, no Google, a foto que eles compartilham.',
-          '**Perfil:** nome, apelido, data de nascimento, gênero (com a opção "Prefiro não informar"), como conheceu o app e foto de perfil (opcional).',
+          '**Perfil:** nome, data de nascimento e, se você quiser, apelido, gênero e foto de perfil. Quem criou a conta antes da versão 1.2.0 também informou como conheceu o app.',
+          '**Sobre mim** (tudo opcional): medidas, gostos, o que você não gosta, alergias e cuidados, e o que ajuda num dia ruim. Só você e seu par veem.',
           '**Casal:** a ligação entre as duas contas, a data de início, o tipo e a moradia da relação.',
           '**O que vocês criam:** respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ups da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
           '**Conversas com o Kito (IA):** o que você escreve na conversa com o Kito e na "Conversa difícil", as respostas dele e as "Descobertas do Kito" (antes, "Carta do Kito").',
