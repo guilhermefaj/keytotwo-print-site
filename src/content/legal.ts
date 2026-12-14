@@ -41,6 +41,9 @@ export const company = {
 // o aceite deste texto: para mudar uma palavra, muda primeiro lá. Única diferença, pedida pelo responsável: "Nada do que
 // você escreve vai para ela antes de você aceitar no app" (o arquivo dizia "Nada vai para ela…", mas a análise de uso leva o
 // primeiro nome e números de uso). A Política de reembolso não mudou e fica com a data dela.
+// Privacidade 2026-12-14, segunda mudança do dia: "Perfil" (gênero opcional, sem a pergunta de como conheceu o app) e
+// "Sobre mim", do cadastro novo da 1.2.0, com as alergias em "Dados sensíveis" (privacidade_app.md, commit 6270abb).
+// Os Termos não mudam.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
@@ -424,7 +427,8 @@ const privacidade: LegalContent = {
       { title: 'Quais dados o app trata', paragraphs: [
         [
           '**Conta:** e-mail, senha (só cifrada, nunca em texto), datas de criação e de último acesso. Se você entra com o Google ou a Apple, também o nome e, no Google, a foto que eles compartilham.',
-          '**Perfil:** nome, apelido, data de nascimento, gênero (com a opção "Prefiro não informar"), como conheceu o app e foto de perfil (opcional).',
+          '**Perfil:** nome, data de nascimento e, se você quiser, apelido, gênero e foto de perfil. Quem criou a conta antes da versão 1.2.0 também informou como conheceu o app.',
+          '**Sobre mim** (tudo opcional): medidas, gostos, o que você não gosta, alergias e cuidados, e o que ajuda num dia ruim. Só você e seu par veem.',
           '**Casal:** a ligação entre as duas contas, a data de início, o tipo e a moradia da relação.',
           '**O que vocês criam:** respostas das perguntas do dia, reações e comentários, memórias e fotos, encontros vividos com notas e comentários, notas, lista de desejos, check-ups da semana, pedidos e conversas de casal, pontos, chaves e conquistas.',
           '**Conversas com o Kito (IA):** o que você escreve na conversa com o Kito e na "Conversa difícil", as respostas dele e as "Descobertas do Kito" (antes, "Carta do Kito").',
@@ -468,6 +472,7 @@ const privacidade: LegalContent = {
           '**Conversas com o Kito e o que ele lembra:** só são tratados porque você escreve e envia, com o seu consentimento específico, dado no app antes de usar o Kito com IA. Você pode retirá-lo quando quiser em "Seus dados e a IA" › "Retirar meu aceite". Ao retirar, o que o Kito lembra é apagado.',
           '**"Descobertas do Kito":** têm um aceite próprio, das duas pessoas, que cada uma retira na tela delas.',
           '**Check-up da semana:** o item "Vida íntima" só entra se as duas pessoas aceitarem, e não vai para a IA. O item "Fé" só entra se um de vocês ligar. Vocês podem desligar os dois quando quiserem.',
+          '**Alergias e cuidados, em "Sobre mim":** só existem se você escrever. Só você e seu par veem, não vão para a IA, e você pode apagar quando quiser.',
         ],
         'Sem esses consentimentos, o resto do app continua funcionando.',
       ] },
