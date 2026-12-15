@@ -25,7 +25,7 @@ test('sem a chave de teste, fora do live, nada é medido', async ({ page }) => {
   test.skip(!withApi(), 'Precisa do build com a api (stage=test)')
   const batches = await api(page)
   await page.goto('/app')
-  await page.getByRole('link', { name: 'Entrar na lista de espera' }).first().click()
+  await page.getByRole('link', { name: 'Grupo no WhatsApp' }).click()
   await page.waitForTimeout(5_000)
   expect(batches).toEqual([])
 })
@@ -44,11 +44,18 @@ test('visitas: a entrada sai logo; a navegação, os cliques e a lista de espera
   // Pela navegação, sem recarregar: a mesma aba, a mesma visita.
   await page.locator('.desktop-nav').getByRole('link', { name: 'App', exact: true }).click()
   await expect(page).toHaveURL(/\/app$/)
-  await page.getByRole('link', { name: 'Entrar na lista de espera' }).first().click()
+  // Os dois botões de baixar contam separados, com o lugar na página (sem abrir a loja: a navegação é cancelada).
+  for (const name of ['Baixar no iPhone', 'Baixar no Android']) {
+    await page.locator('.app-hero').getByRole('link', { name }).evaluate(link => {
+      link.addEventListener('click', event => event.preventDefault(), { once: true })
+      ;(link as HTMLAnchorElement).click()
+    })
+  }
+  await page.getByRole('link', { name: 'Grupo no WhatsApp' }).click()
   await page.getByLabel('Seu nome').fill('Ana')
   await page.getByLabel('Seu e-mail').fill('ana@example.com')
   await page.getByRole('checkbox', { name: /Aceito receber por e-mail/ }).check()
-  await page.locator('#lista').getByRole('button', { name: 'Entrar na lista de espera' }).click()
+  await page.locator('#lista').getByRole('button', { name: 'Quero ser avisado do lançamento' }).click()
   await expect(page.getByRole('heading', { name: 'Você está na lista!' })).toBeVisible()
   // Entrar na lista manda o lote na hora.
   await expect.poll(() => batches.length).toBe(2)
@@ -57,7 +64,9 @@ test('visitas: a entrada sai logo; a navegação, os cliques e a lista de espera
   const events = second.e.map(event => [event.t, event.p, event.x ?? null, event.d ?? null])
   expect(events).toContainEqual(['click', '/', 'App', '/app'])
   expect(events).toContainEqual(['pageview', '/app', null, null])
-  expect(events).toContainEqual(['click', '/app', 'Entrar na lista de espera', '/app#lista'])
+  expect(events).toContainEqual(['click', '/app', 'Baixar no iPhone (topo)', 'testflight.apple.com'])
+  expect(events).toContainEqual(['click', '/app', 'Baixar no Android (topo)', 'play.google.com'])
+  expect(events).toContainEqual(['click', '/app', 'Grupo no WhatsApp', '/app#grupo'])
   const order = events.map(([type]) => type).filter(type => type !== 'scroll' && type !== 'click')
   expect(order).toEqual(['pageview', 'waitlist_start', 'waitlist_join'])
   // Nada do formulário vai junto: nem o nome, nem o e-mail.

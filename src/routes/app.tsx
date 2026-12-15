@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconLock } from '@tabler/icons-react'
+import { AppDownload, DeviceMark } from '../components/app/AppDownload'
 import { AppMore } from '../components/app/AppMore'
 import { AppShot } from '../components/app/AppShot'
 import { Kito } from '../components/app/Kito'
 import { WaitlistForm } from '../components/app/WaitlistForm'
-import { Icon } from '../components/ui/Icon'
-import { appFaq, appFeatures, appHero, appKito, appKitoBand, appStickers, appWaitlist } from '../content/app-waitlist'
+import { appDownload, appFaq, appFeatures, appHero, appInvite, appKito, appKitoBand, appStickers, appWaitlist } from '../content/app-waitlist'
 
-// keytotwo.com.br/app (responsável, 2026-11-30): apresenta o app KeyToTwo, que chega em janeiro de 2027, e leva à lista
-// de espera (#lista). Kit site/waitlist/ do repositório keytotwo-app. Regras da marca: o Kito sempre sobre branco, sem
+// keytotwo.com.br/app (responsável, 2026-11-30): apresenta o app KeyToTwo, em beta aberto desde 2026-12-14, com os
+// botões de baixar no iPhone e no Android. É também o endereço do convite que uma pessoa manda ao par: logo abaixo do
+// topo, os três passos de quem recebeu. O aviso do lançamento (#lista) fica no fim. Kit site/waitlist/ do repositório keytotwo-app. Regras da marca: o Kito sempre sobre branco, sem
 // forma colorida atrás; cortado só pela borda de um cartão ou por um elemento por cima (o iPhone do topo); sempre
 // nítido (.ktt-pixel); nunca de frente com olhos de coração. Com "reduzir movimento", nada se mexe.
 
@@ -41,21 +41,18 @@ function useReveal() {
 
 export default function AppPage() {
   const root = useReveal()
-  // O cadastro na lista faz o Kito do megafone pular e falar de novo.
+  // O cadastro no aviso do lançamento faz o Kito pular.
   const [cheer, setCheer] = useState(0)
   return <main ref={root} id="conteudo" tabIndex={-1} className="app-page">
+    <DeviceMark />
     <section className="app-hero" aria-labelledby="app-titulo">
       <div className="content-width app-hero-grid">
         <div className="app-hero-copy">
           <p className="app-badge">{appHero.badge}</p>
           <h1 id="app-titulo">{appHero.title} <mark>{appHero.highlight}</mark></h1>
           <p className="app-lead">{appHero.lead}</p>
-          <div className="app-actions">
-            <a className="ktt-button" href="#lista">{appHero.primary}</a>
-            <a className="ktt-button ktt-button--light" href="#grupo"><Icon component={IconLock} size={20} stroke={2.25} />{appHero.group}</a>
-          </div>
-          <p className="app-note">{appHero.note}</p>
-          <p className="app-note">{appHero.groupNote}</p>
+          <AppDownload place="topo" steps />
+          <p className="app-note"><a href="#grupo">{appHero.group}</a>: {appHero.groupNote}</p>
         </div>
         {/* O Kito espia por trás do iPhone: a moldura escura nunca fica atrás dele. */}
         <div className="app-hero-art" aria-hidden="true">
@@ -65,6 +62,15 @@ export default function AppPage() {
             <img className="app-iphone-screen" src={appHero.screen.src} width={720} height={1565} alt="" fetchPriority="high" decoding="async" />
           </div>
         </div>
+      </div>
+    </section>
+
+    <section className="page-section app-section app-invite" aria-labelledby="app-convite">
+      <div className="content-width">
+        <h2 id="app-convite">{appInvite.title}</h2>
+        <ol className="app-steps">
+          {appInvite.steps.map((step, index) => <li key={step}><span className="app-step-number" aria-hidden="true">{index + 1}</span>{step}</li>)}
+        </ol>
       </div>
     </section>
 
@@ -116,14 +122,13 @@ export default function AppPage() {
       </div>
     </section>
 
-    <section className="page-section app-section" aria-labelledby="app-lista">
+    <section className="page-section app-section" aria-labelledby="app-baixar">
       <div className="content-width">
-        <div className="app-cta" id="lista" data-reveal="">
-          <Kito art={appKito.megaphone} className="app-cta-kito" cheer={cheer} />
+        <div className="app-cta app-cta-download" data-reveal="">
+          <Kito art={appKito.megaphone} className="app-cta-kito" />
           <div className="app-cta-body">
-            <h2 id="app-lista">{appWaitlist.title}</h2>
-            <p className="app-cta-text">{appWaitlist.text}</p>
-            <WaitlistForm onDone={() => setCheer(count => count + 1)} />
+            <h2 id="app-baixar">{appDownload.again.title}</h2>
+            <AppDownload place="fim" />
           </div>
         </div>
       </div>
@@ -135,6 +140,17 @@ export default function AppPage() {
         <div className="app-faq">
           {appFaq.items.map(item => <div key={item.question} data-reveal=""><h3>{item.question}</h3><p>{item.answer}</p></div>)}
         </div>
+      </div>
+    </section>
+
+    <section className="page-section app-section app-launch" aria-labelledby="app-lista">
+      <div className="content-width app-launch-grid" id="lista">
+        <div>
+          <h2 id="app-lista">{appWaitlist.title}</h2>
+          <p className="app-cta-text">{appWaitlist.text}</p>
+          <Kito art={appKito.thinking} className="app-launch-kito" cheer={cheer} />
+        </div>
+        <WaitlistForm onDone={() => setCheer(count => count + 1)} />
       </div>
     </section>
   </main>

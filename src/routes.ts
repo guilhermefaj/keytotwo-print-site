@@ -23,7 +23,7 @@ export default [
     route('pedido/confirmacao', 'routes/pedido.confirmacao.tsx'),
   ]),
   route('ajuda', 'routes/ajuda.tsx'),
-  // O app KeyToTwo e a lista de espera (2026-11-30). Em janeiro de 2027, a mesma página vira a de download.
+  // O app KeyToTwo (2026-11-30): em beta aberto desde 2026-12-14, com os botões de baixar.
   route('app', 'routes/app.tsx'),
   route('blog', 'routes/blog.tsx'),
   // React Router forbids server loaders with no prerendered URLs in SPA mode.

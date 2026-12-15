@@ -7,10 +7,11 @@ import { readReferral } from '../../lib/referral'
 import { measure } from '../../lib/visits'
 import { readWaitlist, waitlistHoneypot, waitlistOrigin, waitlistOriginKeys, type WaitlistField } from '../../../supabase/functions/_shared/waitlist-rules'
 
-// Formulário da lista de espera do app (keytotwo.com.br/app#lista, 2026-11-30). Confere os campos com as mesmas regras
+// Formulário do aviso do lançamento do app (keytotwo.com.br/app#lista, 2026-11-30; a antiga lista de espera, no fim da
+// página desde o beta aberto, 2026-12-14). Confere os campos com as mesmas regras
 // da api (waitlist-rules.ts) antes de enviar e grava pelo POST /app-waitlist. Depois do cadastro, dá lugar à
 // confirmação e ao convite do grupo do WhatsApp, que só a api conhece (segredo da função). O aviso #grupo, no topo,
-// diz que o acesso ao grupo vem com o cadastro (o botão do grupo no topo da página leva até ele); depois do envio, o
+// diz que o acesso ao grupo vem com o cadastro (o link do grupo no topo da página leva até ele); depois do envio, o
 // mesmo #grupo vira a confirmação com o grupo liberado, o confete, o botão do convite e, embaixo, o convite para o par
 // pelo WhatsApp (2026-12-01).
 // Só nome, e-mail e o aceite: o celular e o tempo juntos saíram em 2026-12-01 (responsável).
@@ -151,7 +152,7 @@ export function WaitlistForm({ onDone }: { onDone?: () => void }) {
       <input id="lista-kito" name={waitlistHoneypot} type="text" tabIndex={-1} autoComplete="off" value={values[waitlistHoneypot]} onChange={event => set(waitlistHoneypot, event.target.value)} />
     </div>
     <p className="form-error app-waitlist-error" role="alert">{failed ? copy.errors.send : ''}</p>
-    <button className="ktt-button" type="submit" disabled={sending}>{sending ? copy.submitting : copy.submit}</button>
+    <button className="ktt-button ktt-button--light" type="submit" disabled={sending}>{sending ? copy.submitting : copy.submit}</button>
     <p className="app-waitlist-note">{copy.note} <a href={copy.privacy.href}>{copy.privacy.label}</a></p>
   </form>
 }
