@@ -87,15 +87,14 @@ for (const [os, width, height, first] of [['ios', 375, 553, 'Baixar no iPhone'],
       const other = os === 'ios' ? 'android' : 'ios'
       expect(await background(page, os)).toBe('rgb(16, 44, 53)')
       expect(await background(page, other)).toBe('rgb(255, 255, 255)')
-      // cada botão com o símbolo da loja dele; o passo a passo do iPhone vem logo abaixo, e no Android não aparece
+      // cada botão com o símbolo da loja dele; o passo a passo do iPhone vem logo abaixo, no Android também
       await expect(page.locator('.app-hero .app-download-ios svg.tabler-icon-brand-appstore')).toBeVisible()
       await expect(page.locator('.app-hero .app-download-android svg.tabler-icon-brand-google-play')).toBeVisible()
       const install = page.locator('.app-hero .app-install')
-      if (os === 'ios') {
-        await expect(install.locator('li p')).toHaveText(['Instale o TestFlight, o app de testes da Apple. Abrir o TestFlight na App Store', 'Volte aqui e toque em Baixar no iPhone.', 'No TestFlight, toque em Aceitar e em Instalar.'])
-        await expect(install.getByRole('link', { name: 'Abrir o TestFlight na App Store' })).toHaveAttribute('href', 'https://apps.apple.com/br/app/testflight/id899247664')
-      } else await expect(install).toBeHidden()
-      await expect(page.locator('.app-cta .app-iphone-only')).toBeVisible({ visible: os === 'ios' })
+      await expect(install).toBeVisible()
+      await expect(install.locator('li p')).toHaveText(['Instale o TestFlight, o app de testes da Apple. Abrir o TestFlight na App Store', 'Volte aqui e toque em Baixar no iPhone.', 'No TestFlight, toque em Aceitar e em Instalar.'])
+      await expect(install.getByRole('link', { name: 'Abrir o TestFlight na App Store' })).toHaveAttribute('href', 'https://apps.apple.com/br/app/testflight/id899247664')
+      await expect(page.locator('.app-cta .app-note')).toHaveText('Grátis para baixar. No iPhone, instale antes o TestFlight, o app de testes da Apple.')
       // o aviso de cookies espera enquanto os botões e os passos estão na tela, e entra quando a pessoa passa deles
       if (withApi()) {
         await page.waitForTimeout(600)

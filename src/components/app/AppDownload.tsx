@@ -30,7 +30,7 @@ export function AppDownload({ place, steps = false }: { place: string; steps?: b
         <Icon component={storeIcon[option.os]} size={24} stroke={2} />{option.label}
       </a>)}
     </div>
-    <p className="app-note">{appDownload.note}{!steps && <span className="app-iphone-only"> {iphone.short[0]}<a href={iphone.steps[0].link.href} data-medir={`${iphone.steps[0].link.label} (${place})`}>{iphone.short[1]}</a>{iphone.short[2]}</span>}</p>
+    <p className="app-note">{appDownload.note}{!steps && <span> {iphone.short[0]}<a href={iphone.steps[0].link.href} data-medir={`${iphone.steps[0].link.label} (${place})`}>{iphone.short[1]}</a>{iphone.short[2]}</span>}</p>
     {steps && <div className="app-install">
       <h2>{iphone.title}</h2>
       <ol>
