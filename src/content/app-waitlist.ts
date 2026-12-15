@@ -31,7 +31,7 @@ export const appDownload = {
   ],
   note: 'Grátis para baixar.',
   // O TestFlight é um app à parte, que a pessoa instala antes, e a página do convite dele é em inglês: o passo a passo
-  // fica logo abaixo dos botões do topo (responsável, 2026-12-14). No Android reconhecido, some: lá é só a Play Store.
+  // fica logo abaixo dos botões do topo (responsável, 2026-12-14), em todo aparelho, no Android também (2026-12-15).
   iphone: {
     // Onde o passo a passo não aparece (o cartão do fim), uma linha só, com o link.
     short: ['No iPhone, instale antes o ', 'TestFlight', ', o app de testes da Apple.'],
