@@ -54,7 +54,12 @@ export const appHero = {
   // O link do grupo leva ao aviso do formulário (#grupo), no fim da página: o convite só aparece depois do cadastro.
   group: 'Grupo no WhatsApp',
   groupNote: 'liberado depois do cadastro, no fim da página.',
-  screen: { src: screen('screen_home'), alt: 'Tela Início do app KeyToTwo, com a pergunta do dia' },
+  // O vídeo de lançamento (responsável, 2026-12-15): 720×1280, 66 s, com trilha (src/components/app/LaunchVideo.tsx).
+  video: {
+    src: media('clips/app_launch.mp4'),
+    poster: media('screens/app_launch.webp'),
+    label: 'Vídeo de apresentação do app KeyToTwo: pergunta do dia, sobre a pessoa, presentes, baralhos, Kito conselheiro, encontros, check-up e conquistas.',
+  },
   star: media('kito/peach_star.webp'),
 }
 

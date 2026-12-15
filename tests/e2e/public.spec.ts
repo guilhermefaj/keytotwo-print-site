@@ -5,6 +5,10 @@ import { publicPages } from '../../src/content/site'
 import { faq } from '../../src/content/faq'
 import { appFaq } from '../../src/content/app-waitlist'
 
+// Com "reduzir movimento": o vídeo do topo da /app toca sozinho e baixa aos poucos, e a rede nunca ficaria ociosa
+// (networkidle). O vídeo é testado em app-waitlist.spec.ts.
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 // Checks for the public sales pages, run against the prerendered build (build/client).
 // Stage-specific assertions follow the stage the build was made for (robots.txt tells which).
 const routes = ['/', '/entrar', '/carrinho', '/pagamento', '/meus-jogos', '/pedidos', '/conta', '/pedido/confirmacao', '/gratuitos', '/email/preferencias', '/auth/callback', '/auth/recover', '/ajuda', '/app', '/termos', '/reembolsos', '/privacidade', '/excluir-conta', '/loja', '/loja/colecao-fundadores', '/loja/rabisque-e-adivinhe', '/404']
