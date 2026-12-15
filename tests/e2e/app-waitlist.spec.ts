@@ -198,10 +198,11 @@ test('as telas em movimento: 11 vídeos com o print de pôster, sem som, sem con
   await page.goto('/app')
   const videos = page.locator('.app-shot video')
   await expect(videos).toHaveCount(11)
-  // antes de chegar perto, nem o pôster (no HTML, o navegador baixaria os 11 de uma vez); no topo, nada toca nem baixa
+  // antes de chegar perto, nem o pôster (no HTML, o navegador baixaria os 11 de uma vez); no topo, só o vídeo de lançamento toca e baixa
   expect(await page.locator('#mais video').evaluateAll(list => list.map(video => video.getAttribute('poster')))).toEqual(Array(7).fill(null))
+  await expect.poll(() => played(page)).toEqual(['app_launch.mp4'])
   await page.waitForTimeout(400)
-  expect(clips).toEqual([])
+  expect(clipFiles(clips)).toEqual(['app_launch.mp4'])
   await scrollThrough(page)
   await expect.poll(() => playingNow(page)).toEqual([])
   // quem chegou a tocar na rolagem passou a baixar (preload auto); os outros seguem sem baixar nada
@@ -256,7 +257,7 @@ test('no computador, as telas à vista tocam sozinhas, uma de cada vez e se reve
   await page.locator('#mais-cartoes').evaluate(element => element.scrollIntoView({ block: 'center' }))
   await expect.poll(() => playingNow(page)).toEqual([4])
   expect(await liveCards(page)).toEqual(['Sobre o seu par'])
-  expect(clipFiles(clips)).toEqual(['screen_about.mp4', 'screen_home.mp4', 'screen_journey.mp4', 'screen_moments.mp4', 'screen_talks.mp4'])
+  expect(clipFiles(clips)).toEqual(['app_launch.mp4', 'screen_about.mp4', 'screen_home.mp4', 'screen_journey.mp4', 'screen_moments.mp4', 'screen_talks.mp4'])
 
   // com "reduzir movimento", não toca: fica o print
   clips.length = 0
@@ -326,6 +327,106 @@ test.describe('no celular', () => {
     await page.waitForTimeout(600)
     expect(await playingNow(page)).toEqual([])
   })
+})
+
+// O vídeo de lançamento, no topo (LaunchVideo, 2026-12-15).
+const launch = (page: Page) => page.locator('.app-launch-video video')
+const launchState = (page: Page) => launch(page).evaluate(element => { const video = element as HTMLVideoElement; return { playing: !video.paused, muted: video.muted } })
+const launchTime = (page: Page) => launch(page).evaluate(element => (element as HTMLVideoElement).currentTime)
+const launchButton = (page: Page, name: string) => page.locator('.app-launch-video').getByRole('button', { name, exact: true })
+
+test('o vídeo do topo toca sozinho e sem som, pausa fora da tela e continua de onde parou', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/app')
+  await expect.poll(() => launchState(page)).toEqual({ playing: true, muted: true })
+  const video = launch(page)
+  expect(await video.evaluate(element => { const { width, height, loop, playsInline, controls } = element as HTMLVideoElement; return { width, height, loop, playsInline, controls, preload: element.getAttribute('preload') } }))
+    .toEqual({ width: 720, height: 1280, loop: true, playsInline: true, controls: false, preload: 'none' })
+  await expect(video).toHaveAttribute('aria-label', /^Vídeo de apresentação do app KeyToTwo: pergunta do dia, .* e conquistas\.$/)
+  // o vídeo e os botões chegam ao leitor de tela; a estrela e o Kito, não. A capa carrega com prioridade
+  expect(await video.evaluate(element => element.closest('[aria-hidden]'))).toBeNull()
+  for (const art of ['.app-star', '.app-hero-kito']) await expect(page.locator(art)).toHaveAttribute('aria-hidden', 'true')
+  await expect(page.locator('link[rel="preload"][as="image"][href="/media/app/screens/app_launch.webp"]')).toHaveAttribute('fetchpriority', 'high')
+  // o cartão não corta o vídeo: ele aparece inteiro, em 9:16
+  const box = (await video.boundingBox())!, card = (await page.locator('.app-launch-video').boundingBox())!
+  expect(box.width / box.height).toBeCloseTo(720 / 1280, 2)
+  expect(card.height).toBeCloseTo(box.height + 4, 0)
+  // nem a borda da tela o corta, em nenhuma largura
+  for (const width of [360, 390, 768, 901, 1000, 1101, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    const { x, width: wide } = (await page.locator('.app-launch-video').boundingBox())!
+    expect(x, `${width} px`).toBeGreaterThanOrEqual(0)
+    expect(x + wide, `${width} px`).toBeLessThanOrEqual(width)
+  }
+
+  await video.evaluate(element => { (element as HTMLVideoElement).currentTime = 20 })
+  await page.locator('.app-features').evaluate(element => element.scrollIntoView({ block: 'center' }))
+  await expect.poll(async () => (await launchState(page)).playing).toBe(false)
+  expect(await launchTime(page)).toBeGreaterThanOrEqual(20)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect.poll(async () => (await launchState(page)).playing).toBe(true)
+  expect(await launchTime(page)).toBeGreaterThanOrEqual(20)
+})
+
+test('o vídeo do topo: som e pausa pelo teclado; o som recomeça só na primeira vez e a pausa vale depois de rolar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/app')
+  await expect.poll(async () => (await launchState(page)).playing).toBe(true)
+  const seek = () => launch(page).evaluate(element => { (element as HTMLVideoElement).currentTime = 30 })
+  await seek()
+  await launchButton(page, 'Ativar som').focus()
+  await page.keyboard.press('Enter')
+  await expect(launchButton(page, 'Desativar som')).toBeFocused()
+  expect(await launchState(page)).toEqual({ playing: true, muted: false })
+  expect(await launchTime(page)).toBeLessThan(5)
+  await seek()
+  await page.keyboard.press('Enter')
+  await expect(launchButton(page, 'Ativar som')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(launchButton(page, 'Desativar som')).toBeFocused()
+  expect(await launchTime(page)).toBeGreaterThanOrEqual(30)
+  // com o som do topo ligado, as telas dos cartões continuam podendo tocar (são mudas)
+  await page.setViewportSize({ width: 1280, height: 2000 })
+  await expect.poll(async () => (await playingNow(page)).length).toBe(1)
+  expect(await launchState(page)).toEqual({ playing: true, muted: false })
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  await page.keyboard.press('Tab')
+  await expect(launchButton(page, 'Pausar')).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(launchButton(page, 'Tocar')).toBeFocused()
+  expect((await launchState(page)).playing).toBe(false)
+  // quem pausou não é contrariado ao voltar para o topo
+  await page.locator('.app-features').evaluate(element => element.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(300)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(400)
+  expect((await launchState(page)).playing).toBe(false)
+  await launchButton(page, 'Tocar').click()
+  await expect(launchButton(page, 'Pausar')).toBeVisible()
+  expect(await launchTime(page)).toBeGreaterThanOrEqual(30)
+})
+
+for (const reason of ['reduzir movimento', 'início automático bloqueado']) test(`o vídeo do topo fica na capa, com o botão Tocar, sem baixar: ${reason}`, async ({ page }) => {
+  const clips: string[] = []
+  page.on('request', request => { if (request.url().includes('/media/app/clips/')) clips.push(request.url()) })
+  const blocked = reason !== 'reduzir movimento'
+  if (blocked) await page.addInitScript(() => {
+    const original = HTMLMediaElement.prototype.play
+    let touched = false
+    document.addEventListener('pointerdown', () => { touched = true }, true)
+    HTMLMediaElement.prototype.play = function () { return touched ? original.call(this) : Promise.reject(new DOMException('bloqueado', 'NotAllowedError')) }
+  })
+  else await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/app')
+  await page.waitForTimeout(600)
+  expect((await launchState(page)).playing).toBe(false)
+  expect(clips).toEqual([])
+  await expect(launch(page)).toHaveAttribute('poster', '/media/app/screens/app_launch.webp')
+  await launchButton(page, 'Tocar').click()
+  await expect(launchButton(page, 'Pausar')).toBeVisible()
+  expect(await launchState(page)).toEqual({ playing: true, muted: true })
 })
 
 // Rola a página toda, devagar, para cada Kito chegar perto da tela (a tira carrega) e entrar nela (a animação começa);

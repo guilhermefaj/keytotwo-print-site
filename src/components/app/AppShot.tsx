@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useClip } from './useClip'
 
-// Uma tela do app em movimento num iPhone pequeno, como o do topo (useClip: quando toca e quando para). Escolha do
+// Uma tela do app em movimento num iPhone pequeno, desenhado em CSS (useClip: quando toca e quando para). Escolha do
 // responsável na página de teste (2026-11-30): nas quatro casas, o celular inclinado em 3D, que fica de frente e
 // cresce enquanto toca (`tilt`: no computador, com o mouse em cima, ele inclina para o lado do mouse); no "E tem mais",
 // o celular saindo de baixo de um palco na cor do tema, que sobe e cresce enquanto toca (src/app-waitlist.css).

@@ -3,13 +3,14 @@ import { AppDownload, DeviceMark } from '../components/app/AppDownload'
 import { AppMore } from '../components/app/AppMore'
 import { AppShot } from '../components/app/AppShot'
 import { Kito } from '../components/app/Kito'
+import { LaunchVideo } from '../components/app/LaunchVideo'
 import { WaitlistForm } from '../components/app/WaitlistForm'
 import { appDownload, appFaq, appFeatures, appHero, appInvite, appKito, appKitoBand, appStickers, appWaitlist } from '../content/app-waitlist'
 
 // keytotwo.com.br/app (responsável, 2026-11-30): apresenta o app KeyToTwo, em beta aberto desde 2026-12-14, com os
 // botões de baixar no iPhone e no Android. É também o endereço do convite que uma pessoa manda ao par: logo abaixo do
 // topo, os três passos de quem recebeu. O aviso do lançamento (#lista) fica no fim. Kit site/waitlist/ do repositório keytotwo-app. Regras da marca: o Kito sempre sobre branco, sem
-// forma colorida atrás; cortado só pela borda de um cartão ou por um elemento por cima (o iPhone do topo); sempre
+// forma colorida atrás; cortado só pela borda de um cartão ou por um elemento por cima (o vídeo do topo); sempre
 // nítido (.ktt-pixel); nunca de frente com olhos de coração. Com "reduzir movimento", nada se mexe.
 
 // Movimento ao rolar: o que ainda está fora da tela entra subindo (data-reveal), em cascata com o que entra junto (os
@@ -54,13 +55,11 @@ export default function AppPage() {
           <AppDownload place="topo" steps />
           <p className="app-note"><a href="#grupo">{appHero.group}</a>: {appHero.groupNote}</p>
         </div>
-        {/* O Kito espia por trás do iPhone: a moldura escura nunca fica atrás dele. */}
-        <div className="app-hero-art" aria-hidden="true">
-          <img className="ktt-pixel app-star" src={appHero.star} width={192} height={192} alt="" decoding="async" />
+        {/* O Kito espia por trás do cartão do vídeo. Ele e a estrela são enfeite, fora do leitor de tela. */}
+        <div className="app-hero-art">
+          <img className="ktt-pixel app-star" src={appHero.star} width={192} height={192} alt="" aria-hidden="true" decoding="async" />
           <Kito art={appKito.wave} className="app-hero-kito" eager />
-          <div className="app-iphone">
-            <img className="app-iphone-screen" src={appHero.screen.src} width={720} height={1565} alt="" fetchPriority="high" decoding="async" />
-          </div>
+          <LaunchVideo src={appHero.video.src} poster={appHero.video.poster} label={appHero.video.label} />
         </div>
       </div>
     </section>
