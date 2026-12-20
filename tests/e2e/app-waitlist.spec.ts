@@ -10,8 +10,10 @@ const capture = process.env.APP_WAITLIST_CAPTURE === '1'
 const shots = '.maestri/design-review/app-lista'
 const INVITE = 'https://chat.whatsapp.com/ConviteDeTeste123'
 const withApi = () => readFileSync('build/client/index.html', 'utf8').includes('Ambiente de teste')
-// Kit 1.1.0 (2026-12-10): o vídeo e o pôster trocados levam ?v= (src/content/app-waitlist.ts); o screen_note não mudou.
-const kit = (name: string) => name === 'note' ? '' : '?v=20261210'
+// Kit 1.3.0 (2026-12-20): vídeos e pôsteres levam ?v= (src/content/app-waitlist.ts).
+const version = '?v=20261220'
+// Os 13 cartões do "E tem mais", na ordem.
+const more = ['quiz', 'about', 'wishlist', 'dates', 'note', 'checkin', 'report', 'talks', 'card', 'far', 'achievements', 'share', 'points']
 
 async function noHorizontalScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
@@ -28,7 +30,7 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   await expect(page).toHaveTitle('App KeyToTwo para casais: beta aberto | KeyToTwo')
   const description = 'O app que cuida da relação, um dia de cada vez. Perguntas, encontros e conversas para casais. Baixe o beta aberto no iPhone e no Android.'
   for (const meta of ['meta[name="description"]', 'meta[property="og:description"]']) await expect(page.locator(meta)).toHaveAttribute('content', description)
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/media\/app\/og_image\.png\?v=20261214$/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/media\/app\/og_image\.png\?v=20261220$/)
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /beta aberto/)
   await expect(page.locator('.app-badge')).toHaveText('Beta aberto')
   // nada do tempo da lista de espera sobrou, nem no código-fonte (a política continua com a seção dela)
@@ -38,7 +40,7 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   for (const name of ['Um pouco por dia, a dois.', 'O que ajuda no dia a dia.', 'Cada encontro vira uma figurinha.', 'Esse é o Kito.', 'No iPhone, são 3 passos', 'Recebeu um convite?', 'Baixe o app.', 'Prefere esperar o lançamento?']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
-  for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Falar sem virar briga', 'A história de vocês', 'Já posso usar?', 'O que é o beta?', 'Como instalo no iPhone?', 'Como funciona a dois?', 'Quanto custa?']) {
+  for (const name of ['A pergunta do dia', 'Uma jornada para sair da rotina', 'Papo maluco', 'A história de vocês', 'Já posso usar?', 'O que é o beta?', 'Como instalo no iPhone?', 'Como funciona a dois?', 'Quanto custa?']) {
     await expect(page.getByRole('heading', { level: 3, name })).toBeVisible()
   }
   await expect(page.locator('.app-steps li')).toHaveText(['1Baixe o app no seu celular.', '2Crie a sua conta.', '3Digite o código que o seu par mandou.'])
@@ -53,13 +55,13 @@ test('a página tem os textos do kit, o título, a descrição e a imagem de com
   // o link para esta página na navegação principal
   await expect(page.locator('.desktop-nav').getByRole('link', { name: 'App', exact: true })).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('.app-stickers li')).toHaveCount(8)
-  // E tem mais: logo depois de "O que tem no app", 7 cartões com os prints carregados sob demanda
+  // E tem mais: logo depois de "O que tem no app", 13 cartões com os prints carregados sob demanda
   expect(await page.locator('main > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby')))).toEqual(['app-titulo', 'app-convite', 'app-casas', 'app-mais', 'app-figurinhas', 'app-kito', 'app-baixar', 'app-perguntas', 'app-lista'])
   const cards = page.locator('#mais-cartoes > li')
-  await expect(cards.locator('h3')).toHaveText(['Sobre o seu par', 'Lista de desejos', 'Notas', 'Check-up da semana', 'Retrospectiva do mês', 'Conquistas', 'Pontos e chaves'])
-  await expect(cards.locator('.app-more-tag')).toHaveText(['Conhecer o par', 'Conhecer o par', 'Conhecer o par', 'A rotina de vocês', 'A rotina de vocês', 'Jogar junto', 'Jogar junto'])
+  await expect(cards.locator('h3')).toHaveText(['Você sabe de cabeça?', 'Sobre o seu par', 'Lista de desejos', 'Datas de vocês', 'Notas', 'Check-up da semana', 'Retrospectiva do mês', 'Conversa com o Kito', 'Carta do dia', 'Jornada de longe', 'Conquistas', 'Cartões de vocês', 'Pontos e chaves'])
+  await expect(cards.locator('.app-more-tag')).toHaveText(['Conhecer o par', 'Conhecer o par', 'Conhecer o par', 'A rotina de vocês', 'A rotina de vocês', 'A rotina de vocês', 'A rotina de vocês', 'A rotina de vocês', 'Jogar junto', 'Jogar junto', 'Jogar junto', 'Jogar junto', 'Jogar junto'])
   expect(await cards.locator('video').evaluateAll(videos => videos.map(video => video.getAttribute('src')))).toEqual(
-    ['about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => `/media/app/clips/screen_${name}.mp4${kit(name)}`))
+    more.map(name => `/media/app/clips/screen_${name}.mp4${version}`))
   await expect(page.locator('#lista').getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '/privacidade#lista-de-espera')
 })
 
@@ -140,14 +142,14 @@ for (const width of [360, 1440]) test(`as telas ficam num iPhone: de lado nas ca
     const screen = box.querySelector<HTMLElement>('.app-phone-screen')!, video = screen.querySelector('video')!
     return video.offsetWidth === screen.clientWidth && video.offsetHeight >= screen.clientHeight - 1
   }))
-  expect(covered).toEqual(Array(11).fill(true))
+  expect(covered).toEqual(Array(17).fill(true))
   expect(await page.locator('.app-feature .app-phone').evaluateAll(phones => phones.map(phone => getComputedStyle(phone).transform !== 'none'))).toEqual(Array(4).fill(true))
   const stages = await page.locator('.app-more-card .app-shot').evaluateAll(boxes => boxes.map(box => {
     const stage = box.getBoundingClientRect(), phone = box.querySelector('.app-phone')!.getBoundingClientRect()
     return { color: getComputedStyle(box).backgroundColor, inside: phone.top >= stage.top + 20 && phone.bottom <= stage.bottom - 20 && phone.left > stage.left && phone.right < stage.right }
   }))
   const peach = 'rgb(255, 235, 210)', green = 'rgb(232, 246, 246)', lilac = 'rgb(241, 238, 252)'
-  expect(stages.map(stage => stage.color)).toEqual([peach, peach, peach, green, green, lilac, lilac])
+  expect(stages.map(stage => stage.color)).toEqual([...Array(3).fill(peach), ...Array(5).fill(green), ...Array(5).fill(lilac)])
   expect(stages.every(stage => stage.inside)).toBe(true)
   if (capture) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -172,7 +174,7 @@ async function posters(page: Page, selector: string) {
   await page.waitForTimeout(300)
 }
 
-// O que cada vídeo está fazendo, na ordem da página (as quatro casas e os sete cartões do carrossel).
+// O que cada vídeo está fazendo, na ordem da página (as quatro casas e os 13 cartões do carrossel).
 const clipState = (page: Page) => page.locator('.app-shot video').evaluateAll(videos => (videos as HTMLVideoElement[]).map(video => ({ playing: !video.paused, start: video.currentTime === 0 })))
 const playingNow = async (page: Page) => (await clipState(page)).flatMap((clip, index) => clip.playing ? [index] : [])
 const clipFiles = (urls: string[]) => [...new Set(urls.map(url => url.split('/').pop()!.split('?')[0]))].sort()
@@ -190,16 +192,16 @@ async function finish(page: Page, index: number) {
   await video.evaluate(element => { const clip = element as HTMLVideoElement; clip.currentTime = clip.duration - .15 })
 }
 
-test('as telas em movimento: 11 vídeos com o print de pôster, sem som, sem controles e sem baixar nada antes de tocar', async ({ page }) => {
+test('as telas em movimento: 17 vídeos com o print de pôster, sem som, sem controles e sem baixar nada antes de tocar', async ({ page }) => {
   const clips: string[] = []
   page.on('request', request => { if (request.url().includes('/media/app/clips/')) clips.push(request.url()) })
   await trackPlays(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/app')
   const videos = page.locator('.app-shot video')
-  await expect(videos).toHaveCount(11)
-  // antes de chegar perto, nem o pôster (no HTML, o navegador baixaria os 11 de uma vez); no topo, só o vídeo de lançamento toca e baixa
-  expect(await page.locator('#mais video').evaluateAll(list => list.map(video => video.getAttribute('poster')))).toEqual(Array(7).fill(null))
+  await expect(videos).toHaveCount(17)
+  // antes de chegar perto, nem o pôster (no HTML, o navegador baixaria os 17 de uma vez); no topo, só o vídeo de lançamento toca e baixa
+  expect(await page.locator('#mais video').evaluateAll(list => list.map(video => video.getAttribute('poster')))).toEqual(Array(13).fill(null))
   await expect.poll(() => played(page)).toEqual(['app_launch.mp4'])
   await page.waitForTimeout(400)
   expect(clipFiles(clips)).toEqual(['app_launch.mp4'])
@@ -210,15 +212,27 @@ test('as telas em movimento: 11 vídeos com o print de pôster, sem som, sem con
   expect(await videos.evaluateAll(list => (list as HTMLVideoElement[]).map(video => ({
     clip: video.getAttribute('src')!.split('/').pop(), poster: video.getAttribute('poster')!.split('/').pop(), size: [video.width, video.height],
     muted: video.muted, inline: video.playsInline, loop: video.loop, preload: video.getAttribute('preload'), controls: video.controls, autoplay: video.autoplay,
-  })))).toEqual(['home', 'journey', 'talks', 'moments', 'about', 'wishlist', 'note', 'checkin', 'report', 'achievements', 'points'].map(name => ({
-    clip: `screen_${name}.mp4${kit(name)}`, poster: `screen_${name}.webp${kit(name)}`, size: [540, 1174], muted: true, inline: true, loop: false, preload: started.includes(`screen_${name}.mp4`) ? 'auto' : 'none', controls: false, autoplay: false,
+  })))).toEqual(['home', 'journey', 'crazy', 'moments', ...more].map(name => ({
+    clip: `screen_${name}.mp4${version}`, poster: `screen_${name}.webp${version}`, size: [540, 1174], muted: true, inline: true, loop: false, preload: started.includes(`screen_${name}.mp4`) ? 'auto' : 'none', controls: false, autoplay: false,
   })))
   expect(await videos.evaluateAll(list => list.map(video => video.getAttribute('aria-label')))).toEqual([
-    'Luana responde a pergunta do dia e vê a resposta do Guilherme', 'Luana vira as cartas da semana e vota num encontro',
-    'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme', 'A linha do tempo com os momentos do casal',
-    'Sobre o Guilherme: medidas, gostos, o que não curte e alergias', 'Luana risca um presente da lista do Guilherme, sem ele saber',
-    'Uma lista do casal: itens marcados e um item novo', 'Check-up da semana: notas de 1 a 5 e uma gratidão',
-    'Retrospectiva do mês: os cartões do mês do casal', 'O álbum de figurinhas de conquistas', 'Os pontos de conexão do casal e de onde veio cada um',
+    'Léo responde a pergunta do dia e vê a resposta da Bia',
+    'O Kito anda no mapa da jornada até a etapa nova',
+    'Uma cena do Papo maluco, as perguntas e o carimbo Conversamos',
+    'A linha do tempo com os momentos do casal',
+    'O Kito pergunta a camiseta do Léo e a Bia chuta errado',
+    'Sobre o Léo: medidas, gostos e o aro do anel',
+    'Bia risca um presente da lista do Léo, sem ele saber',
+    'As próximas datas do casal e a lista completa',
+    'Uma lista do casal: itens marcados e um item novo',
+    'Check-up da semana: notas de 1 a 5 e uma gratidão',
+    'Retrospectiva do mês: os cartões do mês do casal',
+    'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme',
+    'Bia ganha do Kito no cabo de guerra e leva a carta do dia',
+    'A jornada muda para encontros de longe',
+    'Uma figurinha arrastada da cartela para o álbum',
+    'Cartões do casal prontos para o Instagram',
+    'Os pontos de conexão do casal e de onde veio cada um',
   ])
   // só baixou o vídeo que chegou a tocar
   expect(clipFiles(clips).every(file => started.includes(file!))).toBe(true)
@@ -256,8 +270,8 @@ test('no computador, as telas à vista tocam sozinhas, uma de cada vez e se reve
   // o carrossel à vista (as casas saem): o primeiro cartão toca sozinho
   await page.locator('#mais-cartoes').evaluate(element => element.scrollIntoView({ block: 'center' }))
   await expect.poll(() => playingNow(page)).toEqual([4])
-  expect(await liveCards(page)).toEqual(['Sobre o seu par'])
-  expect(clipFiles(clips)).toEqual(['app_launch.mp4', 'screen_about.mp4', 'screen_home.mp4', 'screen_journey.mp4', 'screen_moments.mp4', 'screen_talks.mp4'])
+  expect(await liveCards(page)).toEqual(['Você sabe de cabeça?'])
+  expect(clipFiles(clips)).toEqual(['app_launch.mp4', 'screen_crazy.mp4', 'screen_home.mp4', 'screen_journey.mp4', 'screen_moments.mp4', 'screen_quiz.mp4'])
 
   // com "reduzir movimento", não toca: fica o print
   clips.length = 0
@@ -342,11 +356,11 @@ test('o vídeo do topo toca sozinho e sem som, pausa fora da tela e continua de 
   const video = launch(page)
   expect(await video.evaluate(element => { const { width, height, loop, playsInline, controls } = element as HTMLVideoElement; return { width, height, loop, playsInline, controls, preload: element.getAttribute('preload') } }))
     .toEqual({ width: 720, height: 1280, loop: true, playsInline: true, controls: false, preload: 'none' })
-  await expect(video).toHaveAttribute('aria-label', /^Vídeo de apresentação do app KeyToTwo: pergunta do dia, .* e conquistas\.$/)
+  await expect(video).toHaveAttribute('aria-label', 'Vídeo de apresentação do KeyToTwo: um quiz do casal com as respostas no app, as funcionalidades e a frase Nunca pare de conhecer quem você ama.')
   // o vídeo e os botões chegam ao leitor de tela; a estrela e o Kito, não. A capa carrega com prioridade
   expect(await video.evaluate(element => element.closest('[aria-hidden]'))).toBeNull()
   for (const art of ['.app-star', '.app-hero-kito']) await expect(page.locator(art)).toHaveAttribute('aria-hidden', 'true')
-  await expect(page.locator('link[rel="preload"][as="image"][href="/media/app/screens/app_launch.webp"]')).toHaveAttribute('fetchpriority', 'high')
+  await expect(page.locator('link[rel="preload"][as="image"][href="/media/app/screens/app_launch.webp?v=20261220"]')).toHaveAttribute('fetchpriority', 'high')
   // o cartão não corta o vídeo: ele aparece inteiro, em 9:16
   const box = (await video.boundingBox())!, card = (await page.locator('.app-launch-video').boundingBox())!
   expect(box.width / box.height).toBeCloseTo(720 / 1280, 2)
@@ -423,7 +437,7 @@ for (const reason of ['reduzir movimento', 'início automático bloqueado']) tes
   await page.waitForTimeout(600)
   expect((await launchState(page)).playing).toBe(false)
   expect(clips).toEqual([])
-  await expect(launch(page)).toHaveAttribute('poster', '/media/app/screens/app_launch.webp')
+  await expect(launch(page)).toHaveAttribute('poster', '/media/app/screens/app_launch.webp?v=20261220')
   await launchButton(page, 'Tocar').click()
   await expect(launchButton(page, 'Pausar')).toBeVisible()
   expect(await launchState(page)).toEqual({ playing: true, muted: true })
@@ -542,18 +556,23 @@ test('E tem mais no desktop: chips e setas pelo teclado, o chip acende conforme 
   // o primeiro cartão começa alinhado ao título; o trilho vai de uma borda à outra da tela
   const start = await page.locator('#app-mais').evaluate(title => title.getBoundingClientRect().left)
   const startOf = (title: string) => page.locator('#mais-cartoes > li').filter({ hasText: title }).evaluate(card => card.getBoundingClientRect().left)
-  expect(Math.abs(await startOf('Sobre o seu par') - start)).toBeLessThanOrEqual(1)
+  expect(Math.abs(await startOf('Você sabe de cabeça?') - start)).toBeLessThanOrEqual(1)
   expect(await track(page).evaluate(element => [element.getBoundingClientRect().left, element.getBoundingClientRect().right])).toEqual([0, 1440])
 
   // o chip leva ao primeiro cartão do tema (Enter pelo teclado)
   await chip(page, 'A rotina de vocês').focus()
   await page.keyboard.press('Enter')
   await current(page, 'A rotina de vocês')
-  await expect.poll(async () => Math.abs(await startOf('Check-up da semana') - start)).toBeLessThanOrEqual(1)
+  await expect.poll(async () => Math.abs(await startOf('Datas de vocês') - start)).toBeLessThanOrEqual(1)
   await expect(previous).toHaveAttribute('aria-disabled', 'false')
 
-  // o último tema: o primeiro cartão dele não chega ao início, o trilho para no fim e o chip acende
+  // o último tema também começa no alinhamento do título; no fim do trilho, o último cartão inteiro e a seta parada
   await chip(page, 'Jogar junto').click()
+  await current(page, 'Jogar junto')
+  await expect.poll(async () => Math.abs(await startOf('Carta do dia') - start)).toBeLessThanOrEqual(1)
+  await expect(next).toHaveAttribute('aria-disabled', 'false')
+  await track(page).focus()
+  await page.keyboard.press('End')
   await current(page, 'Jogar junto')
   await expect(page.locator('#mais-cartoes > li').filter({ hasText: 'Pontos e chaves' })).toBeInViewport({ ratio: 1 })
   await expect(next).toHaveAttribute('aria-disabled', 'true')
