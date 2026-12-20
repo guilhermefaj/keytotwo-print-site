@@ -107,8 +107,9 @@ html[data-os="ios"] .app-download-android, html[data-os="android"] .app-download
   background: var(--ktt-white); animation: app-card-in 750ms cubic-bezier(.2, .9, .3, 1.2) both;
 }
 .app-launch-video video { display: block; width: var(--video); height: auto; aspect-ratio: 720 / 1280; }
-/* No alto à direita: o único canto livre no vídeo todo (embaixo há o Kito e os botões das telas). */
-.app-launch-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; }
+/* No alto à direita, o canto mais livre do vídeo (embaixo há o Kito e os botões das telas), e bem junto da borda: em
+   algumas cenas o título começa logo abaixo. */
+.app-launch-controls { position: absolute; top: 6px; right: 6px; display: flex; gap: 8px; }
 .app-launch-controls button {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--ktt-ink); border-radius: 14px;
   background: var(--ktt-white); color: var(--ktt-ink); cursor: pointer;
@@ -367,10 +368,10 @@ html[data-os="ios"] .app-download-android, html[data-os="android"] .app-download
   .app-hero-grid, .app-kito-band { grid-template-columns: minmax(0, 1fr); }
   .app-hero-art { --video: 232px; width: min(100%, 400px); height: 430px; }
   .app-launch-video { top: 4px; }
-  /* Menores, para não cobrir o rótulo de cada cena; a área de toque continua com 44 px de altura. */
-  .app-launch-controls { top: 8px; right: 8px; }
-  .app-launch-controls button { position: relative; width: 36px; height: 36px; border-radius: 12px; }
-  .app-launch-controls button::after { content: ''; position: absolute; inset: -6px -4px; }
+  /* Menores, para não cobrir o título das cenas; a área de toque continua com 44 px. */
+  .app-launch-controls { top: 4px; right: 4px; gap: 12px; }
+  .app-launch-controls button { position: relative; width: 32px; height: 32px; border-radius: 12px; }
+  .app-launch-controls button::after { content: ''; position: absolute; inset: -6px -8px -10px; }
   .app-star { display: none; }
   .app-hero-kito { bottom: 28px; left: -16px; width: 192px; height: 192px; }
   .app-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -4,7 +4,7 @@ import { Icon } from '../ui/Icon'
 import { AppShot } from './AppShot'
 import { appMore, appMoreThemes, type AppMoreTheme } from '../../content/app-waitlist'
 
-// "E tem mais" na página do app (keytotwo.com.br/app, 2026-11-30): 7 cartões em 3 temas, num trilho com scroll-snap,
+// "E tem mais" na página do app (keytotwo.com.br/app, 2026-11-30): 13 cartões em 3 temas, num trilho com scroll-snap,
 // sem biblioteca. Os chips levam ao primeiro cartão do tema e acendem conforme a pessoa rola; as setas passam um cartão
 // (no celular, só arrastar). O trilho também aceita as setas do teclado, Home e End, como o SnapCarousel da home.
 // Posições pelo offsetLeft dos cartões (o trilho é position: relative): o primeiro cartão marca a linha de início.

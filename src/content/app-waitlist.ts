@@ -3,11 +3,12 @@
 // linha. Desde 2026-12-14 o app está em beta aberto: a página é a de baixar o app e o destino do convite que uma pessoa
 // manda ao par; a lista de espera virou o aviso do lançamento, no fim da página.
 const media = (path: string) => `/media/app/${path}`
-// Kit 1.1.0 do app (prints e vídeos de 2026-12-10, keytotwo-app daf8c50): os arquivos têm os mesmos nomes de antes e
-// /media fica 1 hora em cache (nginx.conf), então o ?v= faz o navegador buscar o vídeo e o pôster novos juntos, sem o
-// vídeo novo começar no pôster antigo. O screen_note não mudou e segue sem versão. Kit novo: trocar a data aqui.
-const kit = (file: string) => file === 'screen_note' ? '' : '?v=20261210'
-const screen = (file: string) => media(`screens/${file}.webp${kit(file)}`)
+// Kit 1.3.0 do app (2026-12-20, keytotwo-app b5fe2be7): os arquivos têm os mesmos nomes de antes e /media fica 1 hora em
+// cache (nginx.conf), então o ?v= faz o navegador buscar o vídeo e o pôster novos juntos, sem o vídeo novo começar no
+// pôster antigo. Kit novo: trocar a data aqui.
+const version = '?v=20261220'
+const screen = (file: string) => media(`screens/${file}.webp${version}`)
+const clip = (file: string) => media(`clips/${file}.mp4${version}`)
 
 // O Kito animado: a tira de 9 quadros do kit (kito/motion/*_strip.webp, convertidas do PNG do kit sem perda em 2026-12-03, 100 ms por quadro), animada por CSS em
 // src/app-waitlist.css (.kito-*), e a pose parada que entra no lugar com "reduzir movimento". O responsável não quis o
@@ -54,11 +55,11 @@ export const appHero = {
   // O link do grupo leva ao aviso do formulário (#grupo), no fim da página: o convite só aparece depois do cadastro.
   group: 'Grupo no WhatsApp',
   groupNote: 'liberado depois do cadastro, no fim da página.',
-  // O vídeo de lançamento (responsável, 2026-12-15): 720×1280, 66 s, com trilha (src/components/app/LaunchVideo.tsx).
+  // O vídeo de lançamento (responsável, 2026-12-15; trocado em 2026-12-20 pelo "Quiz do casal"): 720×1280, 60 s, com trilha (src/components/app/LaunchVideo.tsx).
   video: {
-    src: media('clips/app_launch.mp4'),
-    poster: media('screens/app_launch.webp'),
-    label: 'Vídeo de apresentação do app KeyToTwo: pergunta do dia, sobre a pessoa, presentes, baralhos, Kito conselheiro, encontros, check-up e conquistas.',
+    src: clip('app_launch'),
+    poster: screen('app_launch'),
+    label: 'Vídeo de apresentação do KeyToTwo: um quiz do casal com as respostas no app, as funcionalidades e a frase Nunca pare de conhecer quem você ama.',
   },
   star: media('kito/peach_star.webp'),
 }
@@ -72,22 +73,20 @@ export const appInvite = {
 // Telas em movimento (README do kit, "Telas em movimento", 2026-11-30): cada print das seções "O que tem no app" e
 // "E tem mais" tem um vídeo curto (clips/, mesmo nome) com a funcionalidade acontecendo; o print é o primeiro quadro
 // (o pôster). `label` diz o que acontece no vídeo (textos do preview.html do kit). A tela aparece inteira, num iPhone
-// (src/components/app/AppShot.tsx).
-const clip = (file: string) => media(`clips/${file}.mp4${kit(file)}`)
-
+// (src/components/app/AppShot.tsx). O casal das telas, Bia e Léo, é inventado; só o screen_talks ainda é o da 1.1.0.
 export const appFeatures = {
   eyebrow: 'O que tem no app',
   title: 'Um pouco por dia, a dois.',
   text: 'Quatro casas, cada uma com um jeito de cuidar da relação.',
   items: [
-    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: screen('screen_home'), clip: clip('screen_home'), label: 'Luana responde a pergunta do dia e vê a resposta do Guilherme' },
-    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Toda semana, ideias de encontro. Vocês escolhem e vivem juntos.', src: screen('screen_journey'), clip: clip('screen_journey'), label: 'Luana vira as cartas da semana e vota num encontro' },
-    { id: 'conversas', tag: 'Cuidar', title: 'Falar sem virar briga', text: 'Conte ao Kito o que pesa. Ele ajuda a dizer isso ao seu par.', src: screen('screen_talks'), clip: clip('screen_talks'), label: 'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme' },
+    { id: 'inicio', tag: 'Início', title: 'A pergunta do dia', text: 'Cada um responde. Depois vocês veem a resposta do par.', src: screen('screen_home'), clip: clip('screen_home'), label: 'Léo responde a pergunta do dia e vê a resposta da Bia' },
+    { id: 'encontros', tag: 'Encontros', title: 'Uma jornada para sair da rotina', text: 'Toda semana, ideias de encontro. Vocês escolhem e vivem juntos.', src: screen('screen_journey'), clip: clip('screen_journey'), label: 'O Kito anda no mapa da jornada até a etapa nova' },
+    { id: 'conversas', tag: 'Cuidar', title: 'Papo maluco', text: 'Um apocalipse no shopping: qual loja vocês escolhem? São 110 cenas para imaginar a dois.', src: screen('screen_crazy'), clip: clip('screen_crazy'), label: 'Uma cena do Papo maluco, as perguntas e o carimbo Conversamos' },
     { id: 'nos', tag: 'Nós', title: 'A história de vocês', text: 'Momentos, desejos e notas num lugar só.', src: screen('screen_moments'), clip: clip('screen_moments'), label: 'A linha do tempo com os momentos do casal' },
   ],
 } as const
 
-// E tem mais (README do kit, item 3, 2026-11-30): 7 cartões em 3 temas, num carrossel logo depois de "O que tem no
+// E tem mais (README do kit, item 3, 2026-11-30; kit 1.3.0, 2026-12-20): 13 cartões em 3 temas, num carrossel logo depois de "O que tem no
 // app". Os chips levam ao primeiro cartão do tema e acendem conforme a pessoa rola; as setas passam um cartão.
 export const appMoreThemes = [
   { id: 'par', name: 'Conhecer o par' },
@@ -104,12 +103,18 @@ export const appMore = {
   previous: 'Cartão anterior',
   next: 'Próximo cartão',
   items: ([
-    { theme: 'par', title: 'Sobre o seu par', text: 'Medidas, gostos, o que não curte e alergias. Acerte no presente e na cozinha.', file: 'screen_about', label: 'Sobre o Guilherme: medidas, gostos, o que não curte e alergias' },
-    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar. Riscar é segredo.', file: 'screen_wishlist', label: 'Luana risca um presente da lista do Guilherme, sem ele saber' },
-    { theme: 'par', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', label: 'Uma lista do casal: itens marcados e um item novo' },
+    { theme: 'par', title: 'Você sabe de cabeça?', text: 'O Kito pergunta, você chuta: a camiseta, o aro, o que faz bem.', file: 'screen_quiz', label: 'O Kito pergunta a camiseta do Léo e a Bia chuta errado' },
+    { theme: 'par', title: 'Sobre o seu par', text: 'Medidas, gostos, o que não curte e alergias. Acerte no presente e na cozinha.', file: 'screen_about', label: 'Sobre o Léo: medidas, gostos e o aro do anel' },
+    { theme: 'par', title: 'Lista de desejos', text: 'Saiba o que seu par quer ganhar. Riscar é segredo.', file: 'screen_wishlist', label: 'Bia risca um presente da lista do Léo, sem ele saber' },
+    { theme: 'rotina', title: 'Datas de vocês', text: 'Aniversários, viagens e shows. A gente avisa antes.', file: 'screen_dates', label: 'As próximas datas do casal e a lista completa' },
+    { theme: 'rotina', title: 'Notas', text: 'Listas do casal ou só suas.', file: 'screen_note', label: 'Uma lista do casal: itens marcados e um item novo' },
     { theme: 'rotina', title: 'Check-up da semana', text: 'Cinco notas rápidas e uma gratidão. Vocês escolhem o que acompanhar.', file: 'screen_checkin', label: 'Check-up da semana: notas de 1 a 5 e uma gratidão' },
     { theme: 'rotina', title: 'Retrospectiva do mês', text: 'Todo mês, o que vocês viveram no app.', file: 'screen_report', label: 'Retrospectiva do mês: os cartões do mês do casal' },
-    { theme: 'jogar', title: 'Conquistas', text: 'Um álbum de figurinhas para completar a dois.', file: 'screen_achievements', label: 'O álbum de figurinhas de conquistas' },
+    { theme: 'rotina', title: 'Conversa com o Kito', text: 'Conte o que sente. Ele ajuda a dizer isso ao seu par.', file: 'screen_talks', label: 'Luana conta ao Kito o que sente e recebe uma frase para dizer ao Guilherme' },
+    { theme: 'jogar', title: 'Carta do dia', text: 'Puxe a corda contra o Kito e leve a carta.', file: 'screen_card', label: 'Bia ganha do Kito no cabo de guerra e leva a carta do dia' },
+    { theme: 'jogar', title: 'Jornada de longe', text: 'Encontros para quando a distância aperta.', file: 'screen_far', label: 'A jornada muda para encontros de longe' },
+    { theme: 'jogar', title: 'Conquistas', text: 'Cole as figurinhas e completem o álbum a dois.', file: 'screen_achievements', label: 'Uma figurinha arrastada da cartela para o álbum' },
+    { theme: 'jogar', title: 'Cartões de vocês', text: 'A história do casal em cartões para postar.', file: 'screen_share', label: 'Cartões do casal prontos para o Instagram' },
     { theme: 'jogar', title: 'Pontos e chaves', text: 'Pontos de conexão para o casal. Chaves de iniciativa para cada um.', file: 'screen_points', label: 'Os pontos de conexão do casal e de onde veio cada um' },
   ] satisfies { theme: AppMoreTheme; title: string; text: string; file: string; label: string }[]).map(item => ({ ...item, src: screen(item.file), clip: clip(item.file) })),
 }
@@ -134,7 +139,7 @@ export const appStickers = {
 export const appKitoBand = {
   eyebrow: 'Quem acompanha vocês',
   title: 'Esse é o Kito.',
-  text: 'Ele sorteia encontros, lembra das datas e ajuda nas conversas difíceis. E comemora cada passo de vocês.',
+  text: 'Ele sorteia encontros, lembra das datas e testa se você conhece o seu par. E comemora cada passo de vocês.',
   alt: 'O Kito, pinguim do KeyToTwo',
   poses: ['kito_idea', 'kito_camera', 'kito_thinking', 'kito_trophy', 'kito_key'].map(name => media(`kito/${name}.webp`)),
 }
