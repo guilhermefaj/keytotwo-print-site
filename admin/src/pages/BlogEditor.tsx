@@ -37,11 +37,9 @@ export function BlogEditorRoute() {
 }
 
 function BlogEditorPage({ id }: { id?: string }) {
-  const [fresh] = useState(() => {
-    const entry = id ? handoff.get(id) : undefined
-    if (id) handoff.delete(id)
-    return entry
-  })
+  // Apagar só depois de montar: o React pode descartar e refazer a montagem, e o aviso se perderia.
+  const [fresh] = useState(() => id ? handoff.get(id) : undefined)
+  useEffect(() => { if (id) handoff.delete(id) }, [id])
   if (!id) return <NewPost />
   if (fresh) return <Editor initial={fresh.post} mediaBase={null} notice={fresh.notice} site={fresh.site} />
   return <ExistingPost id={id} />
