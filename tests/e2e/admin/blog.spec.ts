@@ -130,6 +130,17 @@ test('site atrasado: avisa que está atualizando', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Atualizando o site' })).toBeVisible()
 })
 
+// Em máquina lenta o React pode refazer a montagem do editor novo; o aviso não pode se perder nisso.
+test('novo post em máquina lenta: o aviso de rascunho salvo aparece', async ({ page }) => {
+  await blogApi(page, { posts: [post('a')] })
+  await page.goto('/blog/novo')
+  await page.getByLabel('Título', { exact: true }).fill('Jogos para casais')
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Rascunho salvo.' })).toBeVisible()
+  await expect(page).toHaveURL(/\/blog\/novo2$/)
+})
+
 test('novo post: endereço sai do título, prévia ao lado, publicar incompleto aponta o que falta; rascunho e depois publicar', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   const { calls } = await blogApi(page, { posts: [post('a', { author: 'Ana Souza' })] })
