@@ -47,25 +47,29 @@ export const company = {
 // Termos e Privacidade 2026-12-28: a seção App KeyToTwo das duas, copiada de keytotwo-app/docs/legal. Termos: uma
 // assinatura do Pro por casal e a IA só no Pro. Privacidade: contatos no perfil, opinião sobre o conteúdo, "Fé" fora da
 // IA, registros de acesso por 6 meses, avisos vistos por até 3 dias e a cópia dos combinados por até 60 dias. Os
-// caminhos são os da 1.4.0, com os da 1.3.0 no começo da seção. Para a revisão do jurídico.
+// caminhos são os da 1.4.0, com os da 1.3.0 no começo da seção. Aprovados pelo jurídico (responsável, 2026-12-27).
+// Termos, Política de reembolso e Privacidade 2026-12-29: a desistência em 7 dias dita como direito, com o jeito de
+// pedir (CDC, art. 49; Decreto 7.962/2013, art. 5º), também no aviso da compra e na Ajuda. Privacidade: as cópias de
+// segurança e os prazos delas (docs/deploy.md, Backup do banco), a transferência do Google Analytics separada da do
+// contrato e, no app, o WhatsApp e o Instagram entre os fornecedores. Para a revisão do jurídico.
 
 // Revisão jurídica de 2026-10-22: atualizações, versões, licença x acesso, suspensão, responsabilidade, arrependimento,
 // gratuitos e fotos. Fatos conferidos no código: Pix (Stripe, reembolso em até 90 dias para a conta de origem),
 // exclusão em Minha conta (bloqueada com pagamento em andamento ou contestação aberta; pedidos anonimizados), links do
 // e-mail de 30 dias (DELIVERY_TTL_SECONDS), arquivo novo no lugar do anterior (files.status) e contestação suspendendo
 // e devolvendo o acesso (orders.status disputed/paid/dispute_lost).
-const termsDate = '2026-12-28'
+const termsDate = '2026-12-29'
 
 /** Versão aceita no pagamento. O servidor confere a mesma (TERMS_VERSION); mudou o texto, muda a versão. */
 export const termsVersion = `termos-${termsDate}`
 
 /** Aviso antes da compra (produto e sacola), sempre com o link para /reembolsos. */
-export const refundNotice = 'Produto digital: o acesso é liberado assim que o pagamento é confirmado. Fora dos casos da Política de reembolso e da lei, não há reembolso depois da liberação.'
+export const refundNotice = 'Produto digital: o acesso é liberado assim que o pagamento é confirmado. Você pode desistir em até 7 dias. Depois disso, só há reembolso nos casos da Política de reembolso e da lei.'
 
 const termos: LegalContent = {
   title: 'Termos de uso',
   version: termsDate,
-  versionLabel: 'Versão de 28 de dezembro de 2026',
+  versionLabel: 'Versão de 29 de dezembro de 2026',
   intro: 'Estes termos valem para o site keytotwo.com.br, para a conta e para os jogos KeyToTwo, pagos e gratuitos. Ao criar uma conta, liberar um jogo gratuito ou fazer uma compra, você declara que leu e aceita estes termos, a Política de reembolso e a Política de privacidade. O app KeyToTwo tem regras próprias, na seção App KeyToTwo.',
   sections: [
     { title: 'Quem fornece', id: 'fornecedor', paragraphs: [
@@ -128,7 +132,7 @@ const termos: LegalContent = {
     ] },
     { title: 'Reembolso e contestações', id: 'reembolso', paragraphs: [
       'Os jogos são conteúdo digital entregue logo depois da confirmação do pagamento, a seu pedido. Antes de pagar, você é informado de que, a partir da liberação, o arquivo fica disponível para download e cópia.',
-      'Fora dos casos previstos na Política de reembolso e na lei, não há reembolso depois da liberação. Pedidos de desistência feitos no prazo legal são analisados conforme o Código de Defesa do Consumidor. As regras completas estão na Política de reembolso (keytotwo.com.br/reembolsos), que faz parte destes termos.',
+      'Você pode desistir da compra em até 7 dias depois de receber os jogos, sem explicar o motivo (Código de Defesa do Consumidor, art. 49). Depois desse prazo, só há reembolso nos casos da Política de reembolso e da lei. As regras completas estão na Política de reembolso (keytotwo.com.br/reembolsos), que faz parte destes termos.',
       'Se você contestar o pagamento no banco ou na operadora do cartão (chargeback), o acesso aos jogos do pedido fica suspenso enquanto a contestação estiver aberta. Se ela for encerrada a favor da Chalk Labs, o acesso volta. Se for encerrada a seu favor, ou se o valor for devolvido, a compra é desfeita e a licença dos jogos do pedido termina.',
     ] },
     { title: 'Responsabilidades', id: 'responsabilidade', paragraphs: [
@@ -275,27 +279,29 @@ const termos: LegalContent = {
 
 const reembolso: LegalContent = {
   title: 'Política de reembolso',
-  version: '2026-12-01',
-  versionLabel: 'Versão de 1º de dezembro de 2026',
+  version: '2026-12-29',
+  versionLabel: 'Versão de 29 de dezembro de 2026',
   intro: 'Os jogos KeyToTwo são arquivos digitais liberados logo depois da confirmação do pagamento. Esta política explica quando há reembolso e o que fazer se algo der errado. Ela faz parte dos Termos de uso.',
   sections: [
     { title: 'Entrega imediata e reembolso', id: 'regra', paragraphs: [
       'Ao pagar, você pede a entrega imediata do conteúdo digital e declara estar ciente de que, a partir da liberação, o arquivo fica disponível para download e cópia. Esse aceite fica registrado no pedido, com a versão dos termos e o momento em que foi dado.',
-      'A liberação acontece quando o pagamento é confirmado: os jogos aparecem em Meus jogos e o e-mail de entrega é enviado. Fora dos casos desta política e da lei, não há reembolso depois da liberação.',
-      'Pedidos de desistência feitos em até 7 dias da compra são analisados conforme o Código de Defesa do Consumidor. Se a desistência for aceita, o valor é devolvido, a compra é desfeita e a licença e o acesso aos jogos do pedido terminam; as cópias baixadas devem ser apagadas.',
+      'A liberação acontece quando o pagamento é confirmado: os jogos aparecem em Meus jogos e o e-mail de entrega é enviado.',
+      `Você pode desistir da compra em até 7 dias depois de receber os jogos, sem explicar o motivo (Código de Defesa do Consumidor, art. 49). Escreva para ${company.email}, a partir do e-mail da sua conta, com o número do pedido. Confirmamos o recebimento por e-mail e devolvemos todo o valor pago.`,
+      'Com a desistência, a compra é desfeita: a licença e o acesso aos jogos do pedido terminam, e as cópias baixadas devem ser apagadas.',
+      'Depois dos 7 dias, só há reembolso nos casos desta política e da lei.',
       'Antes da liberação, a compra não está concluída: se o pagamento não for confirmado, não há cobrança. Se você pagou e o acesso não foi liberado, escreva para o atendimento.',
     ] },
     { title: 'Quando corrigimos, reenviamos ou devolvemos', id: 'excecoes', paragraphs: [
-      'Mesmo depois da liberação, você tem solução nestes casos, como garante o Código de Defesa do Consumidor:',
+      'Mesmo depois dos 7 dias, você tem solução nestes casos, como garante o Código de Defesa do Consumidor:',
       [
         'Arquivo com defeito: o PDF não abre, está corrompido, incompleto ou diferente do anunciado. Corrigimos e reenviamos o arquivo. Se não for resolvido em até 30 dias, você pode escolher a devolução do valor pago pelo jogo com defeito.',
         'Jogo não entregue: o pagamento foi confirmado, mas os jogos não apareceram em Meus jogos. Liberamos o acesso; se não for possível, devolvemos o valor.',
         'Cobrança em duplicidade ou com erro: você foi cobrado duas vezes pelo mesmo pedido ou por um valor diferente do exibido no pagamento. Estornamos o valor cobrado a mais.',
       ],
-      'Dificuldade de impressão, falta de materiais ou o jogo não agradar não são defeito do arquivo. Para imprimir melhor, veja o guia na Ajuda.',
+      'Dificuldade de impressão, falta de materiais ou o jogo não agradar não são defeito do arquivo, mas você pode desistir da compra nos primeiros 7 dias. Para imprimir melhor, veja o guia na Ajuda.',
     ] },
     { title: 'Como pedir', id: 'como-pedir', paragraphs: [
-      `Escreva para ${company.email}, a partir do e-mail da sua conta, com o número do pedido (ele aparece em Pedidos, no Portal) e a descrição do problema. Se puder, mande uma captura de tela.`,
+      `Escreva para ${company.email}, a partir do e-mail da sua conta, com o número do pedido (ele aparece em Pedidos, no Portal). Se for um problema, conte o que aconteceu e, se puder, mande uma captura de tela. Para desistir em até 7 dias, basta dizer que quer desistir.`,
       'Respondemos em até 5 dias.',
       'A devolução, quando houver, é feita pela Stripe, no mesmo meio de pagamento. No cartão, o prazo para aparecer na fatura depende do banco emissor. No Pix, o valor volta para a conta de origem quando a devolução é feita em até 90 dias do pagamento; depois disso, combinamos com você outra forma de devolução.',
       'Quando um pedido é reembolsado, a compra é desfeita: a licença e o acesso aos jogos dele terminam.',
@@ -310,8 +316,8 @@ const reembolso: LegalContent = {
 
 const privacidade: LegalContent = {
   title: 'Política de privacidade',
-  version: '2026-12-28',
-  versionLabel: 'Versão de 28 de dezembro de 2026',
+  version: '2026-12-29',
+  versionLabel: 'Versão de 29 de dezembro de 2026',
   intro: 'Esta política explica quais dados pessoais a KeyToTwo trata, para quê, com quem compartilha, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
   sections: [
     { title: 'Quem cuida dos seus dados', id: 'controladora', paragraphs: [
@@ -361,7 +367,7 @@ const privacidade: LegalContent = {
         'Banco de dados, login e funções do site: os dados ficam em servidores em São Paulo.',
         'Pagamentos: a Stripe processa o Pix e o cartão e previne fraude. Ela também trata dados de pagamento como controladora, para cumprir obrigações próprias, conforme a política dela.',
         'Envio dos e-mails: entrega as mensagens e avisa se cada uma chegou, voltou, foi aberta, teve um link clicado ou foi marcada como spam.',
-        'Armazenamento dos arquivos dos jogos: o download sai direto desse serviço, que registra o acesso técnico.',
+        'Armazenamento dos arquivos dos jogos: o download sai direto desse serviço, que registra o acesso técnico. Ele guarda também as cópias de segurança do banco de dados, cifradas.',
         'Google: login com a conta Google, quando você escolhe essa opção, e o Google Analytics, que mede as visitas só se você aceitar os cookies.',
         'WhatsApp: quando falamos com você por lá, a conversa passa pelo WhatsApp, da Meta, que segue a política dele.',
         'Hospedagem: os servidores no Brasil que publicam o site e organizam o envio dos e-mails.',
@@ -370,13 +376,14 @@ const privacidade: LegalContent = {
       `O nome de cada fornecedor é informado a quem pedir, por ${company.email}.`,
       'Os parceiros que divulgam a loja, com link ou cupom próprio, não recebem dados pessoais: só o total de visitas, de vendas e de valores do link e do cupom deles.',
       'Também podemos compartilhar dados quando a lei exigir, por ordem judicial ou de autoridade competente, ou para defender direitos.',
-      'Os fornecedores de pagamento, de envio dos e-mails, de armazenamento dos arquivos e de segurança e o Google podem tratar dados fora do Brasil, em países como os Estados Unidos e os da União Europeia. Essas transferências são necessárias para executar o contrato com você e seguem as garantias contratuais desses fornecedores (LGPD, art. 33, II e IX).',
+      'Os fornecedores de pagamento, de envio dos e-mails, de armazenamento dos arquivos e de segurança e o Google podem tratar dados fora do Brasil, em países como os Estados Unidos e os da União Europeia. As transferências ligadas à conta, à compra e à entrega são necessárias para executar o contrato com você (LGPD, art. 33, IX). A do Google Analytics só acontece se você aceitar os cookies. Todas seguem as garantias contratuais desses fornecedores (art. 33, II).',
     ] },
     { title: 'Por quanto tempo guardamos', id: 'retencao', paragraphs: [
       [
         'Conta, perfil, sacola, biblioteca, preferência de e-mail e histórico de consentimento: enquanto a conta existir. O perfil sai na hora em que você apaga um campo ou exclui a conta.',
         'Pedidos e registros de pagamento: pelo prazo exigido pela legislação fiscal e para defesa em eventual processo (em regra, 5 anos). Se você excluir a conta, os pedidos ficam sem o seu e-mail e sem ligação com você, só com produtos, valores, datas e a referência do pagamento na Stripe.',
         'E-mails enviados: o registro de cada mensagem é apagado 90 dias depois do envio.',
+        'Cópias de segurança: o banco de dados tem cópias cifradas, usadas só para recuperar o serviço depois de uma falha. O que você apaga ou exclui sai delas quando cada cópia vence: em até 30 dias nas diárias e em até 12 meses nas mensais.',
         'Registros de acesso: 6 meses, como exige o Marco Civil da Internet (Lei nº 12.965/2014, art. 15).',
         'Lista de supressão: e-mails que voltaram, reclamaram de spam ou pediram descadastro continuam numa lista para não receberem novidades, mesmo depois da exclusão da conta. É ela que garante essa escolha.',
         'Eventos de uso e de download: enquanto a conta existir. Depois da exclusão, ficam sem ligação com você, só como estatística.',
@@ -507,6 +514,7 @@ const privacidade: LegalContent = {
           '**Google Firebase:** entregar as notificações e receber os relatórios de falhas. Onde: EUA e outros países onde o Google tem servidores. No iPhone, a entrega das notificações também passa pela Apple.',
           '**RevenueCat, Apple e Google:** assinatura e pagamento. Onde: EUA.',
           '**Amazon SES:** e-mails de cadastro e de senha. Onde: EUA.',
+          '**WhatsApp e Instagram (Meta):** a conversa com você sobre o app, só se você deixou o contato. Vale também a política da Meta.',
         ],
         '**Transferência internacional:** com exceção do Supabase, esses fornecedores tratam dados fora do Brasil, conforme o art. 33 da LGPD, só para a finalidade indicada na lista e pelos prazos da seção seguinte. A Chalk Labs escolhe os fornecedores e responde a você; cada um cuida da segurança do serviço que presta. Usamos conexão cifrada, acesso restrito e só os dados necessários. Para saber mais, escreva para contato@keytotwo.com.br.',
         '**Autoridades:** podemos entregar dados quando a lei ou uma ordem judicial exigir, ou para defender direitos.',
@@ -525,6 +533,7 @@ const privacidade: LegalContent = {
           '**Relatórios de falhas:** 90 dias; depois disso, o Google começa a apagá-los.',
           '**Registros de acesso:** o IP, a data e a hora em que você abre o app, por 6 meses, como exige o Marco Civil da Internet (Lei nº 12.965/2014, art. 15), mesmo que você exclua a conta antes. Os dados do aparelho, enquanto você estiver conectado nele.',
           '**Registros de cobrança:** pelo prazo exigido por lei.',
+          '**Cópias de segurança:** o banco de dados tem cópias protegidas, usadas só para recuperar o app depois de uma falha. O que você apaga sai delas em até 7 dias.',
           '**Exceção:** mesmo depois da exclusão, podemos guardar o mínimo necessário para cumprir a lei ou nos defender em um processo, e só por esse tempo (LGPD, art. 16, I, e art. 7º, VI).',
         ],
       ] },

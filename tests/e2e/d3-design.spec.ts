@@ -62,9 +62,9 @@ for (const width of [390, 1440]) test(`purchase states, focused payment, keyboar
   await expect(page.locator('main')).not.toContainText(/Stripe|indisponível|nova aba/i)
   // Aviso de reembolso antes do pagamento (responsável, 2026-10-19), com o link para a política; desde 2026-10-24 no pé
   // da sacola, fora do resumo com o Finalizar compra.
-  await expect(page.locator('.cart-legal')).toContainText('Fora dos casos da Política de reembolso e da lei, não há reembolso depois da liberação')
+  await expect(page.locator('.cart-legal')).toContainText('Você pode desistir em até 7 dias. Depois disso, só há reembolso nos casos da Política de reembolso e da lei')
   await expect(page.locator('.cart-legal').getByRole('link', { name: 'Política de reembolso' })).toHaveAttribute('href', '/reembolsos')
-  await expect(page.locator('.cart-summary')).not.toContainText('não há reembolso')
+  await expect(page.locator('.cart-summary')).not.toContainText('só há reembolso')
   await capture(page, `carrinho-item-${width}`); await axe(page)
   await page.getByRole('button', { name: 'Finalizar compra', exact: true }).focus(); await page.keyboard.press('Enter')
   await expect(page.locator('main').getByRole('checkbox')).toHaveCount(1)

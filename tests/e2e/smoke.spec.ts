@@ -119,8 +119,8 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   await page.setViewportSize({ width: 360, height: 780 })
   const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   for (const [route, version, strong, parts] of [
-    ['/termos', 'Versão de 28 de dezembro de 2026', 18, ['1. O serviço', '2. Sua conta', '3. O espaço do casal', '4. O Kito e a inteligência artificial', '5. Planos e assinatura', '6. Pontos, chaves e conquistas', '7. O que você cria', '8. O que não é permitido', '9. A nossa marca', '10. Suspensão e encerramento', '11. Funcionamento e mudanças no app', '12. Até onde vai a nossa responsabilidade', '13. App Store e Google Play', '14. Mudanças nestes termos', '15. Regras gerais']],
-    ['/privacidade', 'Versão de 28 de dezembro de 2026', 48, ['Quais dados o app trata', 'A inteligência artificial do Kito', 'O que o Kito lembra', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Sair do casal', 'Excluir a conta', 'Segurança', 'Idade', 'Seus direitos']],
+    ['/termos', 'Versão de 29 de dezembro de 2026', 18, ['1. O serviço', '2. Sua conta', '3. O espaço do casal', '4. O Kito e a inteligência artificial', '5. Planos e assinatura', '6. Pontos, chaves e conquistas', '7. O que você cria', '8. O que não é permitido', '9. A nossa marca', '10. Suspensão e encerramento', '11. Funcionamento e mudanças no app', '12. Até onde vai a nossa responsabilidade', '13. App Store e Google Play', '14. Mudanças nestes termos', '15. Regras gerais']],
+    ['/privacidade', 'Versão de 29 de dezembro de 2026', 50, ['Quais dados o app trata', 'A inteligência artificial do Kito', 'O que o Kito lembra', 'Dados sensíveis', 'Para que usamos', 'Com quem compartilhamos', 'Por quanto tempo guardamos', 'Sair do casal', 'Excluir a conta', 'Segurança', 'Idade', 'Seus direitos']],
   ] as const) {
     await page.goto(route)
     await expect(page.locator('main time')).toHaveText(version)
@@ -144,9 +144,12 @@ test('app KeyToTwo: seção nos Termos e na Privacidade e a página de excluir a
   await expect(page.locator('#app ~ ul').first()).toContainText('Seus contatos (opcional, a partir da versão 1.4.0)')
   await expect(page.locator('main')).toContainText('(sem "Vida íntima" e sem "Fé")')
   await expect(page.locator('main')).toContainText('Notificações dentro do app: até 3 dias depois de vistas')
-  // A Política de reembolso não mudou: a data dela não acompanha a dos Termos.
+  // Versão de 2026-12-29: as cópias de segurança, o WhatsApp entre os fornecedores e a desistência em 7 dias.
+  await expect(page.locator('main')).toContainText('em até 30 dias nas diárias e em até 12 meses nas mensais')
+  await expect(page.locator('main')).toContainText('WhatsApp e Instagram (Meta): a conversa com você sobre o app')
   await page.goto('/reembolsos')
-  await expect(page.locator('main time')).toHaveText('Versão de 1º de dezembro de 2026')
+  await expect(page.locator('main time')).toHaveText('Versão de 29 de dezembro de 2026')
+  await expect(page.locator('main')).toContainText('Você pode desistir da compra em até 7 dias depois de receber os jogos, sem explicar o motivo')
   await page.goto('/termos')
   await page.locator('main section').getByRole('link', { name: 'Política de privacidade', exact: true }).click()
   await expect(page).toHaveURL(/\/privacidade#app$/)

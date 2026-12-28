@@ -19,7 +19,7 @@ const shopRoutes = readdirSync('build/client/loja', { withFileTypes: true }).fil
 routes.push(...shopRoutes.filter(route => !routes.includes(route)))
 const privateRoutes = ['/entrar', '/carrinho', '/pagamento', '/meus-jogos', '/pedidos', '/conta', '/pedido/confirmacao', '/email/preferencias', '/auth/callback', '/auth/recover', '/404']
 const protectedRoutes = ['/carrinho', '/pagamento', '/meus-jogos', '/pedidos', '/conta', '/pedido/confirmacao']
-const refundNotice = /Fora dos casos da Pol[íi]tica de reembolso e da lei, n[ãa]o h[áa] reembolso depois da libera[çc][ãa]o/i
+const refundNotice = /Você pode desistir em até 7 dias\. Depois disso, só há reembolso nos casos da Política de reembolso e da lei/i
 
 async function builtFile(name: string) {
   return readFile(new URL(`../../build/client/${name}`, import.meta.url), 'utf8')
