@@ -877,7 +877,7 @@ Contestação e reembolso valem para o pedido inteiro.
 | **`B2_BLOG_BUCKET`**, **`B2_BLOG_KEY_ID`**, **`B2_BLOG_APPLICATION_KEY`** | `api` | **Novas** (blog, 2026-10-23). O bucket PÚBLICO das imagens do blog (`keytotwo-print-blog`, mesma região do `B2_ENDPOINT`) e uma chave de escrita restrita a ele. Nada dos jogos passa por ela |
 | **`EMAIL_LINK_SECRET`** (+ `EMAIL_LINK_SECRET_PREVIOUS` opcional) | `api`, `email-dispatch` | **Nova, secreta** |
 | **`BREVO_TEMPLATE_DELIVERY`**, **`BREVO_TEMPLATE_CART_REMINDER`**, **`BREVO_TEMPLATE_POST_PURCHASE`** | `email-dispatch` | **Novas**, ids (não secretos) |
-| **`TERMS_VERSION`** | `api` | **Nova**, não secreta. Versão vigente dos termos mostrada na página de checkout; o aceite precisa vir com ela. Desde 2026-12-28: `termos-2026-12-28` (`src/content/legal.ts`, `termsVersion`; antes, `termos-2026-12-14`; a de 2026-12-28 atualiza a seção App KeyToTwo: uma assinatura do Pro por casal e a IA só no Pro); o site manda a mesma, salvo `VITE_TERMS_VERSION` **[D11]** |
+| **`TERMS_VERSION`** | `api` | **Nova**, não secreta. Versão vigente dos termos mostrada na página de checkout; o aceite precisa vir com ela. Desde 2026-12-29: `termos-2026-12-29` (`src/content/legal.ts`, `termsVersion`; antes, `termos-2026-12-28`; a de 2026-12-29 diz a desistência em 7 dias como direito, sem depender de análise); o site manda a mesma, salvo `VITE_TERMS_VERSION` **[D11]** |
 
 O Price de cada produto fica em `products.stripe_price_id`, no banco de cada ambiente; nenhuma variável de ambiente guarda Price.
 
